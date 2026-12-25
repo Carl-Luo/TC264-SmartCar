@@ -1,0 +1,21 @@
+# Build outputs
+Debug/
+Release/
+*.o
+*.d
+*.elf
+*.hex
+*.bin
+*.map
+*.mdf
+*.sre
+*.lst
+*.src
+*.abs
+*.lsl.bak
+
+# IDE / OS temporary files
+.metadata/
+*.log
+.DS_Store
+Thumbs.db
