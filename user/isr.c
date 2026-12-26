@@ -40,7 +40,7 @@ volatile uint8 imu_update_flag = 0;
 volatile uint8 ui_update_flag  = 0;
 
 // **************************** PIT中断函数 ****************************
-IFX_INTERRUPT(cc60_pit_ch0_isr, 0, CCU6_0_CH0_ISR_PRIORITY)   // 5ms中断 (CPU0)
+IFX_INTERRUPT(cc60_pit_ch0_isr, 0, CCU6_0_CH0_ISR_PRIORITY)   // 2ms中断 (CPU0)
 {
     interrupt_global_enable(0);                     // 开启中断嵌套
     pit_clear_flag(CCU60_CH0);

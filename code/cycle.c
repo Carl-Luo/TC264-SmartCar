@@ -91,43 +91,27 @@ static float circle_odom_avg(void)
 -------------------------------------------------------------------------------------------------------------------*/
 void circleFlagCheckR(uint8 highest, uint16 data_stastics_l)
 {
-    static int r_detect_cnt = 0;
     static int r_exit_cnt = 0;
     uint8 guaiyou = 0;
 
-    int shang_dian = ImageSide[15][0];
-    judgeRight = Monotonicity_Change_Right(118, 55);
-    judgeLeft  = Monotonicity_Change_Left(118, 25);
-    lostLineL  = lostLeftLine(58, 72);
-    lostLineR  = lostRightLine(40, 62);
+    judgeRight = Monotonicity_Change_Right(118, 45);
+    judgeLeft  = Monotonicity_Change_Left(115, 60);
+    lostLineL  = lostLeftLine(52, 82);
+    lostLineR  = lostRightLine(48, 86);
     judgeLarc  = RoundaboutGetArc(ImageSide, 1, 3, &guaiyou);
 
     if(CIRCLE_FLAG_L == FLAG_0 && CIRCLE_FLAG_R == FLAG_0 &&
        CIRCLE_FLAG_CROSS == FLAG_0 && BIZHANG_FLAG == 0)
     {
-        // 左边线完整连续，右边线存在下拐点且其前方丢线，视野充足
-        if(judgeRight != 0 && lostLineL == 0 && judgeLeft == 0 &&
-           highest <= 28 && shang_dian <= 75 && data_stastics_l >= 80 && judgeLarc == 0)
-        {
-            if(lostRightLine(judgeRight - 15, judgeRight - 5) == 1)
-            {
-                r_detect_cnt++;
-            }
-            else
-            {
-                r_detect_cnt = 0;
-            }
-        }
-        else
-        {
-            r_detect_cnt = 0;
-        }
+        // 左边线完整连续无圆弧，右边出现下拐点+上方丢线 或 近端有效+中段大开口
+        uint8 corner_open = (judgeRight != 0 && lostRightLine(judgeRight - 22, judgeRight - 4) == 1);
+        uint8 mid_open    = (ImageSide[112][1] < border_max - 6 && lostLineR == 1);
 
-        if(r_detect_cnt >= 2)
+        if(lostLineL == 0 && judgeLarc == 0 && highest <= 35 && data_stastics_l >= 65 &&
+           (corner_open || mid_open))
         {
             CIRCLE_FLAG_R = FLAG_2;
             r_cycle_is_on = 1;
-            r_detect_cnt = 0;
             r_exit_cnt = 0;
             s_circle_r_entry_yaw = yaw1;
             odometry_reset();
@@ -144,37 +128,37 @@ void circleFlagCheckR(uint8 highest, uint16 data_stastics_l)
 
     if(CIRCLE_FLAG_R == FLAG_2)
     {
-        // 准备入环：先循干净左侧直墙，待右岛角出现且里程走过入口直段后切入入环
+        // 准备入环：先循干净左侧直墙，待走过入口直段且右岛角出现后切入入环
         sum_speed_flag = 1;
         servo_flag = 1;
         servo_steer_bias = 0.0f;
-        lostLineR  = lostRightLine(54, 78);
-        judgeRight = Monotonicity_Change_Right(75, 15);
+        lostLineR  = lostRightLine(52, 80);
+        judgeRight = Monotonicity_Change_Right(78, 15);
 
-        if((lostLineR == 1 && judgeRight != 0 && odom >= 650.0f) || odom >= 1800.0f)
+        if((lostLineR == 1 && judgeRight != 0 && odom >= 1400.0f) || odom >= 2800.0f)
         {
             CIRCLE_FLAG_R = FLAG_3;
             odometry_reset();
             s_circle_r_entry_yaw = yaw1;
-            pix_per_meter = 24;
+            pix_per_meter = 22;
         }
     }
     else if(CIRCLE_FLAG_R == FLAG_3)
     {
-        // 开始入环：保持视觉闭环（循右线），仅在右侧尚处于大开口时叠加温和右偏辅助，避免盲打甩飞
+        // 开始入环：保持视觉闭环（循右线），仅在右侧开口尚未闭合时叠加轻度右偏辅助，避免打死冲内沿
         sum_speed_flag = 1;
         servo_flag = 1;
-        lostLineR = lostRightLine(45, 75);
-        servo_steer_bias = (lostLineR == 1) ? -12.0f : -4.0f;
+        lostLineR = lostRightLine(45, 78);
+        servo_steer_bias = (lostLineR == 1) ? -5.0f : 0.0f;
 
         uint8 entered = 0;
         if(gyro_is_active)
         {
-            if((dyaw >= 42.0f && odom >= 500.0f) || odom >= 3500.0f) entered = 1;
+            if((dyaw >= 40.0f && odom >= 1200.0f) || odom >= 5500.0f) entered = 1;
         }
         else
         {
-            if(odom >= 1400.0f) entered = 1;
+            if(odom >= 3000.0f) entered = 1;
         }
 
         if(entered)
@@ -188,13 +172,13 @@ void circleFlagCheckR(uint8 highest, uint16 data_stastics_l)
     }
     else if(CIRCLE_FLAG_R == FLAG_4)
     {
-        // 环内巡航：用陀螺仪偏航角（>= 215° 才解锁出口检测）+ 里程锁死，防止提前出环
+        // 环内巡航：陀螺仪偏航角（>= 215° 才解锁出环检测）+ 内环壁防缺口保护
         sum_speed_flag = 1;
         servo_flag = 1;
         servo_steer_bias = 0.0f;
 
-        uint8 exit_armed = gyro_is_active ? (dyaw >= 215.0f && odom >= 1000.0f) : (odom >= 3500.0f);
-        uint8 force_exit = gyro_is_active ? (dyaw >= 300.0f || odom >= 25000.0f) : (odom >= 7000.0f);
+        uint8 exit_armed = gyro_is_active ? (dyaw >= 215.0f && odom >= 4000.0f) : (odom >= 14000.0f);
+        uint8 force_exit = gyro_is_active ? (dyaw >= 295.0f || odom >= 36000.0f) : (odom >= 26000.0f);
 
         if(exit_armed)
         {
@@ -220,13 +204,13 @@ void circleFlagCheckR(uint8 highest, uint16 data_stastics_l)
     }
     else if(CIRCLE_FLAG_R == FLAG_5)
     {
-        // 准备出环：保持视觉闭环（循右线切向出环），辅以轻微右转倾向防止回绕入环
+        // 准备出环：保持视觉闭环（循右线切向出环），轻度辅助防止回绕入环
         sum_speed_flag = 1;
         servo_flag = 1;
         lostLineR = lostRightLine(45, 75);
-        servo_steer_bias = (lostLineR == 1) ? -10.0f : -3.0f;
+        servo_steer_bias = (lostLineR == 1) ? -4.0f : 0.0f;
 
-        uint8 exited = gyro_is_active ? (odom >= 850.0f || dyaw >= 340.0f) : (odom >= 950.0f);
+        uint8 exited = gyro_is_active ? (odom >= 2400.0f || dyaw >= 335.0f) : (odom >= 2600.0f);
         if(exited)
         {
             CIRCLE_FLAG_R = FLAG_6;
@@ -242,7 +226,7 @@ void circleFlagCheckR(uint8 highest, uint16 data_stastics_l)
         servo_flag = 1;
         servo_steer_bias = 0.0f;
 
-        if(odom >= 1000.0f)
+        if(odom >= 2800.0f)
         {
             CIRCLE_FLAG_R = FLAG_7;
             odometry_reset();
@@ -275,42 +259,26 @@ void circleR(uint8 highest, uint16 data_stastics_l)
 -------------------------------------------------------------------------------------------------------------------*/
 void circleFlagCheckL(uint8 highest, uint16 data_stastics_r)
 {
-    static int l_detect_cnt = 0;
     static int l_exit_cnt = 0;
     uint8 guaiyou = 0;
 
-    int shang_dian = ImageSide[15][1];
-    judgeLeft  = Monotonicity_Change_Left(118, 55);
-    judgeRight = Monotonicity_Change_Right(118, 25);
-    lostLineR  = lostRightLine(58, 72);
-    lostLineL  = lostLeftLine(40, 62);
+    judgeLeft  = Monotonicity_Change_Left(118, 45);
+    judgeRight = Monotonicity_Change_Right(115, 60);
+    lostLineR  = lostRightLine(52, 82);
+    lostLineL  = lostLeftLine(48, 86);
     judgeRarc  = RoundaboutGetArc(ImageSide, 2, 3, &guaiyou);
 
     if(CIRCLE_FLAG_L == FLAG_0 && CIRCLE_FLAG_R == FLAG_0 &&
        CIRCLE_FLAG_CROSS == FLAG_0 && BIZHANG_FLAG == 0)
     {
-        if(judgeLeft != 0 && lostLineR == 0 && judgeRight == 0 &&
-           highest <= 28 && shang_dian >= 85 && data_stastics_r >= 80 && judgeRarc == 0)
-        {
-            if(lostLeftLine(judgeLeft - 15, judgeLeft - 5) == 1)
-            {
-                l_detect_cnt++;
-            }
-            else
-            {
-                l_detect_cnt = 0;
-            }
-        }
-        else
-        {
-            l_detect_cnt = 0;
-        }
+        uint8 corner_open = (judgeLeft != 0 && lostLeftLine(judgeLeft - 22, judgeLeft - 4) == 1);
+        uint8 mid_open    = (ImageSide[112][0] > border_min + 6 && lostLineL == 1);
 
-        if(l_detect_cnt >= 2)
+        if(lostLineR == 0 && judgeRarc == 0 && highest <= 35 && data_stastics_r >= 65 &&
+           (corner_open || mid_open))
         {
             CIRCLE_FLAG_L = FLAG_2;
             l_cycle_is_on = 1;
-            l_detect_cnt = 0;
             l_exit_cnt = 0;
             s_circle_l_entry_yaw = yaw1;
             odometry_reset();
@@ -330,32 +298,32 @@ void circleFlagCheckL(uint8 highest, uint16 data_stastics_r)
         sum_speed_flag = 1;
         servo_flag = 1;
         servo_steer_bias = 0.0f;
-        lostLineL = lostLeftLine(54, 78);
-        judgeLeft = Monotonicity_Change_Left(75, 15);
+        lostLineL = lostLeftLine(52, 80);
+        judgeLeft = Monotonicity_Change_Left(78, 15);
 
-        if((lostLineL == 1 && judgeLeft != 0 && odom >= 650.0f) || odom >= 1800.0f)
+        if((lostLineL == 1 && judgeLeft != 0 && odom >= 1400.0f) || odom >= 2800.0f)
         {
             CIRCLE_FLAG_L = FLAG_3;
             odometry_reset();
             s_circle_l_entry_yaw = yaw1;
-            pix_per_meter = 24;
+            pix_per_meter = 22;
         }
     }
     else if(CIRCLE_FLAG_L == FLAG_3)
     {
         sum_speed_flag = 1;
         servo_flag = 1;
-        lostLineL = lostLeftLine(45, 75);
-        servo_steer_bias = (lostLineL == 1) ? 12.0f : 4.0f;
+        lostLineL = lostLeftLine(45, 78);
+        servo_steer_bias = (lostLineL == 1) ? 5.0f : 0.0f;
 
         uint8 entered = 0;
         if(gyro_is_active)
         {
-            if((dyaw >= 42.0f && odom >= 500.0f) || odom >= 3500.0f) entered = 1;
+            if((dyaw >= 40.0f && odom >= 1200.0f) || odom >= 5500.0f) entered = 1;
         }
         else
         {
-            if(odom >= 1400.0f) entered = 1;
+            if(odom >= 3000.0f) entered = 1;
         }
 
         if(entered)
@@ -373,8 +341,8 @@ void circleFlagCheckL(uint8 highest, uint16 data_stastics_r)
         servo_flag = 1;
         servo_steer_bias = 0.0f;
 
-        uint8 exit_armed = gyro_is_active ? (dyaw >= 215.0f && odom >= 1000.0f) : (odom >= 3500.0f);
-        uint8 force_exit = gyro_is_active ? (dyaw >= 300.0f || odom >= 25000.0f) : (odom >= 7000.0f);
+        uint8 exit_armed = gyro_is_active ? (dyaw >= 215.0f && odom >= 4000.0f) : (odom >= 14000.0f);
+        uint8 force_exit = gyro_is_active ? (dyaw >= 295.0f || odom >= 36000.0f) : (odom >= 26000.0f);
 
         if(exit_armed)
         {
@@ -403,9 +371,9 @@ void circleFlagCheckL(uint8 highest, uint16 data_stastics_r)
         sum_speed_flag = 1;
         servo_flag = 1;
         lostLineL = lostLeftLine(45, 75);
-        servo_steer_bias = (lostLineL == 1) ? 10.0f : 3.0f;
+        servo_steer_bias = (lostLineL == 1) ? 4.0f : 0.0f;
 
-        uint8 exited = gyro_is_active ? (odom >= 850.0f || dyaw >= 340.0f) : (odom >= 950.0f);
+        uint8 exited = gyro_is_active ? (odom >= 2400.0f || dyaw >= 335.0f) : (odom >= 2600.0f);
         if(exited)
         {
             CIRCLE_FLAG_L = FLAG_6;
@@ -420,7 +388,7 @@ void circleFlagCheckL(uint8 highest, uint16 data_stastics_r)
         servo_flag = 1;
         servo_steer_bias = 0.0f;
 
-        if(odom >= 1000.0f)
+        if(odom >= 2800.0f)
         {
             CIRCLE_FLAG_L = FLAG_7;
             odometry_reset();
@@ -1130,29 +1098,40 @@ boolean banma = 0;
 int count = 0;
 void banmaxian(void)
 {
-    int i;
-    int local_count = 0;
-    int x0_60 = ImageSide[60][0];
-    int x1_60 = (ImageSide[60][1] < image_w - 1) ? ImageSide[60][1] : (image_w - 2);
-    int x0_70 = ImageSide[70][0];
-    int x1_70 = (ImageSide[70][1] < image_w - 1) ? ImageSide[70][1] : (image_w - 2);
-
-    for(i = x0_60; i <= x1_60; i++)
+    // 仅在普通直行且前方视野正常时检测斑马线，防止环岛或出界噪声误触发停车
+    if(CIRCLE_FLAG_L != FLAG_0 || CIRCLE_FLAG_R != FLAG_0 || hightest > 32)
     {
-        if(bin_image[60][i + 1] != bin_image[60][i]) local_count++;
-    }
-    for(i = x0_70; i <= x1_70; i++)
-    {
-        if(bin_image[70][i + 1] != bin_image[70][i]) local_count++;
+        count = 0;
+        return;
     }
 
-    count = local_count;
-    if(local_count >= 40)
+    static const int rows[3] = {56, 64, 72};
+    int valid_zebra_rows = 0;
+    int total_trans = 0;
+
+    for(int r = 0; r < 3; r++)
+    {
+        int y = rows[r];
+        int x0 = ImageSide[y][0];
+        int x1 = (ImageSide[y][1] < image_w - 1) ? ImageSide[y][1] : (image_w - 2);
+        if(x1 <= x0 + 20) continue;
+
+        int row_trans = 0;
+        for(int i = x0; i <= x1; i++)
+        {
+            if(bin_image[y][i + 1] != bin_image[y][i]) row_trans++;
+        }
+        total_trans += row_trans;
+        if(row_trans >= 10 && row_trans <= 28) valid_zebra_rows++;
+    }
+
+    count = total_trans;
+    if(valid_zebra_rows >= 2)
     {
         sum_speed_flag = 1;
         banma = 1;
     }
-    if(sum_right >= 100.0f && banma == 1)
+    if(sum_right >= 400.0f && banma == 1)
     {
         velocity_set_stop();
     }
@@ -1231,22 +1210,15 @@ void isPo(void){
          }
 
 
-//    if(pitch>=9 && ispo==0){
-//        podao_count++;
-//        if(pitch<6) podao_count=0;
-//
-//        if(podao_count>podao_jishu) {
-//            ispo=1;
-//            podao_count = 0;
-//        }
-//    }
-
-//    if(ispo){
-//        sum_po_flag=1;
-//    }
-//    if(sum_po>=2000){
-//        ispo=0;
-//        sum_po_flag=0;
-//        sum_po=0;
-//    }
+    if(ispo)
+    {
+        sum_po_flag = 1;
+        if(sum_po >= 3000.0f || pitch < 2.5f)
+        {
+            ispo = 0;
+            sum_po_flag = 0;
+            sum_po = 0.0f;
+            podao_count = 0;
+        }
+    }
 }

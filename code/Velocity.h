@@ -13,8 +13,9 @@ extern int   straight_lookahead;    // 当前有效直道前瞻行数（调试�
 extern uint8 velocity_auto_enable;  // 1=开启自适应变速，0=手动定速
 
 void velocity(void);
-void velocity_ramp_step(void);      // 5ms 定时中断调用：非对称加速度斜坡限幅
+void velocity_ramp_step(void);      // 2ms 定时中断调用：非对称加速度斜坡限幅
 void velocity_set_stop(void);       // 斑马线停车接口
+void velocity_reset(void);          // 复位速度规划与停车锁存状态
 
 bool check_slope_difference(int diff, int prediff, int scale, int threshold);
 bool check_straight_optimized(uint8 imageSide[], int num, int min_points, int scale, int threshold);

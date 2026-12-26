@@ -3,11 +3,11 @@
 
 #include "zf_common_headfile.h"
 
-// 电机/编码器采样周期为 5ms（与 PIT_NUM1 一致）
-// 速度折算系数：把 5ms 编码器脉冲数折算为原 2ms 基准刻度（Target_L=14~28 物理速度量级不变）
-#define MOTOR_CTRL_PERIOD_MS    (5.0f)
-#define SPEED_UNIT_SCALE        (2.0f / MOTOR_CTRL_PERIOD_MS)
-#define SPEED_LPF_ALPHA         (0.65f)     // 一阶低通系数，响应延迟约 5ms（原 20 点均值延迟高达 40ms）
+// 电机/编码器采样周期为 2ms（与 PIT_NUM1 及 sim_entry.c 严格对齐）
+// 1.0f 表示直接使用真实 2ms 编码器脉冲刻度（1.23m/s ≈ 20, 2.04m/s ≈ 33.1）
+#define MOTOR_CTRL_PERIOD_MS    (2.0f)
+#define SPEED_UNIT_SCALE        (1.0f)
+#define SPEED_LPF_ALPHA         (0.45f)     // 2ms 周期轻度一阶低通，等效滞后约 3ms（原 20 点均值高达 40ms）
 
 extern float speed_left;
 extern float speed_right;

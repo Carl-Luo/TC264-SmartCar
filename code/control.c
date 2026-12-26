@@ -13,15 +13,15 @@
 // 是否开启电机控制
 boolean motor_open = 1;
 
-// 电机速度环参数（5ms 周期，前馈 + 纯 PI；Kd=0 彻底消除变速"微分核弹"）
-float motor_Kff = 110.0f;
+// 电机速度环参数（2ms 周期，前馈 + 纯 PI；Kd=0 彻底消除变速"微分核弹"）
+float motor_Kff = 155.0f;
 
 float right_closed_loop_Kp = 95.0f;
-float right_closed_loop_Ki = 5.0f;
+float right_closed_loop_Ki = 3.0f;
 float right_closed_loop_Kd = 0.0f;
 
 float left_closed_loop_Kp  = 95.0f;
-float left_closed_loop_Ki  = 5.0f;
+float left_closed_loop_Ki  = 3.0f;
 float left_closed_loop_Kd  = 0.0f;
 
 float servo_closed_loop_Kp = 0.20f;

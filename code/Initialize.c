@@ -32,13 +32,29 @@ void Initialize(void){
    encoder_dir_init(ENCODER_DIR, ENCODER_DIR_PULSE, ENCODER_DIR_DIR);          // 初始化编码器模块与引脚 带方向增量编码器模式
 
    //中断初始化
-   pit_ms_init(PIT_NUM1, 5);    // 5ms: CPU0 单源编码器采集 + 里程积分 + 速度斜坡 + 电机闭环
+   pit_ms_init(PIT_NUM1, 2);    // 2ms: CPU0 单源编码器采集 + 里程积分 + 速度斜坡 + 电机闭环（与仿真平台一致）
    pit_ms_init(PIT_NUM2, 5);    // 5ms: CPU1 陀螺仪定时解算节拍 + 10Hz UI刷新节拍
-   pit_ms_init(PIT_NUM3, 20);   // 20ms: CPU0 舵机闭环（与50Hz舵机PWM周期严格对齐）
+   pit_ms_init(PIT_NUM3, 15);   // 15ms: CPU0 舵机闭环
 
    // 陀螺仪初始化与静态零偏校准（仅初始化实际使用的 IMU660RA，避免重复校准覆盖零偏）
    imu660ra_init();
    gyroOffsetInit();
+
+   // 复位控制、速度规划与元素状态机（确保重启或仿真复位不残留上次状态）
+   motor_pid_reset();
+   servo_pid_reset();
+   odometry_reset();
+   velocity_reset();
+   CIRCLE_FLAG_L = FLAG_0;
+   CIRCLE_FLAG_R = FLAG_0;
+   CIRCLE_FLAG_CROSS = FLAG_0;
+   BIZHANG_FLAG = 0;
+   ispo = 0;
+   banma = 0;
+   servo_flag = 1;
+   sum_speed_flag = 0;
+   servo_steer_bias = 0.0f;
+   choose_tracktype(TRACK_MID);
 
    //初始化摄像头
    mt9v03x_init();

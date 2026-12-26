@@ -6,24 +6,34 @@ int min_points = 3;
 int scale = 10;
 float threshold = 18.0f;            // 前瞻曲率敏感阈值（越小弯道越早减速）
 
-// 速度规划核心参数（统一使用等效 pulses/2ms 刻度，与原 Target_L/R 一致）
-float speed_straight_max = 26.0f;   // 长直道加速上限
-float speed_base         = 19.0f;   // 常规巡航速度
-float speed_curve_min    = 14.0f;   // 急弯安全最低速度
+// 速度规划核心参数（统一使用 2ms 编码器刻度：14.5≈0.89m/s, 21≈1.29m/s, 28≈1.72m/s）
+float speed_straight_max = 28.0f;   // 长直道最高目标速度
+float speed_base         = 21.0f;   // 常规巡航目标速度
+float speed_curve_min    = 14.5f;   // 急弯安全最低速度
 
 float target_speed_cmd   = 18.0f;   // 规划器输出的原始目标速度
 float track_curvature    = 0.0f;    // 前瞻弯曲程度（像素偏差量级）
 int   straight_lookahead = 0;       // 有效直道前瞻长度（行数）
 uint8 velocity_auto_enable = 1;     // 默认开启自适应直道加速/弯道预减速
 
-// 5ms 斜坡限幅步长：加速平稳防打滑甩尾，减速果断防入弯冲出
-#define ACCEL_RATE_PER_5MS   (0.08f)   // +16.0 / s（16 -> 26 约 0.62s 平滑提速）
-#define DECEL_RATE_PER_5MS   (0.28f)   // -56.0 / s（26 -> 14 约 0.21s 果断预减速）
-#define STOP_DECEL_PER_5MS   (0.45f)   // 停车急刹斜坡
+// 2ms 斜坡限幅步长：加速平稳防打滑甩尾，减速果断防入弯冲出
+#define ACCEL_RATE_PER_2MS   (0.04f)   // +20.0 / s（14.5 -> 28 约 0.68s 平滑提速）
+#define DECEL_RATE_PER_2MS   (0.14f)   // -70.0 / s（28 -> 14.5 约 0.19s 果断预减速）
+#define STOP_DECEL_PER_2MS   (0.22f)   // 停车急刹斜坡
 
 static uint8 s_straight_confirm = 0;
 static uint8 s_stop_requested   = 0;
 static volatile uint8 s_ramp_driven_by_motor = 0;
+
+void velocity_reset(void)
+{
+    s_straight_confirm = 0;
+    s_stop_requested   = 0;
+    s_ramp_driven_by_motor = 0;
+    target_speed_cmd = speed_base;
+    Target_L = speed_base;
+    Target_R = speed_base;
+}
 
 static void apply_speed_ramp(float accel_step, float decel_step)
 {
@@ -64,12 +74,12 @@ static float clamp_f(float val, float lo, float hi)
 }
 
 // 每帧图像在 image_process() 中（中线更新完成后）调用一次
-// 绝不刷屏、绝不硬切 22<->16，改用"前瞻直道长度 + 曲率 + 视野高度 + 跟踪误差"连续映射
 void velocity(void)
 {
     if(s_stop_requested)
     {
         target_speed_cmd = 0.0f;
+        if(!s_ramp_driven_by_motor) apply_speed_ramp(ACCEL_RATE_PER_2MS * 5.0f, STOP_DECEL_PER_2MS * 5.0f);
         return;
     }
     if(!velocity_auto_enable)
@@ -77,24 +87,23 @@ void velocity(void)
         return;
     }
 
-    // 1. 确定有效前瞻区间 [valid_top, valid_bot]，避开顶部无有效边线的噪声行
+    // 1. 确定有效前瞻区间 [valid_top, near_y]：避开图像最底部宽路贴边行与顶部无边线行
     int valid_top = (int)hightest + 6;
-    if(valid_top < 20) valid_top = 20;
-    int valid_bot = image_h - 10;
-    if(valid_top >= valid_bot - 12)
+    if(valid_top < 18) valid_top = 18;
+    int near_y = image_h - 26; // row 102（45cm赛道在102行处左右边线完整落在视野内）
+    if(valid_top >= near_y - 12)
     {
-        // 视野极短（极急弯或临时丢线），立刻降至最低安全速度
         straight_lookahead = 0;
         track_curvature = 45.0f;
         s_straight_confirm = 0;
         target_speed_cmd = speed_curve_min;
+        if(!s_ramp_driven_by_motor) apply_speed_ramp(ACCEL_RATE_PER_2MS * 5.0f, DECEL_RATE_PER_2MS * 5.0f);
         return;
     }
 
-    // 2. 计算近处参考中心（rows [valid_bot-10 .. valid_bot]）与中段中心，用于外推远方弯曲度
-    int near_y = valid_bot - 6;
-    int mid_y  = (valid_top + near_y) / 2;
-    int far_y  = valid_top + 4;
+    // 2. 计算近段、中段、远段中心，外推远方弯曲度（提前 1~1.5m 预判入弯）
+    int mid_y = (valid_top + near_y) / 2;
+    int far_y = valid_top + 4;
     if(far_y > mid_y - 6) far_y = valid_top;
 
     float x_near = 0.25f * ((float)center_line[near_y - 2] + (float)center_line[near_y - 1]
@@ -104,26 +113,31 @@ void velocity(void)
     float x_far  = 0.25f * ((float)center_line[far_y]      + (float)center_line[far_y + 1]
                           + (float)center_line[far_y + 2]  + (float)center_line[far_y + 3]);
 
-    // 线性外推远方预期横坐标，与实际远方中线横坐标之差即为前瞻曲率（能提前 1~1.5m 发现入弯）
     float dy_nm = (float)(near_y - mid_y);
     float slope_nm = (dy_nm > 1.0f) ? ((x_mid - x_near) / dy_nm) : 0.0f;
     float x_far_pred = x_mid + slope_nm * (float)(mid_y - far_y);
     float bend_far = fabsf(x_far - x_far_pred);
 
-    // 统计前瞻窗内中线相对图像中心的最大偏移 & 连续直道长度
+    // 统计前瞻窗内连续直道长度与最大偏差
     float max_center_dev = 0.0f;
     int look_rows = 0;
+    int gap_tol = 0;
     for(int y = near_y; y >= valid_top; y--)
     {
         float dev = fabsf((float)center_line[y] - servo_Target);
         if(dev > max_center_dev) max_center_dev = dev;
 
-        // 局部斜率与近处中心一致性判定（允许小幅自然透视偏移）
         float local_dev = fabsf((float)center_line[y] - x_near);
-        uint8 both_valid = (ImageSide[y][0] > border_min + 2 && ImageSide[y][1] < border_max - 2);
-        if(local_dev <= 8.0f && dev <= 12.0f && both_valid)
+        uint8 both_valid = (ImageSide[y][0] > border_min + 1 && ImageSide[y][1] < border_max - 1);
+        if(local_dev <= 10.0f && dev <= 14.0f && both_valid)
         {
             look_rows++;
+            gap_tol = 0;
+        }
+        else if(look_rows < 6 && gap_tol < 4)
+        {
+            // 允许近处偶发单行宽度贴边，不因底部 1~2 行立刻截断前瞻
+            gap_tol++;
         }
         else
         {
@@ -131,39 +145,33 @@ void velocity(void)
         }
     }
 
-    // 结合远端弯曲度与最大偏移量，形成综合曲率指标
-    float combined_curv = bend_far * 1.15f + 0.45f * max_center_dev;
-    // 视野提前截断（hightest 变大说明前方有急弯遮挡）也折算为曲率惩罚
-    if(hightest > 22)
+    float combined_curv = bend_far * 1.15f + 0.40f * max_center_dev;
+    if(hightest > 24)
     {
-        combined_curv += (float)(hightest - 22) * 0.85f;
+        combined_curv += (float)(hightest - 24) * 0.85f;
     }
 
     track_curvature = combined_curv;
     straight_lookahead = look_rows;
 
     // 3. 连续直道度评分 s in [0, 1]
-    //    - 前瞻直道越长 (30..80 行) -> s_len 越高
-    //    - 前瞻曲率越小 (0..threshold) -> s_curv 越高
-    //    - 当前车身横摆/偏离 |E| 越小 -> s_err 越高
-    float s_len  = clamp_f(((float)look_rows - 22.0f) / 55.0f, 0.0f, 1.0f);
+    float s_len  = clamp_f(((float)look_rows - 18.0f) / 48.0f, 0.0f, 1.0f);
     float curv_ref = (threshold > 5.0f) ? threshold : 18.0f;
     float s_curv = 1.0f - clamp_f((combined_curv - 3.5f) / curv_ref, 0.0f, 1.0f);
-    float s_err  = 1.0f - clamp_f((fabsf(E) - 4.0f) / 18.0f, 0.0f, 1.0f);
+    float s_err  = 1.0f - clamp_f((fabsf(E) - 4.0f) / 20.0f, 0.0f, 1.0f);
 
     float straight_score = s_len * s_curv * s_err;
-    LeftLineStraight  = (straight_score > 0.45f);
-    RightLineStraight = (straight_score > 0.45f);
+    LeftLineStraight  = (straight_score > 0.38f);
+    RightLineStraight = (straight_score > 0.38f);
 
-    // 4. 连续目标速度映射（弯道即时降速，直道连续确认后才释放高速加速）
+    // 4. 连续目标速度映射（弯道即时降速，直道连续确认后平滑释放高速加速）
     float planned_speed;
-    if(straight_score > 0.35f && combined_curv < curv_ref * 0.55f && fabsf(E) < 8.0f)
+    if(straight_score > 0.28f && combined_curv < curv_ref * 0.65f && fabsf(E) < 10.0f)
     {
         if(s_straight_confirm < 20) s_straight_confirm++;
-        if(s_straight_confirm >= 3)
+        if(s_straight_confirm >= 2)
         {
-            // 确认进入有效直道：平滑从 speed_base 提升至 speed_straight_max
-            float boost = clamp_f((straight_score - 0.35f) / 0.55f, 0.0f, 1.0f);
+            float boost = clamp_f((straight_score - 0.28f) / 0.55f, 0.0f, 1.0f);
             planned_speed = speed_base + boost * (speed_straight_max - speed_base);
         }
         else
@@ -173,9 +181,8 @@ void velocity(void)
     }
     else
     {
-        // 一旦检测到弯道或偏离，立即清零直道确认并按曲率连续降速（0帧延迟预刹车）
         s_straight_confirm = 0;
-        float curve_severity = clamp_f((combined_curv - 4.0f) / (curv_ref * 1.4f), 0.0f, 1.0f);
+        float curve_severity = clamp_f((combined_curv - 4.0f) / (curv_ref * 1.3f), 0.0f, 1.0f);
         float err_severity   = clamp_f((fabsf(E) - 5.0f) / 22.0f, 0.0f, 1.0f);
         float severity = (curve_severity > err_severity) ? curve_severity : err_severity;
         planned_speed = speed_base - severity * (speed_base - speed_curve_min);
@@ -186,7 +193,6 @@ void velocity(void)
     {
         s_straight_confirm = 0;
         float cap = cycle_speed;
-        // 入环(FLAG_3)与出环(FLAG_5)拐点降速更稳，防止甩出环岛
         if(CIRCLE_FLAG_L == FLAG_3 || CIRCLE_FLAG_L == FLAG_5 ||
            CIRCLE_FLAG_R == FLAG_3 || CIRCLE_FLAG_R == FLAG_5)
         {
@@ -197,7 +203,7 @@ void velocity(void)
     if(BIZHANG_FLAG != 0)
     {
         s_straight_confirm = 0;
-        if(planned_speed > 14.0f) planned_speed = 14.0f;
+        if(planned_speed > 14.5f) planned_speed = 14.5f;
     }
     if(ispo != 0)
     {
@@ -208,15 +214,13 @@ void velocity(void)
     planned_speed = clamp_f(planned_speed, speed_curve_min, speed_straight_max);
     target_speed_cmd = planned_speed;
 
-    // 若上层仅调用图像处理而未运行 motor2_control()，仍以帧级斜坡同步更新 Target_L/R
     if(!s_ramp_driven_by_motor)
     {
-        apply_speed_ramp(ACCEL_RATE_PER_5MS * 3.0f, DECEL_RATE_PER_5MS * 3.0f);
+        apply_speed_ramp(ACCEL_RATE_PER_2MS * 5.0f, DECEL_RATE_PER_2MS * 5.0f);
     }
 }
 
-// 5ms 电机控制周期调用：非对称斜坡限幅（Slew Rate Limiter）
-// 杜绝目标速度阶跃跳变，实现直道平滑加速、入弯迅速制动
+// 2ms 电机控制周期调用：非对称斜坡限幅（Slew Rate Limiter）
 void velocity_ramp_step(void)
 {
     s_ramp_driven_by_motor = 1;
@@ -225,10 +229,9 @@ void velocity_ramp_step(void)
         return;
     }
 
-    apply_speed_ramp(ACCEL_RATE_PER_5MS, s_stop_requested ? STOP_DECEL_PER_5MS : DECEL_RATE_PER_5MS);
+    apply_speed_ramp(ACCEL_RATE_PER_2MS, s_stop_requested ? STOP_DECEL_PER_2MS : DECEL_RATE_PER_2MS);
 }
 
-// 以下保留兼容函数（已移除原版循环内刷屏 tft180_show_int 卡死 Bug）
 bool check_slope_difference(int diff, int prediff, int scale_val, int thresh)
 {
     int slope_diff = abs(diff * scale_val - prediff * scale_val);
