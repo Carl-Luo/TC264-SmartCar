@@ -214,6 +214,37 @@ void turn_to_bin(void)
     }
 }
 
+// 轻量 3x3 孤立噪点剔除（专用于实心二值图，仅消除<=2个邻域的孤立小白点与>=7个邻域的1px黑孔，完全不腐蚀真实赛道边线）
+static void despeckle_binary(void)
+{
+    uint8 prev_row[image_w];
+    uint8 curr_row[image_w];
+
+    memcpy(prev_row, bin_image[0], image_w);
+    memcpy(curr_row, bin_image[1], image_w);
+
+    for(uint16 i = 1; i < image_h - 1; i++)
+    {
+        for(uint16 j = 1; j < image_w - 1; j++)
+        {
+            uint16 w_sum = (uint16)prev_row[j - 1] + (uint16)prev_row[j] + (uint16)prev_row[j + 1]
+                         + (uint16)curr_row[j - 1]                       + (uint16)curr_row[j + 1]
+                         + (uint16)bin_image[i + 1][j - 1] + (uint16)bin_image[i + 1][j] + (uint16)bin_image[i + 1][j + 1];
+
+            if(curr_row[j] == white_pixel && w_sum <= (uint16)(255 * 2))
+            {
+                bin_image[i][j] = black_pixel;
+            }
+            else if(curr_row[j] == black_pixel && w_sum >= (uint16)(255 * 7))
+            {
+                bin_image[i][j] = white_pixel;
+            }
+        }
+        memcpy(prev_row, curr_row, image_w);
+        memcpy(curr_row, bin_image[i + 1], image_w);
+    }
+}
+
 // 差比和灰度边缘兜底扫描：当强反光或极端工况导致八邻域起点失败/点数过少时，直接用灰度差比和追踪左右边界
 static void dos_gray_fallback_borders(uint8 *out_highest)
 {
@@ -411,17 +442,19 @@ void search_l_r(uint16 break_flag, uint8(*image)[image_w], uint16 *l_stastic, ui
 
     uint8 min_y_l = l_start_y;
     uint8 min_y_r = r_start_y;
+    uint8 l_done = 0;
+    uint8 r_done = 0;
 
     while(break_flag--)
     {
-        if(l_data_statics >= (uint16)(USE_num - 1) || r_data_statics >= (uint16)(USE_num - 1))
-        {
-            break;
-        }
+        if(l_done && r_done) break;
+        if(l_data_statics >= (uint16)(USE_num - 1)) l_done = 1;
+        if(r_data_statics >= (uint16)(USE_num - 1)) r_done = 1;
+        if(l_done && r_done) break;
 
-        // 1. 先检查并步进左边（仅当左边不高于右边时推进，或左边已卡住需退出）
-        uint8 step_l = (center_point_l[1] >= center_point_r[1]) ? 1 : 0;
-        uint8 step_r = (center_point_r[1] >= center_point_l[1]) ? 1 : 0;
+        // 同步推进：若两边均未结束，优先步进较低的一方；若某一方已结束，另一方不受阻断继续向上爬线
+        uint8 step_l = (!l_done && (r_done || center_point_l[1] >= center_point_r[1])) ? 1 : 0;
+        uint8 step_r = (!r_done && (l_done || center_point_r[1] >= center_point_l[1])) ? 1 : 0;
 
         if(step_l)
         {
@@ -430,48 +463,68 @@ void search_l_r(uint16 break_flag, uint8(*image)[image_w], uint16 *l_stastic, ui
             if(center_point_l[1] < min_y_l) min_y_l = center_point_l[1];
             l_data_statics++;
 
-            index_l = 0;
-            for(i = 0; i < 8; i++)
+            if(center_point_l[1] <= 2)
             {
-                int nx = (int)center_point_l[0] + (int)seeds_l[i][0];
-                int ny = (int)center_point_l[1] + (int)seeds_l[i][1];
-                if(nx < 0) nx = 0;
-                if(nx >= image_w) nx = image_w - 1;
-                if(ny < 0) ny = 0;
-                if(ny >= image_h) ny = image_h - 1;
-                search_filds_l[i][0] = (uint8)nx;
-                search_filds_l[i][1] = (uint8)ny;
+                l_done = 1;
             }
-
-            for(i = 0; i < 8; i++)
+            else
             {
-                uint8 i_next = (uint8)((i + 1) & 7);
-                if(image[search_filds_l[i][1]][search_filds_l[i][0]] == 0 &&
-                   image[search_filds_l[i_next][1]][search_filds_l[i_next][0]] == 255)
+                index_l = 0;
+                for(i = 0; i < 8; i++)
                 {
-                    temp_l[index_l][0] = search_filds_l[i][0];
-                    temp_l[index_l][1] = search_filds_l[i][1];
-                    index_l++;
-                    dir_l[l_data_statics - 1] = i;
+                    int nx = (int)center_point_l[0] + (int)seeds_l[i][0];
+                    int ny = (int)center_point_l[1] + (int)seeds_l[i][1];
+                    if(nx < 0) nx = 0;
+                    if(nx >= image_w) nx = image_w - 1;
+                    if(ny < 0) ny = 0;
+                    if(ny >= image_h) ny = image_h - 1;
+                    search_filds_l[i][0] = (uint8)nx;
+                    search_filds_l[i][1] = (uint8)ny;
                 }
-            }
 
-            if(index_l > 0)
-            {
-                center_point_l[0] = temp_l[0][0];
-                center_point_l[1] = temp_l[0][1];
-                for(j = 1; j < index_l; j++)
+                for(i = 0; i < 8; i++)
                 {
-                    if(center_point_l[1] > temp_l[j][1])
+                    uint8 i_next = (uint8)((i + 1) & 7);
+                    if(image[search_filds_l[i][1]][search_filds_l[i][0]] == 0 &&
+                       image[search_filds_l[i_next][1]][search_filds_l[i_next][0]] == 255)
                     {
-                        center_point_l[0] = temp_l[j][0];
-                        center_point_l[1] = temp_l[j][1];
+                        temp_l[index_l][0] = search_filds_l[i][0];
+                        temp_l[index_l][1] = search_filds_l[i][1];
+                        index_l++;
+                        dir_l[l_data_statics - 1] = i;
                     }
+                }
+
+                if(index_l > 0)
+                {
+                    center_point_l[0] = temp_l[0][0];
+                    center_point_l[1] = temp_l[0][1];
+                    for(j = 1; j < index_l; j++)
+                    {
+                        if(center_point_l[1] > temp_l[j][1])
+                        {
+                            center_point_l[0] = temp_l[j][0];
+                            center_point_l[1] = temp_l[j][1];
+                        }
+                    }
+                }
+                else
+                {
+                    l_done = 1;
+                }
+
+                // 仅停止卡住的一侧（检测1点停滞与2点往返震荡），绝不连累另一侧
+                if(l_data_statics >= 3 &&
+                   ((points_l[l_data_statics - 1][0] == points_l[l_data_statics - 2][0] &&
+                     points_l[l_data_statics - 1][1] == points_l[l_data_statics - 2][1]) ||
+                    (points_l[l_data_statics - 1][0] == points_l[l_data_statics - 3][0] &&
+                     points_l[l_data_statics - 1][1] == points_l[l_data_statics - 3][1])))
+                {
+                    l_done = 1;
                 }
             }
         }
 
-        // 2. 步进右边（修复原版等待方向写反 & continue 跳过右边的问题）
         if(step_r)
         {
             points_r[r_data_statics][0] = center_point_r[0];
@@ -479,66 +532,68 @@ void search_l_r(uint16 break_flag, uint8(*image)[image_w], uint16 *l_stastic, ui
             if(center_point_r[1] < min_y_r) min_y_r = center_point_r[1];
             r_data_statics++;
 
-            index_r = 0;
-            for(i = 0; i < 8; i++)
+            if(center_point_r[1] <= 2)
             {
-                int nx = (int)center_point_r[0] + (int)seeds_r[i][0];
-                int ny = (int)center_point_r[1] + (int)seeds_r[i][1];
-                if(nx < 0) nx = 0;
-                if(nx >= image_w) nx = image_w - 1;
-                if(ny < 0) ny = 0;
-                if(ny >= image_h) ny = image_h - 1;
-                search_filds_r[i][0] = (uint8)nx;
-                search_filds_r[i][1] = (uint8)ny;
+                r_done = 1;
             }
-
-            for(i = 0; i < 8; i++)
+            else
             {
-                uint8 i_next = (uint8)((i + 1) & 7);
-                if(image[search_filds_r[i][1]][search_filds_r[i][0]] == 0 &&
-                   image[search_filds_r[i_next][1]][search_filds_r[i_next][0]] == 255)
+                index_r = 0;
+                for(i = 0; i < 8; i++)
                 {
-                    temp_r[index_r][0] = search_filds_r[i][0];
-                    temp_r[index_r][1] = search_filds_r[i][1];
-                    index_r++;
-                    dir_r[r_data_statics - 1] = i;
+                    int nx = (int)center_point_r[0] + (int)seeds_r[i][0];
+                    int ny = (int)center_point_r[1] + (int)seeds_r[i][1];
+                    if(nx < 0) nx = 0;
+                    if(nx >= image_w) nx = image_w - 1;
+                    if(ny < 0) ny = 0;
+                    if(ny >= image_h) ny = image_h - 1;
+                    search_filds_r[i][0] = (uint8)nx;
+                    search_filds_r[i][1] = (uint8)ny;
                 }
-            }
 
-            if(index_r > 0)
-            {
-                center_point_r[0] = temp_r[0][0];
-                center_point_r[1] = temp_r[0][1];
-                for(j = 1; j < index_r; j++)
+                for(i = 0; i < 8; i++)
                 {
-                    if(center_point_r[1] > temp_r[j][1])
+                    uint8 i_next = (uint8)((i + 1) & 7);
+                    if(image[search_filds_r[i][1]][search_filds_r[i][0]] == 0 &&
+                       image[search_filds_r[i_next][1]][search_filds_r[i_next][0]] == 255)
                     {
-                        center_point_r[0] = temp_r[j][0];
-                        center_point_r[1] = temp_r[j][1];
+                        temp_r[index_r][0] = search_filds_r[i][0];
+                        temp_r[index_r][1] = search_filds_r[i][1];
+                        index_r++;
+                        dir_r[r_data_statics - 1] = i;
                     }
                 }
+
+                if(index_r > 0)
+                {
+                    center_point_r[0] = temp_r[0][0];
+                    center_point_r[1] = temp_r[0][1];
+                    for(j = 1; j < index_r; j++)
+                    {
+                        if(center_point_r[1] > temp_r[j][1])
+                        {
+                            center_point_r[0] = temp_r[j][0];
+                            center_point_r[1] = temp_r[j][1];
+                        }
+                    }
+                }
+                else
+                {
+                    r_done = 1;
+                }
+
+                if(r_data_statics >= 3 &&
+                   ((points_r[r_data_statics - 1][0] == points_r[r_data_statics - 2][0] &&
+                     points_r[r_data_statics - 1][1] == points_r[r_data_statics - 2][1]) ||
+                    (points_r[r_data_statics - 1][0] == points_r[r_data_statics - 3][0] &&
+                     points_r[r_data_statics - 1][1] == points_r[r_data_statics - 3][1])))
+                {
+                    r_done = 1;
+                }
             }
         }
 
-        // 3. 安全检查三次进入同一点（修复原版无符号减法下溢 Bug）
-        if(r_data_statics >= 3 &&
-           points_r[r_data_statics - 1][0] == points_r[r_data_statics - 2][0] &&
-           points_r[r_data_statics - 1][0] == points_r[r_data_statics - 3][0] &&
-           points_r[r_data_statics - 1][1] == points_r[r_data_statics - 2][1] &&
-           points_r[r_data_statics - 1][1] == points_r[r_data_statics - 3][1])
-        {
-            break;
-        }
-        if(l_data_statics >= 3 &&
-           points_l[l_data_statics - 1][0] == points_l[l_data_statics - 2][0] &&
-           points_l[l_data_statics - 1][0] == points_l[l_data_statics - 3][0] &&
-           points_l[l_data_statics - 1][1] == points_l[l_data_statics - 2][1] &&
-           points_l[l_data_statics - 1][1] == points_l[l_data_statics - 3][1])
-        {
-            break;
-        }
-
-        // 4. 左右相遇退出（修复原版 my_abs(... < 2) 括号写错 Bug）
+        // 左右相遇退出
         if(l_data_statics >= 1 && r_data_statics >= 1 &&
            my_abs((int)points_r[r_data_statics - 1][0] - (int)points_l[l_data_statics - 1][0]) < 2 &&
            my_abs((int)points_r[r_data_statics - 1][1] - (int)points_l[l_data_statics - 1][1]) < 2)
@@ -547,7 +602,6 @@ void search_l_r(uint16 break_flag, uint8(*image)[image_w], uint16 *l_stastic, ui
         }
     }
 
-    // 无论因相遇还是触顶退出，都更新真实最高有效行 hightest
     *hightest = (min_y_l > min_y_r) ? min_y_l : min_y_r;
     *l_stastic = l_data_statics;
     *r_stastic = r_data_statics;
@@ -565,30 +619,28 @@ example： get_left(data_stastics_l );
  uint8 l_border[image_h];//左线数组
  uint8 r_border[image_h];//右线数组
  uint8 center_line[image_h];//中线数组
+ static uint8 l_visited[image_h];
+ static uint8 r_visited[image_h];
+
 void get_left(uint16 total_L)
 {
-    uint8 i = 0;
-    uint16 j = 0;
-    uint8 h = 0;
-    //初始化
-    for (i = 0;i<image_h;i++)
+    uint16 i, j;
+    for(i = 0; i < image_h; i++)
     {
         l_border[i] = border_min;
+        l_visited[i] = 0;
     }
-    h = image_h - 2;
-    //左边
-    for (j = 0; j < total_L; j++)
+
+    // 记录八邻域爬过的每一行左边界（取最靠内侧/首次上行命中的有效点，不再因单行跳转丢弃后续行）
+    for(j = 0; j < total_L; j++)
     {
-        //printf("%d\n", j);
-        if (points_l[j][1] == h)
+        uint16 y = points_l[j][1];
+        if(y < image_h && !l_visited[y])
         {
-            l_border[h] = points_l[j][0]+1;
-        }
-        else continue; //每行只取一个点，没到下一行就不记录
-        h--;
-        if (h == 0)
-        {
-            break;//到最后一行退出
+            uint16 x = points_l[j][0] + 1;
+            if(x > border_max) x = border_max;
+            l_border[y] = (uint8)x;
+            l_visited[y] = 1;
         }
     }
 }
@@ -646,25 +698,116 @@ example：get_right(data_stastics_r);
  */
 void get_right(uint16 total_R)
 {
-    uint8 i = 0;
-    uint16 j = 0;
-    uint8 h = 0;
-    for (i = 0; i < image_h; i++)
+    uint16 i, j;
+    for(i = 0; i < image_h; i++)
     {
-        r_border[i] = border_max;//右边线初始化放到最右边，左边线放到最左边，这样八邻域闭合区域外的中线就会在中间，不会干扰得到的数据
+        r_border[i] = border_max;
+        r_visited[i] = 0;
     }
-    h = image_h - 2;
-    //右边
-    for (j = 0; j < total_R; j++)
+
+    for(j = 0; j < total_R; j++)
     {
-        if (points_r[j][1] == h)
+        uint16 y = points_r[j][1];
+        if(y < image_h && !r_visited[y])
         {
-            r_border[h] = points_r[j][0] - 1;
+            int16 x = (int16)points_r[j][0] - 1;
+            if(x < border_min) x = border_min;
+            r_border[y] = (uint8)x;
+            r_visited[y] = 1;
         }
-        else continue;//每行只取一个点，没到下一行就不记录
-        h--;
-        if (h == 0)break;//到最后一行退出
     }
+}
+
+// 局部接力续扫：当某侧八邻域因局部噪点/小断口提前停止（或仅单侧爬到顶部），
+// 从已有有效行向上在上一行赛道中心/边线邻域内接力搜线，确保不丢上半幅急弯与远端直道
+static void continue_borders_upward(uint8 *out_highest)
+{
+    int seed_mid = (int)Mid;
+    if(seed_mid < 10) seed_mid = 10;
+    if(seed_mid > image_w - 11) seed_mid = image_w - 11;
+
+    uint8 top_valid = (uint8)(image_h - 2);
+
+    for(int y = image_h - 2; y >= 2; y--)
+    {
+        if(l_visited[y] && r_visited[y])
+        {
+            seed_mid = ((int)l_border[y] + (int)r_border[y]) >> 1;
+            top_valid = (uint8)y;
+            continue;
+        }
+
+        // 在上一行中心 ±18px 内寻找白色赛道核心作为本行接力起点
+        int start_x = -1;
+        if(bin_image[y][seed_mid] == white_pixel)
+        {
+            start_x = seed_mid;
+        }
+        else
+        {
+            for(int d = 1; d <= 18; d++)
+            {
+                if(seed_mid - d >= border_min && bin_image[y][seed_mid - d] == white_pixel)
+                {
+                    start_x = seed_mid - d;
+                    break;
+                }
+                if(seed_mid + d <= border_max && bin_image[y][seed_mid + d] == white_pixel)
+                {
+                    start_x = seed_mid + d;
+                    break;
+                }
+            }
+        }
+
+        // 若本行在前景中心附近已完全黑区，说明赛道视野真实到顶
+        if(start_x < 0)
+        {
+            break;
+        }
+
+        if(!l_visited[y])
+        {
+            uint8 lx = border_min;
+            for(int x = start_x; x > border_min; x--)
+            {
+                if(bin_image[y][x] == white_pixel && bin_image[y][x - 1] == black_pixel)
+                {
+                    lx = (uint8)x;
+                    break;
+                }
+            }
+            l_border[y] = lx;
+            l_visited[y] = 1;
+        }
+
+        if(!r_visited[y])
+        {
+            uint8 rx = border_max;
+            for(int x = start_x; x < border_max; x++)
+            {
+                if(bin_image[y][x] == white_pixel && bin_image[y][x + 1] == black_pixel)
+                {
+                    rx = (uint8)x;
+                    break;
+                }
+            }
+            r_border[y] = rx;
+            r_visited[y] = 1;
+        }
+
+        if(r_border[y] > l_border[y] + 4)
+        {
+            seed_mid = ((int)l_border[y] + (int)r_border[y]) >> 1;
+            top_valid = (uint8)y;
+        }
+        else
+        {
+            break;
+        }
+    }
+
+    *out_highest = top_valid;
 }
 
 
@@ -931,8 +1074,9 @@ void image_process(void)
 {
     uint16 i;
 
-    // 1. 直接基于 mt9v03x_image 进行分带自适应大津二值化（移除冗余 Get_image 拷贝、固定阈值 Sobel 与腐蚀滤波）
+    // 1. 直接基于 mt9v03x_image 进行分带自适应大津二值化 + 3x3 孤立噪点剔除
     turn_to_bin();
+    despeckle_binary();
     image_draw_rectan(bin_image); // 画外黑框确保八邻域封闭
 
     // 2. 清零统计量并提取边界（使用全局 hightest，修复原版局部变量遮蔽 Bug）
@@ -950,6 +1094,8 @@ void image_process(void)
                    start_point_l[0], start_point_l[1], start_point_r[0], start_point_r[1], &hightest);
         get_left(data_stastics_l);
         get_right(data_stastics_r);
+        // 若八邻域在局部断口/噪点处提前退出，接力搜完上方所有有效赛道行
+        continue_borders_upward(&hightest);
 
         // 若单边点数异常稀疏（强反光或极端工况），触发灰度差比和兜底重扫
         if(data_stastics_l < 15 || data_stastics_r < 15)
