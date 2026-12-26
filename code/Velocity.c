@@ -6,20 +6,20 @@ int min_points = 3;
 int scale = 10;
 float threshold = 18.0f;            // 前瞻曲率敏感阈值（越小弯道越早减速）
 
-// 速度规划核心参数（统一使用 2ms 编码器刻度：14.5≈0.89m/s, 21≈1.29m/s, 28≈1.72m/s）
-float speed_straight_max = 28.0f;   // 长直道最高目标速度
-float speed_base         = 21.0f;   // 常规巡航目标速度
-float speed_curve_min    = 14.5f;   // 急弯安全最低速度
+// 速度规划核心参数（统一使用 2ms 编码器刻度：21≈1.29m/s, 28≈1.72m/s, 34≈2.04m/s满速）
+float speed_straight_max = 34.0f;   // 长直道最高目标速度（冲刺物理极限）
+float speed_base         = 27.0f;   // 常规巡航目标速度
+float speed_curve_min    = 21.0f;   // 弯道高速过弯目标速度
 
 float target_speed_cmd   = 18.0f;   // 规划器输出的原始目标速度
 float track_curvature    = 0.0f;    // 前瞻弯曲程度（像素偏差量级）
 int   straight_lookahead = 0;       // 有效直道前瞻长度（行数）
 uint8 velocity_auto_enable = 1;     // 默认开启自适应直道加速/弯道预减速
 
-// 2ms 斜坡限幅步长：加速平稳防打滑甩尾，减速果断防入弯冲出
-#define ACCEL_RATE_PER_2MS   (0.04f)   // +20.0 / s（14.5 -> 28 约 0.68s 平滑提速）
-#define DECEL_RATE_PER_2MS   (0.14f)   // -70.0 / s（28 -> 14.5 约 0.19s 果断预减速）
-#define STOP_DECEL_PER_2MS   (0.22f)   // 停车急刹斜坡
+// 2ms 斜坡限幅步长：加速更有冲劲，减速保持果断
+#define ACCEL_RATE_PER_2MS   (0.07f)   // +35.0 / s（21 -> 34 约 0.37s 迅猛提速）
+#define DECEL_RATE_PER_2MS   (0.18f)   // -90.0 / s（34 -> 21 约 0.14s 果断降速）
+#define STOP_DECEL_PER_2MS   (0.24f)   // 停车急刹斜坡
 
 static uint8 s_straight_confirm = 0;
 static uint8 s_stop_requested   = 0;

@@ -14,14 +14,14 @@
 boolean motor_open = 1;
 
 // 电机速度环参数（2ms 周期，前馈 + 纯 PI；Kd=0 彻底消除变速"微分核弹"）
-float motor_Kff = 155.0f;
+float motor_Kff = 160.0f;
 
-float right_closed_loop_Kp = 95.0f;
-float right_closed_loop_Ki = 3.0f;
+float right_closed_loop_Kp = 110.0f;
+float right_closed_loop_Ki = 3.5f;
 float right_closed_loop_Kd = 0.0f;
 
-float left_closed_loop_Kp  = 95.0f;
-float left_closed_loop_Ki  = 3.0f;
+float left_closed_loop_Kp  = 110.0f;
+float left_closed_loop_Ki  = 3.5f;
 float left_closed_loop_Kd  = 0.0f;
 
 float servo_closed_loop_Kp = 0.20f;
@@ -47,7 +47,7 @@ float B = 15.50f;             // 后轮轮距
 float diff_left = 0.0f;
 float diff_right = 0.0f;
 float angle_diff = 0.0f;      // 等效前轮转角（rad）
-float diff_gain = 0.85f;      // 阿克曼差速系数（略小于1保留轻微稳定裕度）
+float diff_gain = 0.95f;      // 阿克曼差速系数（增强高速弯道转向辅助）
 float servo_steer_filtered = 0.0f;
 float servo_steer_bias = 0.0f;
 
@@ -280,14 +280,14 @@ void motor_off(void)
 void servo_motor_control(void)
 {
     // 根据当前实际车速动态调整前瞻中心行：
-    //   低速/弯道/环岛 (v <= 14) -> 前瞻偏近 (row ≈ 74)，贴弯精准不切内角
-    //   高速直道/入弯前 (v >= 26) -> 前瞻偏远 (row ≈ 52)，提前预判弯道、高速稳如直线
+    //   低速/弯道/环岛 (v <= 16) -> 前瞻偏近 (row ≈ 74)，贴弯精准不切内角
+    //   高速直道 (v >= 32)       -> 前瞻偏远 (row ≈ 46)，提前预判弯道、高速稳如直线
     float avg_spd = 0.5f * (speed_left + speed_right);
-    float spd_norm = (avg_spd - 14.0f) / 12.0f;
+    float spd_norm = (avg_spd - 16.0f) / 16.0f;
     if(spd_norm < 0.0f) spd_norm = 0.0f;
     if(spd_norm > 1.0f) spd_norm = 1.0f;
 
-    int look_center = (int)(74.0f - 22.0f * spd_norm);
+    int look_center = (int)(74.0f - 28.0f * spd_norm);
     // 环岛内部或可见视野较短时自动收近前瞻，确保落在有效赛道行内
     if(CIRCLE_FLAG_L != FLAG_0 || CIRCLE_FLAG_R != FLAG_0)
     {

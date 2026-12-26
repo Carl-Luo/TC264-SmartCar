@@ -1,8 +1,8 @@
 #include "zf_common_headfile.h"
 
-// 模糊 PD 舵机参数（支持 UI 实时调节）
-float kp_m = 1.65f;     // 动态最大 Kp
-float kd_m = 6.50f;     // 动态最大 Kd（适配 20ms 舵机周期）
+// 模糊 PD 舵机参数（支持 UI 实时调节，已针对高速椭圆与弯道整定）
+float kp_m = 2.35f;     // 动态最大 Kp（提升高速过弯抓地响应）
+float kd_m = 9.50f;     // 动态最大 Kd（抑制高速出弯与直道摆尾）
 float E = 0.0f;
 float EC = 0.0f;
 
@@ -50,10 +50,10 @@ float getServoOutput(float Target, float Measure)
     // 速度自适应阻尼补偿：车速越高适当提高阻尼，抑制高速直道画龙与入弯超调
     float avg_spd = 0.5f * (speed_left + speed_right);
     float spd_damping = 1.0f;
-    if(avg_spd > 18.0f)
+    if(avg_spd > 20.0f)
     {
-        spd_damping = 1.0f + 0.03f * (avg_spd - 18.0f);
-        if(spd_damping > 1.45f) spd_damping = 1.45f;
+        spd_damping = 1.0f + 0.035f * (avg_spd - 20.0f);
+        if(spd_damping > 1.55f) spd_damping = 1.55f;
     }
 
     float output = Kp * E + (Kd * spd_damping) * EC;
