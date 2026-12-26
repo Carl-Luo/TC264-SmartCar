@@ -92,14 +92,26 @@ void switch_trackline(void)
     {
         for(int i = 0; i < MT9V03X_H; i++)
         {
-            trackline[i] = clamp_col((float)ImageSide[i][0] + road_half_width[i] - moveMidLine);
+            uint8 lx = ImageSide[i][0];
+            // 左环岛入/出环(FLAG_3/5)期间，若左侧开口丢线贴边，用受控引导边界(x=12)替代x=1，防止瞬间打满死角
+            if((CIRCLE_FLAG_L == FLAG_3 || CIRCLE_FLAG_L == FLAG_5) && lx <= border_min + 3)
+            {
+                lx = 12;
+            }
+            trackline[i] = clamp_col((float)lx + road_half_width[i] - moveMidLine);
         }
     }
     else if(track_type == TRACK_RIGHT)
     {
         for(int i = 0; i < MT9V03X_H; i++)
         {
-            trackline[i] = clamp_col((float)ImageSide[i][1] - road_half_width[i] - moveMidLine);
+            uint8 rx = ImageSide[i][1];
+            // 右环岛入/出环(FLAG_3/5)期间，若右侧开口丢线贴边，用受控引导边界(x=148)替代x=158，实现柔顺弧线入环
+            if((CIRCLE_FLAG_R == FLAG_3 || CIRCLE_FLAG_R == FLAG_5) && rx >= border_max - 3)
+            {
+                rx = 148;
+            }
+            trackline[i] = clamp_col((float)rx - road_half_width[i] - moveMidLine);
         }
     }
 }

@@ -41,6 +41,7 @@ void Initialize(void){
    gyroOffsetInit();
 
    // 复位控制、速度规划与元素状态机（确保重启或仿真复位不残留上次状态）
+   track_init_road_width();
    motor_pid_reset();
    servo_pid_reset();
    odometry_reset();
