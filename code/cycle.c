@@ -180,8 +180,8 @@ static uint8 is_straight_opposite_wall(uint8 side, int y_top, int y_bot)
         if(dev > max_dev) max_dev = dev;
     }
 
-    // 弯道外墙呈弧形，弦偏距较大；直墙弦偏距 <= 4.5px
-    return (max_dev <= 4.5f) ? 1 : 0;
+    // 弯道外墙呈弧形，弦偏距较大；直墙弦偏距 <= 4.0px
+    return (max_dev <= 4.0f) ? 1 : 0;
 }
 
 // 检测目标侧是否存在真实的环岛入口几何特征：
@@ -239,9 +239,9 @@ static uint8 detect_roundabout_gap(uint8 target_side, int *out_gap_center_y, int
     if(out_gap_center_y != NULL) *out_gap_center_y = center_y;
     if(out_last_gap_y   != NULL) *out_last_gap_y   = last_gap_y;
 
-    // 真实环岛：对侧无开口(opp_open_rows <= 2)、中近景有>=12行开口(中心>=48)，且下方先有正常段或上方有回拢段
-    if(opp_open_rows <= 2 && gap_rows >= 12 && center_y >= 48 &&
-       (lower_normal_rows >= 2 || (upper_return_rows >= 3 && center_y >= 54)))
+    // 真实环岛：对侧无开口(opp_open_rows <= 2)、中近景有>=14行开口(中心>=54)，且下方先有正常段或上方有回拢段
+    if(opp_open_rows <= 2 && gap_rows >= 14 && center_y >= 54 &&
+       (lower_normal_rows >= 2 || (upper_return_rows >= 3 && center_y >= 56)))
     {
         return 1;
     }
@@ -349,13 +349,13 @@ void circleFlagCheckR(uint8 highest, uint16 data_stastics_l)
     }
     else if(CIRCLE_FLAG_R == FLAG_4)
     {
-        // 环内巡航：陀螺仪偏航角（>= 215° 才解锁出环检测）+ 内环壁防缺口保护
+        // 环内巡航：必须满足最低物理环内里程(>=9500脉冲≈1.15m)与陀螺仪偏航角双锁，杜绝提前出环
         sum_speed_flag = 1;
         servo_flag = 1;
         servo_steer_bias = 0.0f;
 
-        uint8 exit_armed = gyro_is_active ? (dyaw >= 215.0f && odom >= 4000.0f) : (odom >= 14000.0f);
-        uint8 force_exit = gyro_is_active ? (dyaw >= 290.0f || odom >= 36000.0f) : (odom >= 26000.0f);
+        uint8 exit_armed = gyro_is_active ? (odom >= 9500.0f && dyaw >= 215.0f) : (odom >= 13000.0f);
+        uint8 force_exit = gyro_is_active ? ((odom >= 15500.0f && dyaw >= 290.0f) || odom >= 30000.0f) : (odom >= 24000.0f);
 
         if(exit_armed)
         {
@@ -537,8 +537,8 @@ void circleFlagCheckL(uint8 highest, uint16 data_stastics_r)
         servo_flag = 1;
         servo_steer_bias = 0.0f;
 
-        uint8 exit_armed = gyro_is_active ? (dyaw >= 215.0f && odom >= 4000.0f) : (odom >= 14000.0f);
-        uint8 force_exit = gyro_is_active ? (dyaw >= 290.0f || odom >= 36000.0f) : (odom >= 26000.0f);
+        uint8 exit_armed = gyro_is_active ? (odom >= 9500.0f && dyaw >= 215.0f) : (odom >= 13000.0f);
+        uint8 force_exit = gyro_is_active ? ((odom >= 15500.0f && dyaw >= 290.0f) || odom >= 30000.0f) : (odom >= 24000.0f);
 
         if(exit_armed)
         {
