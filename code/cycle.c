@@ -90,13 +90,13 @@ static float circle_odom_avg(void)
 // side: 0=左墙, 1=右墙；返回 1 表示直墙成立
 static uint8 is_straight_opposite_wall(uint8 side, int y_top, int y_bot)
 {
-    int y_top_eff = (int)hightest + 6;
+    int y_top_eff = (int)hightest + 5;
     if(y_top_eff < y_top) y_top_eff = y_top;
-    if(y_top_eff > 48)    y_top_eff = 48;
+    if(y_top_eff > 46)    y_top_eff = 46;
 
     int valid_cnt = 0;
     int total_cnt = y_bot - y_top_eff + 1;
-    if(total_cnt < 28) return 0;
+    if(total_cnt < 30) return 0;
 
     for(int y = y_top_eff; y <= y_bot; y++)
     {
@@ -105,10 +105,10 @@ static uint8 is_straight_opposite_wall(uint8 side, int y_top, int y_bot)
                                : (x < border_max - 2 && x > 20);
         if(ok) valid_cnt++;
     }
-    // 要求 >= 92% 行有效，确保不是十字路口或对侧弯出屏幕
-    if(valid_cnt * 100 < total_cnt * 92) return 0;
+    // 要求 >= 94% 行有效，确保不是十字路口或对侧弯出屏幕
+    if(valid_cnt * 100 < total_cnt * 94) return 0;
 
-    // 在有效像素区间内找上下锚点（避免读到 hightest 上方的无效边界 1/158）
+    // 在有效像素区间内找上下锚点
     int y1 = y_bot, y2 = y_top_eff;
     while(y1 > y2 + 12)
     {
@@ -122,27 +122,27 @@ static uint8 is_straight_opposite_wall(uint8 side, int y_top, int y_bot)
         if((side == 0 && x > border_min + 2) || (side == 1 && x < border_max - 2)) break;
         y2++;
     }
-    if(y1 - y2 < 24) return 0;
+    if(y1 - y2 < 28) return 0;
 
     // 检查对侧墙本身不存在阶跃跳变（排除十字入口）
     for(int y = y2 + 4; y <= y1 - 4; y += 4)
     {
         int diff = (int)ImageSide[y][side] - (int)ImageSide[y - 4][side];
         if(diff < 0) diff = -diff;
-        if(diff > 10) return 0;
+        if(diff > 9) return 0;
     }
 
     float x1 = (float)ImageSide[y1][side];
     float x2 = (float)ImageSide[y2][side];
 
-    // 透视方向约束：兼容车体轻微偏航（±10px）入弯前的位置，但拒绝大幅横穿画面的急弯
+    // 透视半区约束：直道对侧墙不能横穿屏幕中线（右环岛左墙顶<=84，左环岛右墙顶>=76）
     if(side == 0)
     {
-        if(x2 > 96.0f || x1 > 75.0f || (x2 - x1) < 4.0f) return 0;
+        if(x2 > 84.0f || x1 > 70.0f || (x2 - x1) < 4.0f) return 0;
     }
     else
     {
-        if(x2 < 64.0f || x1 < 85.0f || (x1 - x2) < 4.0f) return 0;
+        if(x2 < 76.0f || x1 < 90.0f || (x1 - x2) < 4.0f) return 0;
     }
 
     float inv_dy = 1.0f / (float)(y1 - y2);
@@ -157,25 +157,24 @@ static uint8 is_straight_opposite_wall(uint8 side, int y_top, int y_bot)
         if(dev > max_dev) max_dev = dev;
     }
 
-    // 弯道外墙呈弧形，弦偏距较大；直墙弦偏距 <= 5.0px
-    return (max_dev <= 5.0f) ? 1 : 0;
+    // 弯道外墙呈弧形，弦偏距较大；直墙弦偏距 <= 4.5px
+    return (max_dev <= 4.5f) ? 1 : 0;
 }
 
-// 检测目标侧是否存在真实的环岛入口几何特征：底部先存在正常车道段，其上方再出现 >=13 行外扩开口，且对侧无开口
-// target_side: 1=右侧(右环岛), 0=左侧(左环岛)
-static uint8 detect_roundabout_gap(uint8 target_side, int *out_gap_center_y)
+// 检测目标侧是否存在真实的环岛入口几何特征：
+// 仅统计 y∈[36,114] 中近景开口（彻底屏蔽 y<36 顶部弯道出画误判），且开口前须有正常下边线，开口中心 y>=48
+static uint8 detect_roundabout_gap(uint8 target_side, int *out_gap_center_y, int *out_last_gap_y)
 {
     if(road_half_width[60] < 1.0f) track_init_road_width();
     uint8 opp_side = (target_side == 1) ? 0 : 1;
     int gap_rows = 0;
     int gap_sum_y = 0;
     int lower_normal_rows = 0;
-    int upper_return_rows = 0;
     int opp_open_rows = 0;
     int first_gap_y = -1;
     int last_gap_y  = -1;
 
-    for(int y = 114; y >= 22; y--)
+    for(int y = 114; y >= 34; y--)
     {
         uint8 x_opp = ImageSide[y][opp_side];
         uint8 x_tgt = ImageSide[y][target_side];
@@ -190,11 +189,11 @@ static uint8 detect_roundabout_gap(uint8 target_side, int *out_gap_center_y)
         uint8 is_hit_edge = (target_side == 1) ? (x_tgt >= border_max - 4)
                                                : (x_tgt <= border_min + 4);
 
-        uint8 is_gap = (is_hit_edge || (actual_w > expected_w + 14.0f)) ? 1 : 0;
+        uint8 is_gap = (is_hit_edge || (actual_w > expected_w + 13.0f)) ? 1 : 0;
 
         if(is_gap)
         {
-            if(lower_normal_rows >= 4 || first_gap_y >= 0)
+            if(lower_normal_rows >= 2 || first_gap_y >= 0)
             {
                 gap_rows++;
                 gap_sum_y += y;
@@ -204,25 +203,20 @@ static uint8 detect_roundabout_gap(uint8 target_side, int *out_gap_center_y)
         }
         else
         {
-            if(first_gap_y < 0 && y >= 72 && actual_w >= expected_w - 14.0f && actual_w <= expected_w + 15.0f)
+            if(first_gap_y < 0 && y >= 76 && actual_w >= expected_w - 15.0f && actual_w <= expected_w + 16.0f)
             {
                 lower_normal_rows++;
-            }
-            if(last_gap_y > 0 && gap_rows >= 10 && y < last_gap_y && actual_w <= expected_w + 18.0f)
-            {
-                upper_return_rows++;
             }
         }
     }
 
-    if(out_gap_center_y != NULL)
-    {
-        *out_gap_center_y = (gap_rows > 0) ? (gap_sum_y / gap_rows) : 0;
-    }
+    int center_y = (gap_rows > 0) ? (gap_sum_y / gap_rows) : 0;
+    if(out_gap_center_y != NULL) *out_gap_center_y = center_y;
+    if(out_last_gap_y   != NULL) *out_last_gap_y   = last_gap_y;
 
-    // 真实环岛：对侧几乎无开口(opp_open_rows <= 3)、下方先有正常车道(>=4行)、上方再有 >=13 行外扩开口
-    if(opp_open_rows <= 3 && lower_normal_rows >= 4 && gap_rows >= 13 &&
-       (first_gap_y <= 106 || upper_return_rows >= 3))
+    // 真实环岛：对侧无开口(opp_open_rows <= 2)、下方有正常段(>=2行)、中近景有>=12行开口且中心靠中下(center_y >= 48)
+    if(opp_open_rows <= 2 && lower_normal_rows >= 2 && gap_rows >= 12 &&
+       first_gap_y <= 110 && center_y >= 48)
     {
         return 1;
     }
@@ -230,14 +224,14 @@ static uint8 detect_roundabout_gap(uint8 target_side, int *out_gap_center_y)
 }
 
 /*-------------------------------------------------------------------------------------------------------------------
-  @brief     识别右环岛标志位（直墙共线约束 + 透视超宽开口 + 陀螺仪/单源里程双锁 + 引导线入环）
+  @brief     识别右环岛标志位（同区段直墙共线约束 + 中近景超宽开口 + 陀螺仪/单源里程双锁 + 引导线入环）
 -------------------------------------------------------------------------------------------------------------------*/
 void circleFlagCheckR(uint8 highest, uint16 data_stastics_l)
 {
     static int r_detect_cnt = 0;
     static int r_exit_cnt = 0;
     uint8 guaiyou = 0;
-    int gap_center_y = 0;
+    int gap_center_y = 0, last_gap_y = 0;
 
     judgeRight = Monotonicity_Change_Right(116, 48);
     judgeLeft  = Monotonicity_Change_Left(115, 50);
@@ -248,9 +242,9 @@ void circleFlagCheckR(uint8 highest, uint16 data_stastics_l)
     if(CIRCLE_FLAG_L == FLAG_0 && CIRCLE_FLAG_R == FLAG_0 &&
        CIRCLE_FLAG_CROSS == FLAG_0 && BIZHANG_FLAG == 0)
     {
-        // 左墙在有效视野 [38,110] 笔直无缺口无圆弧 + 右侧在正常直道后出现 >=13 行超宽开口
-        uint8 opp_straight = is_straight_opposite_wall(0, 38, 110);
-        uint8 has_r_gap    = detect_roundabout_gap(1, &gap_center_y);
+        uint8 has_r_gap = detect_roundabout_gap(1, &gap_center_y, &last_gap_y);
+        int opp_top = (last_gap_y > 32) ? last_gap_y : 32;
+        uint8 opp_straight = has_r_gap ? is_straight_opposite_wall(0, opp_top, 110) : 0;
 
         if(opp_straight && has_r_gap && judgeLarc == 0 && highest <= 34 && data_stastics_l >= 65)
         {
@@ -286,7 +280,7 @@ void circleFlagCheckR(uint8 highest, uint16 data_stastics_l)
         sum_speed_flag = 1;
         servo_flag = 1;
         servo_steer_bias = 0.0f;
-        detect_roundabout_gap(1, &gap_center_y);
+        detect_roundabout_gap(1, &gap_center_y, &last_gap_y);
         lostLineR = lostRightLine(55, 92);
 
         if(((gap_center_y >= 64 || lostLineR == 1) && odom >= 1100.0f) || odom >= 2400.0f)
@@ -416,7 +410,7 @@ void circleFlagCheckL(uint8 highest, uint16 data_stastics_r)
     static int l_detect_cnt = 0;
     static int l_exit_cnt = 0;
     uint8 guaiyou = 0;
-    int gap_center_y = 0;
+    int gap_center_y = 0, last_gap_y = 0;
 
     judgeLeft  = Monotonicity_Change_Left(116, 48);
     judgeRight = Monotonicity_Change_Right(115, 50);
@@ -427,9 +421,9 @@ void circleFlagCheckL(uint8 highest, uint16 data_stastics_r)
     if(CIRCLE_FLAG_L == FLAG_0 && CIRCLE_FLAG_R == FLAG_0 &&
        CIRCLE_FLAG_CROSS == FLAG_0 && BIZHANG_FLAG == 0)
     {
-        // 右墙在有效视野 [38,110] 笔直无缺口无圆弧 + 左侧在正常直道后出现 >=13 行超宽开口
-        uint8 opp_straight = is_straight_opposite_wall(1, 38, 110);
-        uint8 has_l_gap    = detect_roundabout_gap(0, &gap_center_y);
+        uint8 has_l_gap = detect_roundabout_gap(0, &gap_center_y, &last_gap_y);
+        int opp_top = (last_gap_y > 32) ? last_gap_y : 32;
+        uint8 opp_straight = has_l_gap ? is_straight_opposite_wall(1, opp_top, 110) : 0;
 
         if(opp_straight && has_l_gap && judgeRarc == 0 && highest <= 34 && data_stastics_r >= 65)
         {
@@ -464,7 +458,7 @@ void circleFlagCheckL(uint8 highest, uint16 data_stastics_r)
         sum_speed_flag = 1;
         servo_flag = 1;
         servo_steer_bias = 0.0f;
-        detect_roundabout_gap(0, &gap_center_y);
+        detect_roundabout_gap(0, &gap_center_y, &last_gap_y);
         lostLineL = lostLeftLine(55, 92);
 
         if(((gap_center_y >= 64 || lostLineL == 1) && odom >= 1100.0f) || odom >= 2400.0f)
