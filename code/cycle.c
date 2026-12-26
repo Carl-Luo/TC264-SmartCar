@@ -339,12 +339,12 @@ void circleFlagCheckR(uint8 highest, uint16 data_stastics_l)
     }
     else if(CIRCLE_FLAG_R == FLAG_5)
     {
-        // 准备出环：保持视觉闭环（TRACK_RIGHT 沿右出环壁切向驶出）
+        // 准备出环：保持视觉闭环（TRACK_RIGHT 沿右侧连续出环壁切向驶出）
         sum_speed_flag = 1;
         servo_flag = 1;
         servo_steer_bias = 0.0f;
 
-        uint8 exited = gyro_is_active ? (odom >= 2400.0f || dyaw >= 335.0f) : (odom >= 2600.0f);
+        uint8 exited = gyro_is_active ? (odom >= 2200.0f || dyaw >= 335.0f) : (odom >= 2400.0f);
         if(exited)
         {
             CIRCLE_FLAG_R = FLAG_6;
@@ -355,12 +355,13 @@ void circleFlagCheckR(uint8 highest, uint16 data_stastics_l)
     }
     else if(CIRCLE_FLAG_R == FLAG_6)
     {
-        // 出环直道过渡：循左侧直墙直至通过出口缺口
+        // 出环直道过渡：继续沿右侧连续墙（TRACK_RIGHT）行驶，绝不在左墙丢线时切左线，直到左直墙重新稳定出现才恢复巡中线
         sum_speed_flag = 1;
         servo_flag = 1;
         servo_steer_bias = 0.0f;
+        lostLineL = lostLeftLine(45, 85);
 
-        if(odom >= 2600.0f)
+        if((odom >= 1200.0f && lostLineL == 0 && ImageSide[65][0] > border_min + 10) || odom >= 3600.0f)
         {
             CIRCLE_FLAG_R = FLAG_7;
             odometry_reset();
@@ -379,7 +380,7 @@ void circleR(uint8 highest, uint16 data_stastics_l)
     else if(CIRCLE_FLAG_R == FLAG_3) choose_tracktype(TRACK_RIGHT);
     else if(CIRCLE_FLAG_R == FLAG_4) choose_tracktype(TRACK_MID);
     else if(CIRCLE_FLAG_R == FLAG_5) choose_tracktype(TRACK_RIGHT);
-    else if(CIRCLE_FLAG_R == FLAG_6) choose_tracktype(TRACK_LEFT);
+    else if(CIRCLE_FLAG_R == FLAG_6) choose_tracktype(TRACK_RIGHT);
     else if(CIRCLE_FLAG_R == FLAG_7)
     {
         choose_tracktype(TRACK_MID);
@@ -518,7 +519,7 @@ void circleFlagCheckL(uint8 highest, uint16 data_stastics_r)
         servo_flag = 1;
         servo_steer_bias = 0.0f;
 
-        uint8 exited = gyro_is_active ? (odom >= 2400.0f || dyaw >= 335.0f) : (odom >= 2600.0f);
+        uint8 exited = gyro_is_active ? (odom >= 2200.0f || dyaw >= 335.0f) : (odom >= 2400.0f);
         if(exited)
         {
             CIRCLE_FLAG_L = FLAG_6;
@@ -529,11 +530,13 @@ void circleFlagCheckL(uint8 highest, uint16 data_stastics_r)
     }
     else if(CIRCLE_FLAG_L == FLAG_6)
     {
+        // 出环过渡：继续沿左侧连续墙（TRACK_LEFT）行驶，直到右直墙重新稳定出现才恢复巡中线
         sum_speed_flag = 1;
         servo_flag = 1;
         servo_steer_bias = 0.0f;
+        lostLineR = lostRightLine(45, 85);
 
-        if(odom >= 2600.0f)
+        if((odom >= 1200.0f && lostLineR == 0 && ImageSide[65][1] < border_max - 10) || odom >= 3600.0f)
         {
             CIRCLE_FLAG_L = FLAG_7;
             odometry_reset();
@@ -552,7 +555,7 @@ void circleL(uint8 highest, uint16 data_stastics_r)
     else if(CIRCLE_FLAG_L == FLAG_3) choose_tracktype(TRACK_LEFT);
     else if(CIRCLE_FLAG_L == FLAG_4) choose_tracktype(TRACK_MID);
     else if(CIRCLE_FLAG_L == FLAG_5) choose_tracktype(TRACK_LEFT);
-    else if(CIRCLE_FLAG_L == FLAG_6) choose_tracktype(TRACK_RIGHT);
+    else if(CIRCLE_FLAG_L == FLAG_6) choose_tracktype(TRACK_LEFT);
     else if(CIRCLE_FLAG_L == FLAG_7)
     {
         choose_tracktype(TRACK_MID);
