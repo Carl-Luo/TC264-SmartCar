@@ -279,6 +279,8 @@ void circleFlagCheckR(uint8 highest, uint16 data_stastics_l)
         if(opp_straight && has_r_gap && judgeLarc == 0 && highest <= 34 && data_stastics_l >= 65)
         {
             r_detect_cnt++;
+            // 近距高速冲入环岛口时允许单帧触发，避免高速掠过入口窗口
+            if(gap_center_y >= 58) r_detect_cnt = 2;
         }
         else
         {
@@ -465,6 +467,7 @@ void circleFlagCheckL(uint8 highest, uint16 data_stastics_r)
         if(opp_straight && has_l_gap && judgeRarc == 0 && highest <= 34 && data_stastics_r >= 65)
         {
             l_detect_cnt++;
+            if(gap_center_y >= 58) l_detect_cnt = 2;
         }
         else
         {

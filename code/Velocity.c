@@ -6,10 +6,10 @@ int min_points = 3;
 int scale = 10;
 float threshold = 18.0f;            // 前瞻曲率敏感阈值（越小弯道越早减速）
 
-// 速度规划核心参数（实测直道满速 2.04m/s 稳跑、急弯安全过弯：20≈1.23m/s, 28≈1.72m/s, 35≈2.04m/s）
+// 速度规划核心参数（直道满速 2.04m/s 冲刺，弯道/元素入口安全可控：16.5≈1.02m/s, 25≈1.54m/s, 35≈2.04m/s）
 float speed_straight_max = 35.0f;   // 长直道最高目标速度（达到仿真物理满速 2.04m/s）
-float speed_base         = 28.0f;   // 常规巡航/缓弯目标速度
-float speed_curve_min    = 20.0f;   // 急弯安全最低目标速度（兼顾椭圆高速与国赛急S弯）
+float speed_base         = 25.0f;   // 常规巡航目标速度
+float speed_curve_min    = 16.5f;   // 急弯安全最低目标速度（兼顾高速过弯与综合赛道入环稳定性）
 
 float target_speed_cmd   = 18.0f;   // 规划器输出的原始目标速度
 float track_curvature    = 0.0f;    // 前瞻弯曲程度（像素偏差量级）
