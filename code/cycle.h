@@ -40,6 +40,7 @@ void circleFlagCheckR(uint8 highest, uint16 data_stastics_l);
 void circleR(uint8 highest, uint16 data_stastics_l);
 void circleFlagCheckL(uint8 highest, uint16 data_stastics_r);
 void circleL(uint8 highest, uint16 data_stastics_r);
+void circle_reset(void);
 void crossFlagCheck(uint8 hightest_row);
 void cross(void);
 extern int RDp, LDp, RUp, LUp;

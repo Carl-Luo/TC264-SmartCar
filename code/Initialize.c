@@ -46,14 +46,7 @@ void Initialize(void){
    servo_pid_reset();
    odometry_reset();
    velocity_reset();
-   CIRCLE_FLAG_L = FLAG_0;
-   CIRCLE_FLAG_R = FLAG_0;
-   CIRCLE_FLAG_CROSS = FLAG_0;
-   BIZHANG_FLAG = 0;
-   ispo = 0;
-   banma = 0;
-   servo_flag = 1;
-   sum_speed_flag = 0;
+   circle_reset();
    servo_steer_bias = 0.0f;
    choose_tracktype(TRACK_MID);
 

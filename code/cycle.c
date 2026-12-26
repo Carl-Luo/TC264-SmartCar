@@ -71,9 +71,32 @@ int sum_po_flag = 0;
 enum Flag_e CIRCLE_FLAG_R = FLAG_0; // 右环岛标志位
 enum Flag_e CIRCLE_FLAG_L = FLAG_0; // 左环岛标志位
 
-// 环岛陀螺仪偏航角锚点（保证角度锁与里程双源协同）
+// 环岛陀螺仪偏航角锚点与出环防重入冷却里程
 static float s_circle_r_entry_yaw = 0.0f;
 static float s_circle_l_entry_yaw = 0.0f;
+static float s_circle_cooldown_end_pulses = 0.0f;
+
+void circle_reset(void)
+{
+    CIRCLE_FLAG_L = FLAG_0;
+    CIRCLE_FLAG_R = FLAG_0;
+    CIRCLE_FLAG_CROSS = FLAG_0;
+    l_cycle_is_on = 0;
+    r_cycle_is_on = 0;
+    cross_is_on = 0;
+    ramp_is_on = 0;
+    some_is_on = 0;
+    BIZHANG_FLAG = 0;
+    ispo = 0;
+    banma = 0;
+    servo_flag = 1;
+    sum_speed_flag = 0;
+    sum_po_flag = 0;
+    s_circle_r_entry_yaw = 0.0f;
+    s_circle_l_entry_yaw = 0.0f;
+    s_circle_cooldown_end_pulses = 0.0f;
+    total_distance_pulses = 0.0f;
+}
 
 float abs_float_lai(float x)
 {
@@ -244,6 +267,11 @@ void circleFlagCheckR(uint8 highest, uint16 data_stastics_l)
     if(CIRCLE_FLAG_L == FLAG_0 && CIRCLE_FLAG_R == FLAG_0 &&
        CIRCLE_FLAG_CROSS == FLAG_0 && BIZHANG_FLAG == 0)
     {
+        if(total_distance_pulses < s_circle_cooldown_end_pulses)
+        {
+            r_detect_cnt = 0;
+            return;
+        }
         uint8 has_r_gap = detect_roundabout_gap(1, &gap_center_y, &last_gap_y);
         int opp_top = (last_gap_y > 32) ? last_gap_y : 32;
         uint8 opp_straight = has_r_gap ? is_straight_opposite_wall(0, opp_top, 110) : 0;
@@ -354,12 +382,12 @@ void circleFlagCheckR(uint8 highest, uint16 data_stastics_l)
     }
     else if(CIRCLE_FLAG_R == FLAG_5)
     {
-        // 准备出环：保持视觉闭环（TRACK_RIGHT 沿右侧连续出环壁切向驶出）
+        // 准备出环：保持视觉闭环（TRACK_RIGHT 沿右侧连续出环壁切向驶出，确保转正到直道方向）
         sum_speed_flag = 1;
         servo_flag = 1;
         servo_steer_bias = 0.0f;
 
-        uint8 exited = gyro_is_active ? (odom >= 2200.0f || dyaw >= 335.0f) : (odom >= 2400.0f);
+        uint8 exited = (odom >= 2600.0f) || (gyro_is_active && dyaw >= 365.0f && odom >= 1600.0f);
         if(exited)
         {
             CIRCLE_FLAG_R = FLAG_6;
@@ -370,18 +398,20 @@ void circleFlagCheckR(uint8 highest, uint16 data_stastics_l)
     }
     else if(CIRCLE_FLAG_R == FLAG_6)
     {
-        // 出环直道过渡：继续沿右侧连续墙（TRACK_RIGHT）行驶，绝不在左墙丢线时切左线，直到左直墙重新稳定出现才恢复巡中线
+        // 出环直道过渡：继续沿右侧连续墙（TRACK_RIGHT）驶过整个出口缺口，确认左侧直墙回到正常左半区后才恢复巡中线
         sum_speed_flag = 1;
         servo_flag = 1;
         servo_steer_bias = 0.0f;
-        lostLineL = lostLeftLine(45, 85);
+        lostLineL = lostLeftLine(55, 92);
 
-        if((odom >= 1200.0f && lostLineL == 0 && ImageSide[65][0] > border_min + 10) || odom >= 3600.0f)
+        if((odom >= 3000.0f && lostLineL == 0 && ImageSide[75][0] > border_min + 12 && ImageSide[75][0] < 65) ||
+           odom >= 4800.0f)
         {
             CIRCLE_FLAG_R = FLAG_7;
             odometry_reset();
             sum_speed_flag = 0;
             r_cycle_is_on = 0;
+            s_circle_cooldown_end_pulses = total_distance_pulses + 5000.0f; // 出环后 0.6m 冷却，严禁紧接着重入或误触发反环
             pix_per_meter = 20;
         }
     }
@@ -423,6 +453,11 @@ void circleFlagCheckL(uint8 highest, uint16 data_stastics_r)
     if(CIRCLE_FLAG_L == FLAG_0 && CIRCLE_FLAG_R == FLAG_0 &&
        CIRCLE_FLAG_CROSS == FLAG_0 && BIZHANG_FLAG == 0)
     {
+        if(total_distance_pulses < s_circle_cooldown_end_pulses)
+        {
+            l_detect_cnt = 0;
+            return;
+        }
         uint8 has_l_gap = detect_roundabout_gap(0, &gap_center_y, &last_gap_y);
         int opp_top = (last_gap_y > 32) ? last_gap_y : 32;
         uint8 opp_straight = has_l_gap ? is_straight_opposite_wall(1, opp_top, 110) : 0;
@@ -534,7 +569,7 @@ void circleFlagCheckL(uint8 highest, uint16 data_stastics_r)
         servo_flag = 1;
         servo_steer_bias = 0.0f;
 
-        uint8 exited = gyro_is_active ? (odom >= 2200.0f || dyaw >= 335.0f) : (odom >= 2400.0f);
+        uint8 exited = (odom >= 2600.0f) || (gyro_is_active && dyaw >= 365.0f && odom >= 1600.0f);
         if(exited)
         {
             CIRCLE_FLAG_L = FLAG_6;
@@ -545,18 +580,20 @@ void circleFlagCheckL(uint8 highest, uint16 data_stastics_r)
     }
     else if(CIRCLE_FLAG_L == FLAG_6)
     {
-        // 出环过渡：继续沿左侧连续墙（TRACK_LEFT）行驶，直到右直墙重新稳定出现才恢复巡中线
+        // 出环过渡：继续沿左侧连续墙（TRACK_LEFT）驶过出口缺口，确认右直墙回到正常右半区后才恢复巡中线
         sum_speed_flag = 1;
         servo_flag = 1;
         servo_steer_bias = 0.0f;
-        lostLineR = lostRightLine(45, 85);
+        lostLineR = lostRightLine(55, 92);
 
-        if((odom >= 1200.0f && lostLineR == 0 && ImageSide[65][1] < border_max - 10) || odom >= 3600.0f)
+        if((odom >= 3000.0f && lostLineR == 0 && ImageSide[75][1] < border_max - 12 && ImageSide[75][1] > 95) ||
+           odom >= 4800.0f)
         {
             CIRCLE_FLAG_L = FLAG_7;
             odometry_reset();
             sum_speed_flag = 0;
             l_cycle_is_on = 0;
+            s_circle_cooldown_end_pulses = total_distance_pulses + 5000.0f;
             pix_per_meter = 20;
         }
     }
