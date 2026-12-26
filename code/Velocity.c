@@ -30,9 +30,9 @@ void velocity_reset(void)
     s_straight_confirm = 0;
     s_stop_requested   = 0;
     s_ramp_driven_by_motor = 0;
-    target_speed_cmd = speed_base;
-    Target_L = speed_base;
-    Target_R = speed_base;
+    target_speed_cmd = 16.0f;
+    Target_L = 16.0f;
+    Target_R = 16.0f;
 }
 
 static void apply_speed_ramp(float accel_step, float decel_step)

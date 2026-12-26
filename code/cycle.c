@@ -135,14 +135,14 @@ static uint8 is_straight_opposite_wall(uint8 side, int y_top, int y_bot)
     float x1 = (float)ImageSide[y1][side];
     float x2 = (float)ImageSide[y2][side];
 
-    // 透视半区约束：直道对侧墙不能横穿屏幕中线（右环岛左墙顶<=84，左环岛右墙顶>=76）
+    // 透视半区约束：兼容入环前轻微偏航，同时排除大幅横穿画面的急弯
     if(side == 0)
     {
-        if(x2 > 84.0f || x1 > 70.0f || (x2 - x1) < 4.0f) return 0;
+        if(x2 > 90.0f || x1 > 75.0f || (x2 - x1) < 4.0f) return 0;
     }
     else
     {
-        if(x2 < 76.0f || x1 < 90.0f || (x1 - x2) < 4.0f) return 0;
+        if(x2 < 70.0f || x1 < 85.0f || (x1 - x2) < 4.0f) return 0;
     }
 
     float inv_dy = 1.0f / (float)(y1 - y2);
