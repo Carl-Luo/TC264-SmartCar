@@ -91,11 +91,12 @@ static float circle_odom_avg(void)
 -------------------------------------------------------------------------------------------------------------------*/
 void circleFlagCheckR(uint8 highest, uint16 data_stastics_l)
 {
+    static int r_detect_cnt = 0;
     static int r_exit_cnt = 0;
     uint8 guaiyou = 0;
 
-    judgeRight = Monotonicity_Change_Right(118, 45);
-    judgeLeft  = Monotonicity_Change_Left(115, 60);
+    judgeRight = Monotonicity_Change_Right(116, 48);
+    judgeLeft  = Monotonicity_Change_Left(115, 50);
     lostLineL  = lostLeftLine(52, 82);
     lostLineR  = lostRightLine(48, 86);
     judgeLarc  = RoundaboutGetArc(ImageSide, 1, 3, &guaiyou);
@@ -103,15 +104,23 @@ void circleFlagCheckR(uint8 highest, uint16 data_stastics_l)
     if(CIRCLE_FLAG_L == FLAG_0 && CIRCLE_FLAG_R == FLAG_0 &&
        CIRCLE_FLAG_CROSS == FLAG_0 && BIZHANG_FLAG == 0)
     {
-        // 左边线完整连续无圆弧，右边出现下拐点+上方丢线 或 近端有效+中段大开口
-        uint8 corner_open = (judgeRight != 0 && lostRightLine(judgeRight - 22, judgeRight - 4) == 1);
-        uint8 mid_open    = (ImageSide[112][1] < border_max - 6 && lostLineR == 1);
+        // 左边线完整连续且无拐点/圆弧（排除普通急弯），右边线存在下拐点且其上方开口丢线
+        if(judgeRight != 0 && lostLineL == 0 && judgeLeft == 0 && judgeLarc == 0 &&
+           highest <= 32 && data_stastics_l >= 70 &&
+           lostRightLine(judgeRight - 24, judgeRight - 4) == 1)
+        {
+            r_detect_cnt++;
+        }
+        else
+        {
+            r_detect_cnt = 0;
+        }
 
-        if(lostLineL == 0 && judgeLarc == 0 && highest <= 35 && data_stastics_l >= 65 &&
-           (corner_open || mid_open))
+        if(r_detect_cnt >= 2)
         {
             CIRCLE_FLAG_R = FLAG_2;
             r_cycle_is_on = 1;
+            r_detect_cnt = 0;
             r_exit_cnt = 0;
             s_circle_r_entry_yaw = yaw1;
             odometry_reset();
@@ -259,11 +268,12 @@ void circleR(uint8 highest, uint16 data_stastics_l)
 -------------------------------------------------------------------------------------------------------------------*/
 void circleFlagCheckL(uint8 highest, uint16 data_stastics_r)
 {
+    static int l_detect_cnt = 0;
     static int l_exit_cnt = 0;
     uint8 guaiyou = 0;
 
-    judgeLeft  = Monotonicity_Change_Left(118, 45);
-    judgeRight = Monotonicity_Change_Right(115, 60);
+    judgeLeft  = Monotonicity_Change_Left(116, 48);
+    judgeRight = Monotonicity_Change_Right(115, 50);
     lostLineR  = lostRightLine(52, 82);
     lostLineL  = lostLeftLine(48, 86);
     judgeRarc  = RoundaboutGetArc(ImageSide, 2, 3, &guaiyou);
@@ -271,14 +281,23 @@ void circleFlagCheckL(uint8 highest, uint16 data_stastics_r)
     if(CIRCLE_FLAG_L == FLAG_0 && CIRCLE_FLAG_R == FLAG_0 &&
        CIRCLE_FLAG_CROSS == FLAG_0 && BIZHANG_FLAG == 0)
     {
-        uint8 corner_open = (judgeLeft != 0 && lostLeftLine(judgeLeft - 22, judgeLeft - 4) == 1);
-        uint8 mid_open    = (ImageSide[112][0] > border_min + 6 && lostLineL == 1);
+        // 右边线完整连续且无拐点/圆弧（排除普通左急弯），左边线存在下拐点且其上方开口丢线
+        if(judgeLeft != 0 && lostLineR == 0 && judgeRight == 0 && judgeRarc == 0 &&
+           highest <= 32 && data_stastics_r >= 70 &&
+           lostLeftLine(judgeLeft - 24, judgeLeft - 4) == 1)
+        {
+            l_detect_cnt++;
+        }
+        else
+        {
+            l_detect_cnt = 0;
+        }
 
-        if(lostLineR == 0 && judgeRarc == 0 && highest <= 35 && data_stastics_r >= 65 &&
-           (corner_open || mid_open))
+        if(l_detect_cnt >= 2)
         {
             CIRCLE_FLAG_L = FLAG_2;
             l_cycle_is_on = 1;
+            l_detect_cnt = 0;
             l_exit_cnt = 0;
             s_circle_l_entry_yaw = yaw1;
             odometry_reset();

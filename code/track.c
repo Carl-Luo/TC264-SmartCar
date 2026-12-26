@@ -73,16 +73,12 @@ void switch_trackline(void)
     {
         for(int i = 0; i < MT9V03X_H; i++)
         {
-            // 环岛内部巡航时若外侧因入/出口缺口导致单边丢线或车道异常变宽，自动改按内环岛壁推算中线，防止被缺口拉出赛道
-            if(CIRCLE_FLAG_R == FLAG_4 &&
-               (ImageSide[i][0] <= border_min + 3 ||
-                (float)(ImageSide[i][1] - ImageSide[i][0]) > 2.3f * road_half_width[i]))
+            // 环岛内部巡航时仅在单侧外墙真正丢线贴边时按内环壁推算中线，保留正常双边段的中线平滑度
+            if(CIRCLE_FLAG_R == FLAG_4 && ImageSide[i][0] <= border_min + 2 && ImageSide[i][1] < border_max - 2)
             {
                 trackline[i] = clamp_col((float)ImageSide[i][1] - road_half_width[i] - moveMidLine);
             }
-            else if(CIRCLE_FLAG_L == FLAG_4 &&
-                    (ImageSide[i][1] >= border_max - 3 ||
-                     (float)(ImageSide[i][1] - ImageSide[i][0]) > 2.3f * road_half_width[i]))
+            else if(CIRCLE_FLAG_L == FLAG_4 && ImageSide[i][1] >= border_max - 2 && ImageSide[i][0] > border_min + 2)
             {
                 trackline[i] = clamp_col((float)ImageSide[i][0] + road_half_width[i] - moveMidLine);
             }
