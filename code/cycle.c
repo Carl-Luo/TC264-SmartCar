@@ -162,7 +162,7 @@ static uint8 is_straight_opposite_wall(uint8 side, int y_top, int y_bot)
 }
 
 // 检测目标侧是否存在真实的环岛入口几何特征：
-// 仅统计 y∈[36,114] 中近景开口（彻底屏蔽 y<36 顶部弯道出画误判），且开口前须有正常下边线，开口中心 y>=48
+// 仅统计 y∈[34,114] 中近景开口（彻底屏蔽 y<34 顶部弯道出画误判），开口前须有正常下边线或开口上方有岛壁回拢
 static uint8 detect_roundabout_gap(uint8 target_side, int *out_gap_center_y, int *out_last_gap_y)
 {
     if(road_half_width[60] < 1.0f) track_init_road_width();
@@ -170,6 +170,7 @@ static uint8 detect_roundabout_gap(uint8 target_side, int *out_gap_center_y, int
     int gap_rows = 0;
     int gap_sum_y = 0;
     int lower_normal_rows = 0;
+    int upper_return_rows = 0;
     int opp_open_rows = 0;
     int first_gap_y = -1;
     int last_gap_y  = -1;
@@ -193,19 +194,20 @@ static uint8 detect_roundabout_gap(uint8 target_side, int *out_gap_center_y, int
 
         if(is_gap)
         {
-            if(lower_normal_rows >= 2 || first_gap_y >= 0)
-            {
-                gap_rows++;
-                gap_sum_y += y;
-                if(first_gap_y < 0) first_gap_y = y;
-                last_gap_y = y;
-            }
+            gap_rows++;
+            gap_sum_y += y;
+            if(first_gap_y < 0) first_gap_y = y;
+            last_gap_y = y;
         }
         else
         {
             if(first_gap_y < 0 && y >= 76 && actual_w >= expected_w - 15.0f && actual_w <= expected_w + 16.0f)
             {
                 lower_normal_rows++;
+            }
+            if(last_gap_y > 0 && gap_rows >= 8 && y < last_gap_y && actual_w <= expected_w + 18.0f)
+            {
+                upper_return_rows++;
             }
         }
     }
@@ -214,9 +216,9 @@ static uint8 detect_roundabout_gap(uint8 target_side, int *out_gap_center_y, int
     if(out_gap_center_y != NULL) *out_gap_center_y = center_y;
     if(out_last_gap_y   != NULL) *out_last_gap_y   = last_gap_y;
 
-    // 真实环岛：对侧无开口(opp_open_rows <= 2)、下方有正常段(>=2行)、中近景有>=12行开口且中心靠中下(center_y >= 48)
-    if(opp_open_rows <= 2 && lower_normal_rows >= 2 && gap_rows >= 12 &&
-       first_gap_y <= 110 && center_y >= 48)
+    // 真实环岛：对侧无开口(opp_open_rows <= 2)、中近景有>=12行开口(中心>=48)，且下方先有正常段或上方有回拢段
+    if(opp_open_rows <= 2 && gap_rows >= 12 && center_y >= 48 &&
+       (lower_normal_rows >= 2 || (upper_return_rows >= 3 && center_y >= 54)))
     {
         return 1;
     }
