@@ -1,8 +1,8 @@
 #include "zf_common_headfile.h"
 
-// 模糊 PD 舵机参数（支持 UI 实时调节，已针对高速椭圆与弯道整定）
-float kp_m = 2.35f;     // 动态最大 Kp（提升高速过弯抓地响应）
-float kd_m = 9.50f;     // 动态最大 Kd（抑制高速出弯与直道摆尾）
+// 模糊 PD 舵机参数（支持 UI 实时调节，已针对高速椭圆极限弯道整定）
+float kp_m = 3.20f;     // 动态最大 Kp（抑制高速过弯外漂）
+float kd_m = 13.50f;    // 动态最大 Kd（强阻尼抑制高速直道与出弯振荡）
 float E = 0.0f;
 float EC = 0.0f;
 
