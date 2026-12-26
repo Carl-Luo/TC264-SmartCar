@@ -1,87 +1,80 @@
 /*********************************************************************************************************************
-* TC264 Opensourec Library ¼´£¨TC264 ¿ªÔ´¿â£©ÊÇÒ»¸ö»ùÓÚ¹Ù·½ SDK ½Ó¿ÚµÄµÚÈı·½¿ªÔ´¿â
-* Copyright (c) 2022 SEEKFREE Öğ·É¿Æ¼¼
+* TC264 Opensourec Library å³ï¼ˆTC264 å¼€æºåº“ï¼‰æ˜¯ä¸€ä¸ªåŸºäºå®˜æ–¹ SDK æ¥å£çš„ç¬¬ä¸‰æ–¹å¼€æºåº“
+* Copyright (c) 2022 SEEKFREE é€é£ç§‘æŠ€
 *
-* ±¾ÎÄ¼şÊÇ TC264 ¿ªÔ´¿âµÄÒ»²¿·Ö
+* æœ¬æ–‡ä»¶æ˜¯ TC264 å¼€æºåº“çš„ä¸€éƒ¨åˆ†
 *
-* TC264 ¿ªÔ´¿â ÊÇÃâ·ÑÈí¼ş
-* Äú¿ÉÒÔ¸ù¾İ×ÔÓÉÈí¼ş»ù½ğ»á·¢²¼µÄ GPL£¨GNU General Public License£¬¼´ GNUÍ¨ÓÃ¹«¹²Ğí¿ÉÖ¤£©µÄÌõ¿î
-* ¼´ GPL µÄµÚ3°æ£¨¼´ GPL3.0£©»ò£¨ÄúÑ¡ÔñµÄ£©ÈÎºÎºóÀ´µÄ°æ±¾£¬ÖØĞÂ·¢²¼ºÍ/»òĞŞ¸ÄËü
+* TC264 å¼€æºåº“ æ˜¯å…è´¹è½¯ä»¶
+* æ‚¨å¯ä»¥æ ¹æ®è‡ªç”±è½¯ä»¶åŸºé‡‘ä¼šå‘å¸ƒçš„ GPLï¼ˆGNU General Public Licenseï¼Œå³ GNUé€šç”¨å…¬å…±è®¸å¯è¯ï¼‰çš„æ¡æ¬¾
+* å³ GPL çš„ç¬¬3ç‰ˆï¼ˆå³ GPL3.0ï¼‰æˆ–ï¼ˆæ‚¨é€‰æ‹©çš„ï¼‰ä»»ä½•åæ¥çš„ç‰ˆæœ¬ï¼Œé‡æ–°å‘å¸ƒå’Œ/æˆ–ä¿®æ”¹å®ƒ
 *
-* ±¾¿ªÔ´¿âµÄ·¢²¼ÊÇÏ£ÍûËüÄÜ·¢»Ó×÷ÓÃ£¬µ«²¢Î´¶ÔÆä×÷ÈÎºÎµÄ±£Ö¤
-* ÉõÖÁÃ»ÓĞÒşº¬µÄÊÊÏúĞÔ»òÊÊºÏÌØ¶¨ÓÃÍ¾µÄ±£Ö¤
-* ¸ü¶àÏ¸½ÚÇë²Î¼û GPL
+* æœ¬å¼€æºåº“çš„å‘å¸ƒæ˜¯å¸Œæœ›å®ƒèƒ½å‘æŒ¥ä½œç”¨ï¼Œä½†å¹¶æœªå¯¹å…¶ä½œä»»ä½•çš„ä¿è¯
+* ç”šè‡³æ²¡æœ‰éšå«çš„é€‚é”€æ€§æˆ–é€‚åˆç‰¹å®šç”¨é€”çš„ä¿è¯
+* æ›´å¤šç»†èŠ‚è¯·å‚è§ GPL
 *
-* ÄúÓ¦¸ÃÔÚÊÕµ½±¾¿ªÔ´¿âµÄÍ¬Ê±ÊÕµ½Ò»·İ GPL µÄ¸±±¾
-* Èç¹ûÃ»ÓĞ£¬Çë²ÎÔÄ<https://www.gnu.org/licenses/>
+* æ‚¨åº”è¯¥åœ¨æ”¶åˆ°æœ¬å¼€æºåº“çš„åŒæ—¶æ”¶åˆ°ä¸€ä»½ GPL çš„å‰¯æœ¬
+* å¦‚æœæ²¡æœ‰ï¼Œè¯·å‚é˜…<https://www.gnu.org/licenses/>
 *
-* ¶îÍâ×¢Ã÷£º
-* ±¾¿ªÔ´¿âÊ¹ÓÃ GPL3.0 ¿ªÔ´Ğí¿ÉÖ¤Ğ­Òé ÒÔÉÏĞí¿ÉÉêÃ÷ÎªÒëÎÄ°æ±¾
-* Ğí¿ÉÉêÃ÷Ó¢ÎÄ°æÔÚ libraries/doc ÎÄ¼ş¼ĞÏÂµÄ GPL3_permission_statement.txt ÎÄ¼şÖĞ
-* Ğí¿ÉÖ¤¸±±¾ÔÚ libraries ÎÄ¼ş¼ĞÏÂ ¼´¸ÃÎÄ¼ş¼ĞÏÂµÄ LICENSE ÎÄ¼ş
-* »¶Ó­¸÷Î»Ê¹ÓÃ²¢´«²¥±¾³ÌĞò µ«ĞŞ¸ÄÄÚÈİÊ±±ØĞë±£ÁôÖğ·É¿Æ¼¼µÄ°æÈ¨ÉùÃ÷£¨¼´±¾ÉùÃ÷£©
+* é¢å¤–æ³¨æ˜ï¼š
+* æœ¬å¼€æºåº“ä½¿ç”¨ GPL3.0 å¼€æºè®¸å¯è¯åè®® ä»¥ä¸Šè®¸å¯ç”³æ˜ä¸ºè¯‘æ–‡ç‰ˆæœ¬
+* è®¸å¯ç”³æ˜è‹±æ–‡ç‰ˆåœ¨ libraries/doc æ–‡ä»¶å¤¹ä¸‹çš„ GPL3_permission_statement.txt æ–‡ä»¶ä¸­
+* è®¸å¯è¯å‰¯æœ¬åœ¨ libraries æ–‡ä»¶å¤¹ä¸‹ å³è¯¥æ–‡ä»¶å¤¹ä¸‹çš„ LICENSE æ–‡ä»¶
+* æ¬¢è¿å„ä½ä½¿ç”¨å¹¶ä¼ æ’­æœ¬ç¨‹åº ä½†ä¿®æ”¹å†…å®¹æ—¶å¿…é¡»ä¿ç•™é€é£ç§‘æŠ€çš„ç‰ˆæƒå£°æ˜ï¼ˆå³æœ¬å£°æ˜ï¼‰
 *
-* ÎÄ¼şÃû³Æ          isr
-* ¹«Ë¾Ãû³Æ          ³É¶¼Öğ·É¿Æ¼¼ÓĞÏŞ¹«Ë¾
-* °æ±¾ĞÅÏ¢          ²é¿´ libraries/doc ÎÄ¼ş¼ĞÄÚ version ÎÄ¼ş °æ±¾ËµÃ÷
-* ¿ª·¢»·¾³          ADS v1.8.0
-* ÊÊÓÃÆ½Ì¨          TC264D
-* µêÆÌÁ´½Ó          https://seekfree.taobao.com/
+* æ–‡ä»¶åç§°          isr
+* å…¬å¸åç§°          æˆéƒ½é€é£ç§‘æŠ€æœ‰é™å…¬å¸
+* ç‰ˆæœ¬ä¿¡æ¯          æŸ¥çœ‹ libraries/doc æ–‡ä»¶å¤¹å†… version æ–‡ä»¶ ç‰ˆæœ¬è¯´æ˜
+* å¼€å‘ç¯å¢ƒ          ADS v1.8.0
+* é€‚ç”¨å¹³å°          TC264D
+* åº—é“ºé“¾æ¥          https://seekfree.taobao.com/
 *
-* ĞŞ¸Ä¼ÇÂ¼
-* ÈÕÆÚ              ×÷Õß                ±¸×¢
+* ä¿®æ”¹è®°å½•
+* æ—¥æœŸ              ä½œè€…                å¤‡æ³¨
 * 2022-09-15       pudding            first version
 ********************************************************************************************************************/
 
 #include "isr_config.h"
 #include "isr.h"
 
-// **************************** PITÖĞ¶Ïº¯Êı ****************************
-IFX_INTERRUPT(cc60_pit_ch0_isr, 0, CCU6_0_CH0_ISR_PRIORITY)   //2msÖĞ¶Ï
+volatile uint8 imu_update_flag = 0;
+volatile uint8 ui_update_flag  = 0;
+
+// **************************** PITä¸­æ–­å‡½æ•° ****************************
+IFX_INTERRUPT(cc60_pit_ch0_isr, 0, CCU6_0_CH0_ISR_PRIORITY)   // 5msä¸­æ–­ (CPU0)
 {
-    interrupt_global_enable(0);                     // ¿ªÆôÖĞ¶ÏÇ¶Ì×
+    interrupt_global_enable(0);                     // å¼€å¯ä¸­æ–­åµŒå¥—
     pit_clear_flag(CCU60_CH0);
-//    tsl1401_collect_pit_handler();                  // ÏßÕóCCD²É¼¯
-    getspeed();    //»ñÈ¡±àÂëÆ÷Öµ£¨ËÙ¶È£©
-    //Distance_Integral += gpt12_get(GPT12_T2);
-    // velocity();
-    if(motor_open)motor2_control();    //pid¿ØÖÆµç»ú£¨ËÙ¶È±Õ»·£©
-
+    getspeed();                                     // å•æºè¯»å–ç¼–ç å™¨å¹¶æ¸…é›¶ï¼ŒåŒæ—¶æ›´æ–°é€Ÿåº¦ä¸é‡Œç¨‹ç§¯åˆ†
+    if(motor_open) motor2_control();                // å†…éƒ¨åŒ…å«é€Ÿåº¦æ–œå¡é™å¹… + ç”µæœºå‰é¦ˆPIé—­ç¯æ§åˆ¶
 }
 
 
-IFX_INTERRUPT(cc60_pit_ch1_isr, 0, CCU6_0_CH1_ISR_PRIORITY)    //5msµÄÖĞ¶Ï
+IFX_INTERRUPT(cc60_pit_ch1_isr, 1, CCU6_0_CH1_ISR_PRIORITY)    // 5msä¸­æ–­ (CPU1)
 {
-    interrupt_global_enable(0);                     // ¿ªÆôÖĞ¶ÏÇ¶Ì×
+    static uint8 ui_div = 0;
+    interrupt_global_enable(0);                     // å¼€å¯ä¸­æ–­åµŒå¥—
     pit_clear_flag(CCU60_CH1);
-    if(sum_speed_flag==1){
-            caculate_right();
-            caculate_left();
-        }
-
-
-
-
-
-
-
+    // ä¸¥æ ¼ 5ms èŠ‚æ‹é©±åŠ¨ CPU1 ä¸»å¾ªç¯æ‰§è¡Œé™€èºä»ªè§£ç®—ï¼ˆåŒ¹é… delta_T = 0.005sï¼‰
+    // ç»ä¸åœ¨æ­¤å¤„è¯»å–ç¼–ç å™¨å¯„å­˜å™¨ï¼Œå½»åº•æœç»åŒä¸­æ–­äº‰æŠ¢ç¼–ç å™¨å¯¼è‡´çš„é‡Œç¨‹å¤±çœŸ
+    imu_update_flag = 1;
+    ui_div++;
+    if(ui_div >= 20)                                // 20 * 5ms = 100ms (10Hz UIåˆ·æ–°)
+    {
+        ui_div = 0;
+        ui_update_flag = 1;
+    }
 }
 
-IFX_INTERRUPT(cc61_pit_ch0_isr, 0, CCU6_1_CH0_ISR_PRIORITY)    //20msÖĞ¶Ï
+IFX_INTERRUPT(cc61_pit_ch0_isr, 0, CCU6_1_CH0_ISR_PRIORITY)    // 20msä¸­æ–­ (CPU0, ä¸50HzèˆµæœºPWMå¯¹é½)
 {
-    interrupt_global_enable(0);                     // ¿ªÆôÖĞ¶ÏÇ¶Ì×
+    interrupt_global_enable(0);                     // å¼€å¯ä¸­æ–­åµŒå¥—
     pit_clear_flag(CCU61_CH0);
-    if(servo_flag==1)servo_motor_control();  //pid¿ØÖÆ¶æ»ú
-
-
-
-
-
+    if(servo_flag == 1) servo_motor_control();      // æ¨¡ç³ŠPDèˆµæœºè½¬å‘é—­ç¯
 }
 
 IFX_INTERRUPT(cc61_pit_ch1_isr, 0, CCU6_1_CH1_ISR_PRIORITY)
 {
-    interrupt_global_enable(0);                     // ¿ªÆôÖĞ¶ÏÇ¶Ì×
+    interrupt_global_enable(0);                     // å¼€å¯ä¸­æ–­åµŒå¥—
     pit_clear_flag(CCU61_CH1);
 //        static int i =0;
 //        i++;
@@ -102,23 +95,23 @@ IFX_INTERRUPT(cc61_pit_ch1_isr, 0, CCU6_1_CH1_ISR_PRIORITY)
 
 
 }
-// **************************** PITÖĞ¶Ïº¯Êı ****************************
+// **************************** PITä¸­æ–­å‡½æ•° ****************************
 
 
-// **************************** Íâ²¿ÖĞ¶Ïº¯Êı ****************************
+// **************************** å¤–éƒ¨ä¸­æ–­å‡½æ•° ****************************
 IFX_INTERRUPT(exti_ch0_ch4_isr, 0, EXTI_CH0_CH4_INT_PRIO)
 {
-    interrupt_global_enable(0);                     // ¿ªÆôÖĞ¶ÏÇ¶Ì×
-    if(exti_flag_get(ERU_CH0_REQ0_P15_4))           // Í¨µÀ0ÖĞ¶Ï
+    interrupt_global_enable(0);                     // å¼€å¯ä¸­æ–­åµŒå¥—
+    if(exti_flag_get(ERU_CH0_REQ0_P15_4))           // é€šé“0ä¸­æ–­
     {
         exti_flag_clear(ERU_CH0_REQ0_P15_4);
-        wireless_module_uart_handler();                 // ÎŞÏßÄ£¿éÍ³Ò»»Øµ÷º¯Êı
+        wireless_module_uart_handler();                 // æ— çº¿æ¨¡å—ç»Ÿä¸€å›è°ƒå‡½æ•°
 
 
 
     }
 
-    if(exti_flag_get(ERU_CH4_REQ13_P15_5))          // Í¨µÀ4ÖĞ¶Ï
+    if(exti_flag_get(ERU_CH4_REQ13_P15_5))          // é€šé“4ä¸­æ–­
     {
         exti_flag_clear(ERU_CH4_REQ13_P15_5);
 
@@ -130,8 +123,8 @@ IFX_INTERRUPT(exti_ch0_ch4_isr, 0, EXTI_CH0_CH4_INT_PRIO)
 
 IFX_INTERRUPT(exti_ch1_ch5_isr, 0, EXTI_CH1_CH5_INT_PRIO)
 {
-    interrupt_global_enable(0);                     // ¿ªÆôÖĞ¶ÏÇ¶Ì×
-    if(exti_flag_get(ERU_CH1_REQ10_P14_3))          // Í¨µÀ1ÖĞ¶Ï
+    interrupt_global_enable(0);                     // å¼€å¯ä¸­æ–­åµŒå¥—
+    if(exti_flag_get(ERU_CH1_REQ10_P14_3))          // é€šé“1ä¸­æ–­
     {
         exti_flag_clear(ERU_CH1_REQ10_P14_3);
 
@@ -139,7 +132,7 @@ IFX_INTERRUPT(exti_ch1_ch5_isr, 0, EXTI_CH1_CH5_INT_PRIO)
 
     }
 
-    if(exti_flag_get(ERU_CH5_REQ1_P15_8))           // Í¨µÀ5ÖĞ¶Ï
+    if(exti_flag_get(ERU_CH5_REQ1_P15_8))           // é€šé“5ä¸­æ–­
     {
         exti_flag_clear(ERU_CH5_REQ1_P15_8);
 
@@ -149,15 +142,15 @@ IFX_INTERRUPT(exti_ch1_ch5_isr, 0, EXTI_CH1_CH5_INT_PRIO)
     }
 }
 
-// ÓÉÓÚÉãÏñÍ·pclkÒı½ÅÄ¬ÈÏÕ¼ÓÃÁË 2Í¨µÀ£¬ÓÃÓÚ´¥·¢DMA£¬Òò´ËÕâÀï²»ÔÙ¶¨ÒåÖĞ¶Ïº¯Êı
+// ç”±äºæ‘„åƒå¤´pclkå¼•è„šé»˜è®¤å ç”¨äº† 2é€šé“ï¼Œç”¨äºè§¦å‘DMAï¼Œå› æ­¤è¿™é‡Œä¸å†å®šä¹‰ä¸­æ–­å‡½æ•°
 // IFX_INTERRUPT(exti_ch2_ch6_isr, 0, EXTI_CH2_CH6_INT_PRIO)
 // {
-//  interrupt_global_enable(0);                     // ¿ªÆôÖĞ¶ÏÇ¶Ì×
-//  if(exti_flag_get(ERU_CH2_REQ7_P00_4))           // Í¨µÀ2ÖĞ¶Ï
+//  interrupt_global_enable(0);                     // å¼€å¯ä¸­æ–­åµŒå¥—
+//  if(exti_flag_get(ERU_CH2_REQ7_P00_4))           // é€šé“2ä¸­æ–­
 //  {
 //      exti_flag_clear(ERU_CH2_REQ7_P00_4);
 //  }
-//  if(exti_flag_get(ERU_CH6_REQ9_P20_0))           // Í¨µÀ6ÖĞ¶Ï
+//  if(exti_flag_get(ERU_CH6_REQ9_P20_0))           // é€šé“6ä¸­æ–­
 //  {
 //      exti_flag_clear(ERU_CH6_REQ9_P20_0);
 //  }
@@ -165,13 +158,13 @@ IFX_INTERRUPT(exti_ch1_ch5_isr, 0, EXTI_CH1_CH5_INT_PRIO)
 
 IFX_INTERRUPT(exti_ch3_ch7_isr, 0, EXTI_CH3_CH7_INT_PRIO)
 {
-    interrupt_global_enable(0);                     // ¿ªÆôÖĞ¶ÏÇ¶Ì×
-    if(exti_flag_get(ERU_CH3_REQ6_P02_0))           // Í¨µÀ3ÖĞ¶Ï
+    interrupt_global_enable(0);                     // å¼€å¯ä¸­æ–­åµŒå¥—
+    if(exti_flag_get(ERU_CH3_REQ6_P02_0))           // é€šé“3ä¸­æ–­
     {
         exti_flag_clear(ERU_CH3_REQ6_P02_0);
-        camera_vsync_handler();                     // ÉãÏñÍ·´¥·¢²É¼¯Í³Ò»»Øµ÷º¯Êı
+        camera_vsync_handler();                     // æ‘„åƒå¤´è§¦å‘é‡‡é›†ç»Ÿä¸€å›è°ƒå‡½æ•°
     }
-    if(exti_flag_get(ERU_CH7_REQ16_P15_1))          // Í¨µÀ7ÖĞ¶Ï
+    if(exti_flag_get(ERU_CH7_REQ16_P15_1))          // é€šé“7ä¸­æ–­
     {
         exti_flag_clear(ERU_CH7_REQ16_P15_1);
 
@@ -180,49 +173,49 @@ IFX_INTERRUPT(exti_ch3_ch7_isr, 0, EXTI_CH3_CH7_INT_PRIO)
 
     }
 }
-// **************************** Íâ²¿ÖĞ¶Ïº¯Êı ****************************
+// **************************** å¤–éƒ¨ä¸­æ–­å‡½æ•° ****************************
 
 
-// **************************** DMAÖĞ¶Ïº¯Êı ****************************
+// **************************** DMAä¸­æ–­å‡½æ•° ****************************
 IFX_INTERRUPT(dma_ch5_isr, 0, DMA_INT_PRIO)
 {
-    interrupt_global_enable(0);                     // ¿ªÆôÖĞ¶ÏÇ¶Ì×
-    camera_dma_handler();                           // ÉãÏñÍ·²É¼¯Íê³ÉÍ³Ò»»Øµ÷º¯Êı
+    interrupt_global_enable(0);                     // å¼€å¯ä¸­æ–­åµŒå¥—
+    camera_dma_handler();                           // æ‘„åƒå¤´é‡‡é›†å®Œæˆç»Ÿä¸€å›è°ƒå‡½æ•°
 }
-// **************************** DMAÖĞ¶Ïº¯Êı ****************************
+// **************************** DMAä¸­æ–­å‡½æ•° ****************************
 
 
-// **************************** ´®¿ÚÖĞ¶Ïº¯Êı ****************************
+// **************************** ä¸²å£ä¸­æ–­å‡½æ•° ****************************
 IFX_INTERRUPT(uart0_tx_isr, 0, UART0_TX_INT_PRIO)
 {
-    interrupt_global_enable(0);                     // ¿ªÆôÖĞ¶ÏÇ¶Ì×
+    interrupt_global_enable(0);                     // å¼€å¯ä¸­æ–­åµŒå¥—
     IfxAsclin_Asc_isrTransmit(&uart0_handle);
 
 
 }
 IFX_INTERRUPT(uart0_rx_isr, 0, UART0_RX_INT_PRIO)
 {
-    interrupt_global_enable(0);                     // ¿ªÆôÖĞ¶ÏÇ¶Ì×
+    interrupt_global_enable(0);                     // å¼€å¯ä¸­æ–­åµŒå¥—
     IfxAsclin_Asc_isrReceive(&uart0_handle);
 
-#if DEBUG_UART_USE_INTERRUPT                        // Èç¹û¿ªÆô debug ´®¿ÚÖĞ¶Ï
-        debug_interrupr_handler();                  // µ÷ÓÃ debug ´®¿Ú½ÓÊÕ´¦Àíº¯Êı Êı¾İ»á±» debug »·ĞÎ»º³åÇø¶ÁÈ¡
-#endif                                              // Èç¹ûĞŞ¸ÄÁË DEBUG_UART_INDEX ÄÇÕâ¶Î´úÂëĞèÒª·Åµ½¶ÔÓ¦µÄ´®¿ÚÖĞ¶ÏÈ¥
+#if DEBUG_UART_USE_INTERRUPT                        // å¦‚æœå¼€å¯ debug ä¸²å£ä¸­æ–­
+        debug_interrupr_handler();                  // è°ƒç”¨ debug ä¸²å£æ¥æ”¶å¤„ç†å‡½æ•° æ•°æ®ä¼šè¢« debug ç¯å½¢ç¼“å†²åŒºè¯»å–
+#endif                                              // å¦‚æœä¿®æ”¹äº† DEBUG_UART_INDEX é‚£è¿™æ®µä»£ç éœ€è¦æ”¾åˆ°å¯¹åº”çš„ä¸²å£ä¸­æ–­å»
 
 }
 IFX_INTERRUPT(uart0_er_isr, 0, UART0_ER_INT_PRIO)
 {
-    interrupt_global_enable(0);                     // ¿ªÆôÖĞ¶ÏÇ¶Ì×
+    interrupt_global_enable(0);                     // å¼€å¯ä¸­æ–­åµŒå¥—
     IfxAsclin_Asc_isrError(&uart0_handle);
 
 
 
 }
 
-// ´®¿Ú1Ä¬ÈÏÁ¬½Óµ½ÉãÏñÍ·ÅäÖÃ´®¿Ú
+// ä¸²å£1é»˜è®¤è¿æ¥åˆ°æ‘„åƒå¤´é…ç½®ä¸²å£
 IFX_INTERRUPT(uart1_tx_isr, 0, UART1_TX_INT_PRIO)
 {
-    interrupt_global_enable(0);                     // ¿ªÆôÖĞ¶ÏÇ¶Ì×
+    interrupt_global_enable(0);                     // å¼€å¯ä¸­æ–­åµŒå¥—
     IfxAsclin_Asc_isrTransmit(&uart1_handle);
 
 
@@ -231,13 +224,13 @@ IFX_INTERRUPT(uart1_tx_isr, 0, UART1_TX_INT_PRIO)
 }
 IFX_INTERRUPT(uart1_rx_isr, 0, UART1_RX_INT_PRIO)
 {
-    interrupt_global_enable(0);                     // ¿ªÆôÖĞ¶ÏÇ¶Ì×
+    interrupt_global_enable(0);                     // å¼€å¯ä¸­æ–­åµŒå¥—
     IfxAsclin_Asc_isrReceive(&uart1_handle);
-    camera_uart_handler();                          // ÉãÏñÍ·²ÎÊıÅäÖÃÍ³Ò»»Øµ÷º¯Êı
+    camera_uart_handler();                          // æ‘„åƒå¤´å‚æ•°é…ç½®ç»Ÿä¸€å›è°ƒå‡½æ•°
 }
 IFX_INTERRUPT(uart1_er_isr, 0, UART1_ER_INT_PRIO)
 {
-    interrupt_global_enable(0);                     // ¿ªÆôÖĞ¶ÏÇ¶Ì×
+    interrupt_global_enable(0);                     // å¼€å¯ä¸­æ–­åµŒå¥—
     IfxAsclin_Asc_isrError(&uart1_handle);
 
 
@@ -246,10 +239,10 @@ IFX_INTERRUPT(uart1_er_isr, 0, UART1_ER_INT_PRIO)
 }
 
 
-// ´®¿Ú2Ä¬ÈÏÁ¬½Óµ½ÎŞÏß×ª´®¿ÚÄ£¿é
+// ä¸²å£2é»˜è®¤è¿æ¥åˆ°æ— çº¿è½¬ä¸²å£æ¨¡å—
 IFX_INTERRUPT(uart2_tx_isr, 0, UART2_TX_INT_PRIO)
 {
-    interrupt_global_enable(0);                     // ¿ªÆôÖĞ¶ÏÇ¶Ì×
+    interrupt_global_enable(0);                     // å¼€å¯ä¸­æ–­åµŒå¥—
     IfxAsclin_Asc_isrTransmit(&uart2_handle);
 
 
@@ -259,14 +252,14 @@ IFX_INTERRUPT(uart2_tx_isr, 0, UART2_TX_INT_PRIO)
 }
 IFX_INTERRUPT(uart2_rx_isr, 0, UART2_RX_INT_PRIO)
 {
-    interrupt_global_enable(0);                     // ¿ªÆôÖĞ¶ÏÇ¶Ì×
+    interrupt_global_enable(0);                     // å¼€å¯ä¸­æ–­åµŒå¥—
     IfxAsclin_Asc_isrReceive(&uart2_handle);
-    wireless_module_uart_handler();                 // ÎŞÏßÄ£¿éÍ³Ò»»Øµ÷º¯Êı
+    wireless_module_uart_handler();                 // æ— çº¿æ¨¡å—ç»Ÿä¸€å›è°ƒå‡½æ•°
 
 }
 IFX_INTERRUPT(uart2_er_isr, 0, UART2_ER_INT_PRIO)
 {
-    interrupt_global_enable(0);                     // ¿ªÆôÖĞ¶ÏÇ¶Ì×
+    interrupt_global_enable(0);                     // å¼€å¯ä¸­æ–­åµŒå¥—
     IfxAsclin_Asc_isrError(&uart2_handle);
 
 }
@@ -275,7 +268,7 @@ IFX_INTERRUPT(uart2_er_isr, 0, UART2_ER_INT_PRIO)
 
 IFX_INTERRUPT(uart3_tx_isr, 0, UART3_TX_INT_PRIO)
 {
-    interrupt_global_enable(0);                     // ¿ªÆôÖĞ¶ÏÇ¶Ì×
+    interrupt_global_enable(0);                     // å¼€å¯ä¸­æ–­åµŒå¥—
     IfxAsclin_Asc_isrTransmit(&uart3_handle);
 
 
@@ -284,7 +277,7 @@ IFX_INTERRUPT(uart3_tx_isr, 0, UART3_TX_INT_PRIO)
 }
 IFX_INTERRUPT(uart3_rx_isr, 0, UART3_RX_INT_PRIO)
 {
-    interrupt_global_enable(0);                     // ¿ªÆôÖĞ¶ÏÇ¶Ì×
+    interrupt_global_enable(0);                     // å¼€å¯ä¸­æ–­åµŒå¥—
     IfxAsclin_Asc_isrReceive(&uart3_handle);
 
 
@@ -294,7 +287,7 @@ IFX_INTERRUPT(uart3_rx_isr, 0, UART3_RX_INT_PRIO)
 }
 IFX_INTERRUPT(uart3_er_isr, 0, UART3_ER_INT_PRIO)
 {
-    interrupt_global_enable(0);                     // ¿ªÆôÖĞ¶ÏÇ¶Ì×
+    interrupt_global_enable(0);                     // å¼€å¯ä¸­æ–­åµŒå¥—
     IfxAsclin_Asc_isrError(&uart3_handle);
 
 
@@ -302,4 +295,4 @@ IFX_INTERRUPT(uart3_er_isr, 0, UART3_ER_INT_PRIO)
 
 
 }
-// **************************** ´®¿ÚÖĞ¶Ïº¯Êı ****************************
+// **************************** ä¸²å£ä¸­æ–­å‡½æ•° ****************************

@@ -1,7 +1,7 @@
 /*
  * image.h
  *
- *  Created on: 2023Äê11ÔÂ6ÈÕ
+ *  Created on: 2023å¹´11æœˆ6æ—¥
  *      Author: Lenovo
  */
 
@@ -9,7 +9,7 @@
 #define CODE_IMAGE_H_
 
 #include "zf_common_headfile.h"
-//Êı¾İÀàĞÍÉùÃ÷£¨·½±ãÒÆÖ²¡ª¡ªÒÆÖ²µÄÊ±ºò¿ÉÒÔÉ¾µô£¬¸Ä³ÉÄã×Ô¼ºµÄ£©
+//æ•°æ®ç±»å‹å£°æ˜ï¼ˆæ–¹ä¾¿ç§»æ¤â€”â€”ç§»æ¤çš„æ—¶å€™å¯ä»¥åˆ æ‰ï¼Œæ”¹æˆä½ è‡ªå·±çš„ï¼‰
 //typedef   signed          char int8;
 //typedef   signed short     int int16;
 //typedef   signed           int int32;
@@ -17,35 +17,38 @@
 //typedef unsigned short     int uint16;
 //typedef unsigned           int uint32;
 
-//ÑÕÉ«¶¨Òå  ÒòÎªÓĞÏÈÀı£¬Á¬ÑÕÉ«¶¼¸Ä²»À´£¬ÎÒÖ±½Ó·ÅÕâÁË
-#define uesr_RED     0XF800    //ºìÉ«
-#define uesr_GREEN   0X07E0    //ÂÌÉ«
-#define uesr_BLUE    0X001F    //À¶É«
-//    RGB565_WHITE    = (0xFFFF),                                                     // °×É«
-//    RGB565_BLACK    = (0x0000),                                                     // ºÚÉ«
-//    RGB565_BLUE     = (0x001F),                                                     // À¶É«
-//    RGB565_PURPLE   = (0xF81F),                                                     // ×ÏÉ«
-//    RGB565_PINK     = (0xFE19),                                                     // ·ÛÉ«
-//    RGB565_RED      = (0xF800),                                                     // ºìÉ«
-//    RGB565_MAGENTA  = (0xF81F),                                                     // Æ·ºì
-//    RGB565_GREEN    = (0x07E0),                                                     // ÂÌÉ«
-//    RGB565_CYAN     = (0x07FF),                                                     // ÇàÉ«
-//    RGB565_YELLOW   = (0xFFE0),                                                     // »ÆÉ«
-//    RGB565_BROWN    = (0xBC40),                                                     // ×ØÉ«
-//    RGB565_GRAY     = (0x8430),                                                     // »ÒÉ«
+//é¢œè‰²å®šä¹‰  å› ä¸ºæœ‰å…ˆä¾‹ï¼Œè¿é¢œè‰²éƒ½æ”¹ä¸æ¥ï¼Œæˆ‘ç›´æ¥æ”¾è¿™äº†
+#define uesr_RED     0XF800    //çº¢è‰²
+#define uesr_GREEN   0X07E0    //ç»¿è‰²
+#define uesr_BLUE    0X001F    //è“è‰²
+//    RGB565_WHITE    = (0xFFFF),                                                     // ç™½è‰²
+//    RGB565_BLACK    = (0x0000),                                                     // é»‘è‰²
+//    RGB565_BLUE     = (0x001F),                                                     // è“è‰²
+//    RGB565_PURPLE   = (0xF81F),                                                     // ç´«è‰²
+//    RGB565_PINK     = (0xFE19),                                                     // ç²‰è‰²
+//    RGB565_RED      = (0xF800),                                                     // çº¢è‰²
+//    RGB565_MAGENTA  = (0xF81F),                                                     // å“çº¢
+//    RGB565_GREEN    = (0x07E0),                                                     // ç»¿è‰²
+//    RGB565_CYAN     = (0x07FF),                                                     // é’è‰²
+//    RGB565_YELLOW   = (0xFFE0),                                                     // é»„è‰²
+//    RGB565_BROWN    = (0xBC40),                                                     // æ£•è‰²
+//    RGB565_GRAY     = (0x8430),                                                     // ç°è‰²
 
 extern int averageCenter;
 
-//ºê¶¨Òå
-#define image_h 128//Í¼Ïñ¸ß¶È
-#define image_w 160//Í¼Ïñ¿í¶È
+//å®å®šä¹‰
+#define image_h 128//å›¾åƒé«˜åº¦
+#define image_w 160//å›¾åƒå®½åº¦
 extern int Mid;
 extern float sobel_yu;
-extern uint8 l_border[image_h];//×óÏßÊı×é
-extern uint8 r_border[image_h];//ÓÒÏßÊı×é
-extern uint8 center_line[image_h];//ÖĞÏßÊı×é
+extern uint8 l_border[image_h];//å·¦çº¿æ•°ç»„
+extern uint8 r_border[image_h];//å³çº¿æ•°ç»„
+extern uint8 center_line[image_h];//ä¸­çº¿æ•°ç»„
+extern uint8 hightest; // æœ‰æ•ˆå·¡çº¿æœ€é«˜è¡Œï¼ˆyè¶Šå°è¶Šé å‰ï¼‰
+extern uint16 data_stastics_l;
+extern uint16 data_stastics_r;
 
-extern uint8 bin_image[image_h][image_w];//erzhihuaÍ¼ÏñÊı×é
+extern uint8 bin_image[image_h][image_w];//erzhihuaå›¾åƒæ•°ç»„
 extern uint8_t UpdowmSide[2][MT9V03X_W];
 extern uint8 ImageSide[MT9V03X_H][2];
 extern int count;
@@ -53,24 +56,24 @@ extern int count;
 #define white_pixel 255
 #define black_pixel 0
 
-#define bin_jump_num    1//Ìø¹ıµÄµãÊı
-#define border_max  image_w-2 //±ß½ç×î´óÖµ
-#define border_min  1   //±ß½ç×îĞ¡Öµ
+#define bin_jump_num    1//è·³è¿‡çš„ç‚¹æ•°
+#define border_max  image_w-2 //è¾¹ç•Œæœ€å¤§å€¼
+#define border_min  1   //è¾¹ç•Œæœ€å°å€¼
 extern uint8 original_image[image_h][image_w];
-extern uint8 UpdowmSide[2][MT9V03X_W];   //ÉÏÏÂ±ß½ç
+extern uint8 UpdowmSide[2][MT9V03X_W];   //ä¸Šä¸‹è¾¹ç•Œ
 extern uint8 circle_Flag;
 extern uint8 arcN;
 
 extern uint8 start_point_l[2];
 //extern uint8_t time;
 
-extern void image_process(void); //Ö±½ÓÔÚÖĞ¶Ï»òÑ­»·Àïµ÷ÓÃ´Ë³ÌĞò¾Í¿ÉÒÔÑ­»·Ö´ĞĞÁË
+extern void image_process(void); //ç›´æ¥åœ¨ä¸­æ–­æˆ–å¾ªç¯é‡Œè°ƒç”¨æ­¤ç¨‹åºå°±å¯ä»¥å¾ªç¯æ‰§è¡Œäº†
 void sobel (uint8 imageIn[image_h][image_w], uint8 imageOut[image_h][image_w], uint8 Threshold);
 extern uint8_t g_ucFlagRoundabout;
-/**  @brief    Ê¹ÓÃÆğÊ¼ĞĞ  */
+/**  @brief    ä½¿ç”¨èµ·å§‹è¡Œ  */
 extern uint8 ROAD_START_ROW ; //115
 
-/**  @brief    Ê¹ÓÃ½áÊøĞĞ  */
+/**  @brief    ä½¿ç”¨ç»“æŸè¡Œ  */
 extern uint8 ROAD_END_ROW; //10
 //LQ
 void get_ImageSide();

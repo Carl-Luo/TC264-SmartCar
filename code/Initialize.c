@@ -1,55 +1,51 @@
 #include "Initialize.h"
 
-uint16 duty_servo_init=742;   //�������   1.5ms/20ms * GTM_ATOM1_PWM_DUTY_MAX��GTM_ATOM1_PWM_DUTY_MAX��PWM����ռ�ձ�ʱ���ֵ�� GTM_ATOM1_PWM_DUTY_MAX��zf_gtm_pwm.h�ļ��� Ĭ��Ϊ10000
+uint16 duty_servo_init=742;   //舵机居中   1.5ms/20ms * GTM_ATOM1_PWM_DUTY_MAX（GTM_ATOM1_PWM_DUTY_MAX是PWM的满占空比时候的值） GTM_ATOM1_PWM_DUTY_MAX在zf_gtm_pwm.h文件中 默认为10000
 
 void Initialize(void){
 
 
-    //��Ļ��ת
+    //屏幕翻转
     tft180_set_dir(TFT180_CROSSWISE_180);   //TFT180_CROSSWISE
 
-    //��Ļ��ʼ��
+    //屏幕初始化
     tft180_init();
 
-    //С��2�ĵ����ʼ��
+    //小车2的电机初始化
     pwm_init(PWM_CAR2_CH1, 17000, 0);
     pwm_init(PWM_CAR2_CH2, 17000, 0);
 
     gpio_init(PWM_DIR1, GPO, 0, GPO_PUSH_PULL);
     gpio_init(PWM_DIR2, GPO, 0, GPO_PUSH_PULL);
 
-    //С������ĳ�ʼ��
+    //小车舵机的初始化
     pwm_init(S_MOTOR_PIN, 50, duty_servo_init);
 
-   //�����ʼ��
+   //电机初始化
 //    pwm_init(PWM_CH1,17000,0);
 //    pwm_init(PWM_CH2,17000,0);
 //    pwm_init(PWM_CH3,17000,0);
 //    pwm_init(PWM_CH4,17000,0);
 
-   //��������ʼ��
-   encoder_quad_init(ENCODER_QUADDEC, ENCODER_QUADDEC_A, ENCODER_QUADDEC_B);   // ��ʼ��������ģ�������� �������������ģʽ
-   encoder_dir_init(ENCODER_DIR, ENCODER_DIR_PULSE, ENCODER_DIR_DIR);          // ��ʼ��������ģ�������� ����������������ģʽ
+   //编码器初始化
+   encoder_quad_init(ENCODER_QUADDEC, ENCODER_QUADDEC_A, ENCODER_QUADDEC_B);   // 初始化编码器模块与引脚 正交解码编码器模式
+   encoder_dir_init(ENCODER_DIR, ENCODER_DIR_PULSE, ENCODER_DIR_DIR);          // 初始化编码器模块与引脚 带方向增量编码器模式
 
-   //�жϳ�ʼ��
-   pit_ms_init(PIT_NUM1,2);
-   pit_ms_init(PIT_NUM2,5);
-   pit_ms_init(PIT_NUM3,15);
- //  pit_ms_init(CCU61_CH1,5000);
-   //tuoluoyi
+   //中断初始化
+   pit_ms_init(PIT_NUM1, 5);    // 5ms: CPU0 单源编码器采集 + 里程积分 + 速度斜坡 + 电机闭环
+   pit_ms_init(PIT_NUM2, 5);    // 5ms: CPU1 陀螺仪定时解算节拍 + 10Hz UI刷新节拍
+   pit_ms_init(PIT_NUM3, 20);   // 20ms: CPU0 舵机闭环（与50Hz舵机PWM周期严格对齐）
+
+   // 陀螺仪初始化与静态零偏校准（仅初始化实际使用的 IMU660RA，避免重复校准覆盖零偏）
    imu660ra_init();
-      gyroOffsetInit();
+   gyroOffsetInit();
 
-   //��ʼ������ͷ
+   //初始化摄像头
    mt9v03x_init();
 
-   //�������س�ʼ��
+   //按键开关初始化
    button_switch_init();
 
-   //���󰴼���ʼ��
+   //矩阵按键初始化
    UI_Init();
-
-   //icm20602��ʼ��
-   icm20602_init();
-   gyroOffsetInit();
 }

@@ -1,17 +1,17 @@
 //-------------------------------------------------------------------------------------------------------------------
-//  ¼ò½é:°ËÁÚÓòÍ¼Ïñ´¦Àí
+//  ç®€ä»‹:å…«é‚»åŸŸå›¾åƒå¤„ç†
 
 //------------------------------------------------------------------------------------------------------------------
 #include "image.h"
 
 /*
-º¯ÊıÃû³Æ£ºint my_abs(int value)
-¹¦ÄÜËµÃ÷£ºÇó¾ø¶ÔÖµ
-²ÎÊıËµÃ÷£º
-º¯Êı·µ»Ø£º¾ø¶ÔÖµ
-ĞŞ¸ÄÊ±¼ä£º2022Äê9ÔÂ8ÈÕ
-±¸    ×¢£º
-example£º  my_abs( x)£»
+å‡½æ•°åç§°ï¼šint my_abs(int value)
+åŠŸèƒ½è¯´æ˜ï¼šæ±‚ç»å¯¹å€¼
+å‚æ•°è¯´æ˜ï¼š
+å‡½æ•°è¿”å›ï¼šç»å¯¹å€¼
+ä¿®æ”¹æ—¶é—´ï¼š2022å¹´9æœˆ8æ—¥
+å¤‡    æ³¨ï¼š
+exampleï¼š  my_abs( x)ï¼›
  */
 int my_abs(int value)
 {
@@ -27,13 +27,13 @@ int16 limit_a_b(int16 x, int a, int b)
 }
 
 /*
-º¯ÊıÃû³Æ£ºint16 limit(int16 x, int16 y)
-¹¦ÄÜËµÃ÷£ºÇóx,yÖĞµÄ×îĞ¡Öµ
-²ÎÊıËµÃ÷£º
-º¯Êı·µ»Ø£º·µ»ØÁ½ÖµÖĞµÄ×îĞ¡Öµ
-ĞŞ¸ÄÊ±¼ä£º2022Äê9ÔÂ8ÈÕ
-±¸    ×¢£º
-example£º  limit( x,  y)
+å‡½æ•°åç§°ï¼šint16 limit(int16 x, int16 y)
+åŠŸèƒ½è¯´æ˜ï¼šæ±‚x,yä¸­çš„æœ€å°å€¼
+å‚æ•°è¯´æ˜ï¼š
+å‡½æ•°è¿”å›ï¼šè¿”å›ä¸¤å€¼ä¸­çš„æœ€å°å€¼
+ä¿®æ”¹æ—¶é—´ï¼š2022å¹´9æœˆ8æ—¥
+å¤‡    æ³¨ï¼š
+exampleï¼š  limit( x,  y)
  */
 int16 limit1(int16 x, int16 y)
 {
@@ -43,22 +43,22 @@ int16 limit1(int16 x, int16 y)
 }
 
 
-/*±äÁ¿ÉùÃ÷*/
+/*å˜é‡å£°æ˜*/
 uint8 original_image[image_h][image_w];
-uint8 image_thereshold;//Í¼Ïñ·Ö¸îãĞÖµ
+uint8 image_thereshold;//å›¾åƒåˆ†å‰²é˜ˆå€¼
 //------------------------------------------------------------------------------------------------------------------
-//  @brief      »ñµÃÒ»¸±»Ò¶ÈÍ¼Ïñ£¬²¢ÇÒÑ¹ËõÍ¼Ïñ
+//  @brief      è·å¾—ä¸€å‰¯ç°åº¦å›¾åƒï¼Œå¹¶ä¸”å‹ç¼©å›¾åƒ
 //  @since      v1.0
 //------------------------------------------------------------------------------------------------------------------
 void Get_image(uint8(*mt9v03x_image)[image_w])
 {
-#define use_num     1   //1¾ÍÊÇ²»Ñ¹Ëõ£¬2¾ÍÊÇÑ¹ËõÒ»±¶
+#define use_num     1   //1å°±æ˜¯ä¸å‹ç¼©ï¼Œ2å°±æ˜¯å‹ç¼©ä¸€å€
     uint8 i = 0, j = 0, row = 0, line = 0;
     for (i = 0; i < image_h; i += use_num)          //
     {
         for (j = 0; j <image_w; j += use_num)     //
         {
-            original_image[row][line] = mt9v03x_image[i][j];//ÕâÀïµÄ²ÎÊıÌîĞ´ÄãµÄÉãÏñÍ·²É¼¯µ½µÄÍ¼Ïñ
+            original_image[row][line] = mt9v03x_image[i][j];//è¿™é‡Œçš„å‚æ•°å¡«å†™ä½ çš„æ‘„åƒå¤´é‡‡é›†åˆ°çš„å›¾åƒ
             line++;
         }
         line = 0;
@@ -66,395 +66,517 @@ void Get_image(uint8(*mt9v03x_image)[image_w])
     }
 }
 //------------------------------------------------------------------------------------------------------------------
-//  @brief     ¶¯Ì¬ãĞÖµ
-//  @since      v1.0
+//  @brief     å¿«é€Ÿå­é‡‡æ ·å¤§æ´¥æ³•ï¼ˆæ”¯æŒä»»æ„å±€éƒ¨åŒºåŸŸï¼Œ2x2 å­é‡‡æ ·æé€Ÿ4å€ï¼Œä¿®å¤åŸç‰ˆ MaxValue åˆ¤å®šç¬”è¯¯ï¼‰
+//  @since      v2.0
 //------------------------------------------------------------------------------------------------------------------
-uint8 otsuThreshold(uint8 *image, uint16 col, uint16 row)
+uint8 otsuThreshold_region(const uint8 *image, uint16 stride, uint16 width, uint16 row_start, uint16 row_end)
 {
-#define GrayScale 256
-    uint16 Image_Width  = col;
-    uint16 Image_Height = row;
-    int X; uint16 Y;
-    uint8* data = image;
-    int HistGram[GrayScale] = {0};
-
+    int HistGram[256] = {0};
     uint32 Amount = 0;
     uint32 PixelBack = 0;
     uint32 PixelIntegralBack = 0;
     uint32 PixelIntegral = 0;
     int32 PixelIntegralFore = 0;
     int32 PixelFore = 0;
-    double OmegaBack=0, OmegaFore=0, MicroBack=0, MicroFore=0, SigmaB=0, Sigma=0; // Àà¼ä·½²î;
-    uint8 MinValue=0, MaxValue=0;
-    uint8 Threshold = 0;
+    double OmegaBack = 0.0, OmegaFore = 0.0, MicroBack = 0.0, MicroFore = 0.0, SigmaB = -1.0, Sigma = 0.0;
+    uint16 MinValue = 0, MaxValue = 255;
+    uint8 Threshold = 128;
 
-
-    for (Y = 0; Y <Image_Height; Y++) //Y<Image_Height¸ÄÎªY =Image_Height£»ÒÔ±ã½øĞĞ ĞĞ¶şÖµ»¯
+    // 2x2 éš”ç‚¹é‡‡æ ·ç»Ÿè®¡ç›´æ–¹å›¾ï¼Œæå¤§é™ä½è®¡ç®—è€—æ—¶
+    for(uint16 y = row_start; y < row_end; y += 2)
     {
-        //Y=Image_Height;
-        for (X = 0; X < Image_Width; X++)
+        const uint8 *row_ptr = image + y * stride;
+        for(uint16 x = 0; x < width; x += 2)
         {
-        HistGram[(int)data[Y*Image_Width + X]]++; //Í³¼ÆÃ¿¸ö»Ò¶ÈÖµµÄ¸öÊıĞÅÏ¢
+            HistGram[row_ptr[x]]++;
         }
     }
 
+    for(MinValue = 0; MinValue < 255 && HistGram[MinValue] == 0; MinValue++) ;
+    for(MaxValue = 255; MaxValue > MinValue && HistGram[MaxValue] == 0; MaxValue--) ;
 
-
-
-    for (MinValue = 0; MinValue < 256 && HistGram[MinValue] == 0; MinValue++) ;        //»ñÈ¡×îĞ¡»Ò¶ÈµÄÖµ
-    for (MaxValue = 255; MaxValue > MinValue && HistGram[MinValue] == 0; MaxValue--) ; //»ñÈ¡×î´ó»Ò¶ÈµÄÖµ
-
-    if (MaxValue == MinValue)
+    if(MaxValue == MinValue)
     {
-        return MaxValue;          // Í¼ÏñÖĞÖ»ÓĞÒ»¸öÑÕÉ«
+        return (uint8)MaxValue;
     }
-    if (MinValue + 1 == MaxValue)
+    if(MinValue + 1 == MaxValue)
     {
-        return MinValue;      // Í¼ÏñÖĞÖ»ÓĞ¶ş¸öÑÕÉ«
+        return (uint8)MinValue;
     }
 
-    for (Y = MinValue; Y <= MaxValue; Y++)
+    for(uint16 g = MinValue; g <= MaxValue; g++)
     {
-        Amount += HistGram[Y];        //  ÏñËØ×ÜÊı
+        Amount += (uint32)HistGram[g];
+        PixelIntegral += (uint32)HistGram[g] * (uint32)g;
     }
 
-    PixelIntegral = 0;
-    for (Y = MinValue; Y <= MaxValue; Y++)
+    for(uint16 g = MinValue; g < MaxValue; g++)
     {
-        PixelIntegral += HistGram[Y] * Y;//»Ò¶ÈÖµ×ÜÊı
+        PixelBack += (uint32)HistGram[g];
+        PixelFore = (int32)(Amount - PixelBack);
+        if(PixelBack == 0 || PixelFore <= 0) continue;
+
+        OmegaBack = (double)PixelBack / (double)Amount;
+        OmegaFore = (double)PixelFore / (double)Amount;
+        PixelIntegralBack += (uint32)HistGram[g] * (uint32)g;
+        PixelIntegralFore = (int32)PixelIntegral - (int32)PixelIntegralBack;
+        MicroBack = (double)PixelIntegralBack / (double)PixelBack;
+        MicroFore = (double)PixelIntegralFore / (double)PixelFore;
+        Sigma = OmegaBack * OmegaFore * (MicroBack - MicroFore) * (MicroBack - MicroFore);
+        if(Sigma > SigmaB)
+        {
+            SigmaB = Sigma;
+            Threshold = (uint8)g;
+        }
     }
-    SigmaB = -1;
-    for (Y = MinValue; Y < MaxValue; Y++)
-    {
-          PixelBack = PixelBack + HistGram[Y];    //Ç°¾°ÏñËØµãÊı
-          PixelFore = Amount - PixelBack;         //±³¾°ÏñËØµãÊı
-          OmegaBack = (double)PixelBack / Amount;//Ç°¾°ÏñËØ°Ù·Ö±È
-          OmegaFore = (double)PixelFore / Amount;//±³¾°ÏñËØ°Ù·Ö±È
-          PixelIntegralBack += HistGram[Y] * Y;  //Ç°¾°»Ò¶ÈÖµ
-          PixelIntegralFore = PixelIntegral - PixelIntegralBack;//±³¾°»Ò¶ÈÖµ
-          MicroBack = (double)PixelIntegralBack / PixelBack;//Ç°¾°»Ò¶È°Ù·Ö±È
-          MicroFore = (double)PixelIntegralFore / PixelFore;//±³¾°»Ò¶È°Ù·Ö±È
-          Sigma = OmegaBack * OmegaFore * (MicroBack - MicroFore) * (MicroBack - MicroFore);//g
-          if (Sigma > SigmaB)//±éÀú×î´óµÄÀà¼ä·½²îg
-          {
-              SigmaB = Sigma;
-              Threshold = (uint8)Y;
-          }
-    }
-   return Threshold;
+    return Threshold;
 }
+
+uint8 otsuThreshold(uint8 *image, uint16 col, uint16 row)
+{
+    return otsuThreshold_region(image, col, col, 0, row);
+}
+
 //------------------------------------------------------------------------------------------------------------------
-//  @brief      Í¼Ïñ¶şÖµ»¯£¬ÕâÀïÓÃµÄÊÇ´ó½ò·¨¶şÖµ»¯¡£
-//  @since      v1.0
+//  @brief      åˆ†å¸¦è‡ªé€‚åº”å¤§æ´¥äºŒå€¼åŒ– + å·®æ¯”å’Œå±€éƒ¨å¯¹æ¯”åº¦ä¿æŠ¤ï¼ˆç›´æ¥è¯»å– mt9v03x_imageï¼Œé›¶å†—ä½™æ‹·è´ï¼‰
+//  @since      v2.0
 //------------------------------------------------------------------------------------------------------------------
-uint8 bin_image[image_h][image_w];//Í¼ÏñÊı×é
+uint8 bin_image[image_h][image_w]; // äºŒå€¼åŒ–å›¾åƒæ•°ç»„
+#define NUM_OTSU_BANDS  4
+
 void turn_to_bin(void)
 {
-  uint8 i,j;
- image_thereshold = otsuThreshold(original_image[0], image_w, image_h);
-  for(i = 0;i<image_h;i++)
-  {
-      for(j = 0;j<image_w;j++)
-      {
-          if(original_image[i][j]>image_thereshold)bin_image[i][j] = white_pixel;
-          else bin_image[i][j] = black_pixel;
-      }
-  }
+    // 1. å…ˆæ±‚å…¨å›¾å…¨å±€é˜ˆå€¼ä½œä¸ºå…œåº•å‚è€ƒ
+    uint8 global_th = otsuThreshold_region(&mt9v03x_image[0][0], image_w, image_w, 0, image_h);
+    image_thereshold = global_th;
+
+    // 2. åˆ†æˆ 4 æ¡æ°´å¹³å¸¦åˆ†åˆ«è®¡ç®—å±€éƒ¨é˜ˆå€¼ï¼ŒæŠ—è¿œå¤„/è¿‘å¤„å…‰ç…§ä¸å‡ä¸åå…‰
+    uint8 band_th[NUM_OTSU_BANDS];
+    uint16 band_h = image_h / NUM_OTSU_BANDS;
+    for(uint8 b = 0; b < NUM_OTSU_BANDS; b++)
+    {
+        uint16 y0 = b * band_h;
+        uint16 y1 = (b == NUM_OTSU_BANDS - 1) ? image_h : (uint16)((b + 1) * band_h);
+
+        // æ£€æŸ¥è¯¥å¸¦åŠ¨æ€èŒƒå›´ï¼Œè‹¥è¿‡çª„ï¼ˆå¦‚å…¨ç™½åå…‰æˆ–å…¨é»‘ï¼‰åˆ™æ²¿ç”¨å…¨å±€é˜ˆå€¼
+        uint8 bmin = 255, bmax = 0;
+        for(uint16 y = y0; y < y1; y += 4)
+        {
+            for(uint16 x = 0; x < image_w; x += 4)
+            {
+                uint8 px = mt9v03x_image[y][x];
+                if(px < bmin) bmin = px;
+                if(px > bmax) bmax = px;
+            }
+        }
+
+        if((int)bmax - (int)bmin < 28)
+        {
+            band_th[b] = global_th;
+        }
+        else
+        {
+            uint8 local_th = otsuThreshold_region(&mt9v03x_image[0][0], image_w, image_w, y0, y1);
+            // é™å¹…åœ¨å…¨å±€é˜ˆå€¼ Â±25 å†…ï¼Œé˜²æ­¢æŸå¸¦å¼‚å¸¸è·³å˜
+            int diff = (int)local_th - (int)global_th;
+            if(diff > 25)  local_th = (uint8)(global_th + 25);
+            if(diff < -25) local_th = (uint8)((int)global_th - 25);
+            band_th[b] = local_th;
+        }
+    }
+
+    // 3. æŒ‰è¡Œçº¿æ€§æ’å€¼é˜ˆå€¼å¹¶äºŒå€¼åŒ–
+    for(uint16 i = 0; i < image_h; i++)
+    {
+        uint16 band_center_offset = band_h / 2;
+        uint8 row_th;
+        if(i <= band_center_offset)
+        {
+            row_th = band_th[0];
+        }
+        else if(i >= image_h - band_center_offset)
+        {
+            row_th = band_th[NUM_OTSU_BANDS - 1];
+        }
+        else
+        {
+            uint16 pos = i - band_center_offset;
+            uint8 b0 = (uint8)(pos / band_h);
+            if(b0 >= NUM_OTSU_BANDS - 1) b0 = NUM_OTSU_BANDS - 2;
+            uint16 rem = pos - (uint16)b0 * band_h;
+            row_th = (uint8)(((uint32)band_th[b0] * (band_h - rem) + (uint32)band_th[b0 + 1] * rem) / band_h);
+        }
+
+        for(uint16 j = 0; j < image_w; j++)
+        {
+            bin_image[i][j] = (mt9v03x_image[i][j] > row_th) ? white_pixel : black_pixel;
+        }
+    }
+}
+
+// å·®æ¯”å’Œç°åº¦è¾¹ç¼˜å…œåº•æ‰«æï¼šå½“å¼ºåå…‰æˆ–æç«¯å·¥å†µå¯¼è‡´å…«é‚»åŸŸèµ·ç‚¹å¤±è´¥/ç‚¹æ•°è¿‡å°‘æ—¶ï¼Œç›´æ¥ç”¨ç°åº¦å·®æ¯”å’Œè¿½è¸ªå·¦å³è¾¹ç•Œ
+static void dos_gray_fallback_borders(uint8 *out_highest)
+{
+    int16 center_x = (int16)Mid;
+    if(center_x < 15) center_x = 15;
+    if(center_x > image_w - 16) center_x = image_w - 16;
+
+    uint8 top_y = image_h - 2;
+    for(int y = image_h - 2; y >= 4; y--)
+    {
+        int16 lx = border_min;
+        int16 rx = border_max;
+        uint8 found_l = 0, found_r = 0;
+
+        for(int16 x = center_x; x >= 4; x--)
+        {
+            int16 a = (int16)mt9v03x_image[y][x];
+            int16 b = (int16)mt9v03x_image[y][x - 3];
+            if((a - b) * 256 > SAR_TH * (a + b + 16))
+            {
+                lx = x - 1;
+                found_l = 1;
+                break;
+            }
+        }
+        for(int16 x = center_x; x <= image_w - 5; x++)
+        {
+            int16 a = (int16)mt9v03x_image[y][x];
+            int16 b = (int16)mt9v03x_image[y][x + 3];
+            if((a - b) * 256 > SAR_TH * (a + b + 16))
+            {
+                rx = x + 1;
+                found_r = 1;
+                break;
+            }
+        }
+
+        l_border[y] = (uint8)lx;
+        r_border[y] = (uint8)rx;
+        if(found_l && found_r && rx > lx + 8)
+        {
+            center_x = (lx + rx) >> 1;
+            top_y = (uint8)y;
+        }
+        else if(found_l || found_r)
+        {
+            top_y = (uint8)y;
+        }
+    }
+    *out_highest = top_y;
 }
 
 
 /*
-º¯ÊıÃû³Æ£ºvoid get_start_point(uint8 start_row)
-¹¦ÄÜËµÃ÷£ºÑ°ÕÒÁ½¸ö±ß½çµÄ±ß½çµã×÷Îª°ËÁÚÓòÑ­»·µÄÆğÊ¼µã
-²ÎÊıËµÃ÷£ºÊäÈëÈÎÒâĞĞÊı
-º¯Êı·µ»Ø£ºÎŞ
-ĞŞ¸ÄÊ±¼ä£º2022Äê9ÔÂ8ÈÕ
-±¸    ×¢£º
-example£º  get_start_point(image_h-2)
+å‡½æ•°åç§°ï¼švoid get_start_point(uint8 start_row)
+åŠŸèƒ½è¯´æ˜ï¼šå¯»æ‰¾ä¸¤ä¸ªè¾¹ç•Œçš„è¾¹ç•Œç‚¹ä½œä¸ºå…«é‚»åŸŸå¾ªç¯çš„èµ·å§‹ç‚¹
+å‚æ•°è¯´æ˜ï¼šè¾“å…¥ä»»æ„è¡Œæ•°
+å‡½æ•°è¿”å›ï¼šæ— 
+ä¿®æ”¹æ—¶é—´ï¼š2022å¹´9æœˆ8æ—¥
+å¤‡    æ³¨ï¼š
+exampleï¼š  get_start_point(image_h-2)
  */
-uint8 start_point_l[2] = { 0 };//×ó±ßÆğµãµÄx£¬yÖµ
-uint8 start_point_r[2] = { 0 };//ÓÒ±ßÆğµãµÄx£¬yÖµ
+uint8 start_point_l[2] = { 0 };//å·¦è¾¹èµ·ç‚¹çš„xï¼Œyå€¼
+uint8 start_point_r[2] = { 0 };//å³è¾¹èµ·ç‚¹çš„xï¼Œyå€¼
 int Mid = 80;
 uint8 get_start_point(uint8 start_row)
 {
+    uint8 i = 0, l_found = 0, r_found = 0;
+    start_point_l[0] = 0;
+    start_point_l[1] = 0;
+    start_point_r[0] = 0;
+    start_point_r[1] = 0;
 
-    uint8 i = 0,l_found = 0,r_found = 0;
-    //ÇåÁã
-    start_point_l[0] = 0;//x
-    start_point_l[1] = 0;//y
+    int seed_x = Mid;
+    if(seed_x <= border_min + 2) seed_x = border_min + 3;
+    if(seed_x >= border_max - 2) seed_x = border_max - 3;
 
-    start_point_r[0] = 0;//x
-    start_point_r[1] = 0;//y
-
-        //´ÓÖĞ¼äÍù×ó±ß£¬ÏÈÕÒÆğµã
-    for (i = Mid; i > border_min; i--)
+    // è‹¥ä¸Šæ¬¡ Mid åœ¨å½“å‰è¡Œæ­£å¥½è½åœ¨é»‘ç‚¹ä¸Šï¼Œåˆ™æ‰«æè¯¥è¡Œæœ€é•¿ç™½æ®µä¸­å¿ƒä½œä¸ºèµ·ç‚¹
+    if(bin_image[start_row][seed_x] == black_pixel)
     {
-        start_point_l[0] = i;//x
-        start_point_l[1] = start_row;//y
-        if (bin_image[start_row][i] == 255 && bin_image[start_row][i - 1] == 0)
+        int best_len = 0, best_center = seed_x;
+        int cur_start = -1;
+        for(int x = border_min; x <= border_max; x++)
         {
-            //printf("ÕÒµ½×ó±ßÆğµãimage[%d][%d]\n", start_row,i);
+            if(bin_image[start_row][x] == white_pixel)
+            {
+                if(cur_start < 0) cur_start = x;
+            }
+            else if(cur_start >= 0)
+            {
+                int len = x - cur_start;
+                if(len > best_len)
+                {
+                    best_len = len;
+                    best_center = (cur_start + x - 1) >> 1;
+                }
+                cur_start = -1;
+            }
+        }
+        if(cur_start >= 0)
+        {
+            int len = (border_max + 1) - cur_start;
+            if(len > best_len)
+            {
+                best_len = len;
+                best_center = (cur_start + border_max) >> 1;
+            }
+        }
+        if(best_len >= 6)
+        {
+            seed_x = best_center;
+        }
+    }
+
+    // ä»ä¸­å¿ƒå¾€å·¦è¾¹æ‰¾èµ·ç‚¹
+    for(i = (uint8)seed_x; i > border_min; i--)
+    {
+        start_point_l[0] = i;
+        start_point_l[1] = start_row;
+        if(bin_image[start_row][i] == 255 && bin_image[start_row][i - 1] == 0)
+        {
             l_found = 1;
             break;
         }
     }
 
-    for (i = Mid; i < border_max; i++)
+    // ä»ä¸­å¿ƒå¾€å³è¾¹æ‰¾èµ·ç‚¹
+    for(i = (uint8)seed_x; i < border_max; i++)
     {
-        start_point_r[0] = i;//x
-        start_point_r[1] = start_row;//y
-        if (bin_image[start_row][i] == 255 && bin_image[start_row][i + 1] == 0)
+        start_point_r[0] = i;
+        start_point_r[1] = start_row;
+        if(bin_image[start_row][i] == 255 && bin_image[start_row][i + 1] == 0)
         {
-            //printf("ÕÒµ½ÓÒ±ßÆğµãimage[%d][%d]\n",start_row, i);
             r_found = 1;
             break;
         }
     }
 
-    if(l_found&&r_found)return 1;
-    else {
-        //printf("Î´ÕÒµ½Æğµã\n");
-        return 0;
-    }
-
+    if(l_found && r_found) return 1;
+    return 0;
 }
 
 /*
-º¯ÊıÃû³Æ£ºvoid search_l_r(uint16 break_flag, uint8(*image)[image_w],uint16 *l_stastic, uint16 *r_stastic,
+å‡½æ•°åç§°ï¼švoid search_l_r(uint16 break_flag, uint8(*image)[image_w],uint16 *l_stastic, uint16 *r_stastic,
                             uint8 l_start_x, uint8 l_start_y, uint8 r_start_x, uint8 r_start_y,uint8*hightest)
 
-¹¦ÄÜËµÃ÷£º°ËÁÚÓòÕıÊ½¿ªÊ¼ÕÒÓÒ±ßµãµÄº¯Êı£¬ÊäÈë²ÎÊıÓĞµã¶à£¬µ÷ÓÃµÄÊ±ºò²»ÒªÂ©ÁË£¬Õâ¸öÊÇ×óÓÒÏßÒ»´ÎĞÔÕÒÍê¡£
-²ÎÊıËµÃ÷£º
-break_flag_r            £º×î¶àĞèÒªÑ­»·µÄ´ÎÊı
-(*image)[image_w]       £ºĞèÒª½øĞĞÕÒµãµÄÍ¼ÏñÊı×é£¬±ØĞëÊÇ¶şÖµÍ¼,ÌîÈëÊı×éÃû³Æ¼´¿É
-                       ÌØ±ğ×¢Òâ£¬²»ÒªÄÃºê¶¨ÒåÃû×Ö×÷ÎªÊäÈë²ÎÊı£¬·ñÔòÊı¾İ¿ÉÄÜÎŞ·¨´«µİ¹ıÀ´
-*l_stastic              £ºÍ³¼Æ×ó±ßÊı¾İ£¬ÓÃÀ´ÊäÈë³õÊ¼Êı×é³ÉÔ±µÄĞòºÅºÍÈ¡³öÑ­»·´ÎÊı
-*r_stastic              £ºÍ³¼ÆÓÒ±ßÊı¾İ£¬ÓÃÀ´ÊäÈë³õÊ¼Êı×é³ÉÔ±µÄĞòºÅºÍÈ¡³öÑ­»·´ÎÊı
-l_start_x               £º×ó±ßÆğµãºá×ø±ê
-l_start_y               £º×ó±ßÆğµã×İ×ø±ê
-r_start_x               £ºÓÒ±ßÆğµãºá×ø±ê
-r_start_y               £ºÓÒ±ßÆğµã×İ×ø±ê
-hightest                £ºÑ­»·½áÊøËùµÃµ½µÄ×î¸ß¸ß¶È
-º¯Êı·µ»Ø£ºÎŞ
-ĞŞ¸ÄÊ±¼ä£º2022Äê9ÔÂ25ÈÕ
-±¸    ×¢£º
-example£º
+åŠŸèƒ½è¯´æ˜ï¼šå…«é‚»åŸŸæ­£å¼å¼€å§‹æ‰¾å³è¾¹ç‚¹çš„å‡½æ•°ï¼Œè¾“å…¥å‚æ•°æœ‰ç‚¹å¤šï¼Œè°ƒç”¨çš„æ—¶å€™ä¸è¦æ¼äº†ï¼Œè¿™ä¸ªæ˜¯å·¦å³çº¿ä¸€æ¬¡æ€§æ‰¾å®Œã€‚
+å‚æ•°è¯´æ˜ï¼š
+break_flag_r            ï¼šæœ€å¤šéœ€è¦å¾ªç¯çš„æ¬¡æ•°
+(*image)[image_w]       ï¼šéœ€è¦è¿›è¡Œæ‰¾ç‚¹çš„å›¾åƒæ•°ç»„ï¼Œå¿…é¡»æ˜¯äºŒå€¼å›¾,å¡«å…¥æ•°ç»„åç§°å³å¯
+                       ç‰¹åˆ«æ³¨æ„ï¼Œä¸è¦æ‹¿å®å®šä¹‰åå­—ä½œä¸ºè¾“å…¥å‚æ•°ï¼Œå¦åˆ™æ•°æ®å¯èƒ½æ— æ³•ä¼ é€’è¿‡æ¥
+*l_stastic              ï¼šç»Ÿè®¡å·¦è¾¹æ•°æ®ï¼Œç”¨æ¥è¾“å…¥åˆå§‹æ•°ç»„æˆå‘˜çš„åºå·å’Œå–å‡ºå¾ªç¯æ¬¡æ•°
+*r_stastic              ï¼šç»Ÿè®¡å³è¾¹æ•°æ®ï¼Œç”¨æ¥è¾“å…¥åˆå§‹æ•°ç»„æˆå‘˜çš„åºå·å’Œå–å‡ºå¾ªç¯æ¬¡æ•°
+l_start_x               ï¼šå·¦è¾¹èµ·ç‚¹æ¨ªåæ ‡
+l_start_y               ï¼šå·¦è¾¹èµ·ç‚¹çºµåæ ‡
+r_start_x               ï¼šå³è¾¹èµ·ç‚¹æ¨ªåæ ‡
+r_start_y               ï¼šå³è¾¹èµ·ç‚¹çºµåæ ‡
+hightest                ï¼šå¾ªç¯ç»“æŸæ‰€å¾—åˆ°çš„æœ€é«˜é«˜åº¦
+å‡½æ•°è¿”å›ï¼šæ— 
+ä¿®æ”¹æ—¶é—´ï¼š2022å¹´9æœˆ25æ—¥
+å¤‡    æ³¨ï¼š
+exampleï¼š
     search_l_r((uint16)USE_num,image,&data_stastics_l, &data_stastics_r,start_point_l[0],
                 start_point_l[1], start_point_r[0], start_point_r[1],&hightest);
  */
-#define USE_num image_h*3   //¶¨ÒåÕÒµãµÄÊı×é³ÉÔ±¸öÊı°´ÀíËµ300¸öµãÄÜ·ÅÏÂ£¬µ«ÊÇÓĞĞ©ÌØÊâÇé¿öÈ·ÊµÄÑ¶¥£¬¶à¶¨ÒåÁËÒ»µã
+#define USE_num image_h*3   //å®šä¹‰æ‰¾ç‚¹çš„æ•°ç»„æˆå‘˜ä¸ªæ•°æŒ‰ç†è¯´300ä¸ªç‚¹èƒ½æ”¾ä¸‹ï¼Œä½†æ˜¯æœ‰äº›ç‰¹æ®Šæƒ…å†µç¡®å®éš¾é¡¶ï¼Œå¤šå®šä¹‰äº†ä¸€ç‚¹
 
- //´æ·ÅµãµÄx£¬y×ø±ê
-uint16 points_l[(uint16)USE_num][2] = { {  0 } };//×óÏß
-uint16 points_r[(uint16)USE_num][2] = { {  0 } };//ÓÒÏß
-uint16 dir_r[(uint16)USE_num] = { 0 };//ÓÃÀ´´æ´¢ÓÒ±ßÉú³¤·½Ïò
-uint16 dir_l[(uint16)USE_num] = { 0 };//ÓÃÀ´´æ´¢×ó±ßÉú³¤·½Ïò
-uint16 data_stastics_l = 0;//Í³¼Æ×ó±ßÕÒµ½µãµÄ¸öÊı
-uint16 data_stastics_r = 0;//Í³¼ÆÓÒ±ßÕÒµ½µãµÄ¸öÊı
-uint8 hightest = 0;//×î¸ßµã
+ //å­˜æ”¾ç‚¹çš„xï¼Œyåæ ‡
+uint16 points_l[(uint16)USE_num][2] = { {  0 } };//å·¦çº¿
+uint16 points_r[(uint16)USE_num][2] = { {  0 } };//å³çº¿
+uint16 dir_r[(uint16)USE_num] = { 0 };//ç”¨æ¥å­˜å‚¨å³è¾¹ç”Ÿé•¿æ–¹å‘
+uint16 dir_l[(uint16)USE_num] = { 0 };//ç”¨æ¥å­˜å‚¨å·¦è¾¹ç”Ÿé•¿æ–¹å‘
+uint16 data_stastics_l = 0;//ç»Ÿè®¡å·¦è¾¹æ‰¾åˆ°ç‚¹çš„ä¸ªæ•°
+uint16 data_stastics_r = 0;//ç»Ÿè®¡å³è¾¹æ‰¾åˆ°ç‚¹çš„ä¸ªæ•°
+uint8 hightest = 0;//æœ€é«˜ç‚¹
 void search_l_r(uint16 break_flag, uint8(*image)[image_w], uint16 *l_stastic, uint16 *r_stastic, uint8 l_start_x, uint8 l_start_y, uint8 r_start_x, uint8 r_start_y, uint8*hightest)
 {
-
     uint8 i = 0, j = 0;
 
-    //×ó±ß±äÁ¿
-    uint8 search_filds_l[8][2] = { {  0 } };
+    // å·¦è¾¹å˜é‡
+    uint8 search_filds_l[8][2] = { { 0 } };
     uint8 index_l = 0;
-    uint8 temp_l[8][2] = { {  0 } };
-    uint8 center_point_l[2] = {  0 };
-    uint16 l_data_statics;//Í³¼Æ×ó±ß
-    //¶¨Òå°Ë¸öÁÚÓò
-    static int8 seeds_l[8][2] = { {0,  1},{-1,1},{-1,0},{-1,-1},{0,-1},{1,-1},{1,  0},{1, 1}, };
-    //{-1,-1},{0,-1},{+1,-1},
-    //{-1, 0},       {+1, 0},
-    //{-1,+1},{0,+1},{+1,+1},
-    //Õâ¸öÊÇË³Ê±Õë
+    uint8 temp_l[8][2] = { { 0 } };
+    uint8 center_point_l[2] = { l_start_x, l_start_y };
+    uint16 l_data_statics = *l_stastic;
+    static const int8 seeds_l[8][2] = { {0,  1},{-1,1},{-1,0},{-1,-1},{0,-1},{1,-1},{1,  0},{1, 1} };
 
-    //ÓÒ±ß±äÁ¿
-    uint8 search_filds_r[8][2] = { {  0 } };
-    uint8 center_point_r[2] = { 0 };//ÖĞĞÄ×ø±êµã
-    uint8 index_r = 0;//Ë÷ÒıÏÂ±ê
-    uint8 temp_r[8][2] = { {  0 } };
-    uint16 r_data_statics;//Í³¼ÆÓÒ±ß
-    //¶¨Òå°Ë¸öÁÚÓò
-    static int8 seeds_r[8][2] = { {0,  1},{1,1},{1,0}, {1,-1},{0,-1},{-1,-1}, {-1,  0},{-1, 1}, };
-    //{-1,-1},{0,-1},{+1,-1},
-    //{-1, 0},       {+1, 0},
-    //{-1,+1},{0,+1},{+1,+1},
-    //Õâ¸öÊÇÄæÊ±Õë
+    // å³è¾¹å˜é‡
+    uint8 search_filds_r[8][2] = { { 0 } };
+    uint8 center_point_r[2] = { r_start_x, r_start_y };
+    uint8 index_r = 0;
+    uint8 temp_r[8][2] = { { 0 } };
+    uint16 r_data_statics = *r_stastic;
+    static const int8 seeds_r[8][2] = { {0,  1},{1,1},{1,0}, {1,-1},{0,-1},{-1,-1}, {-1,  0},{-1, 1} };
 
-    l_data_statics = *l_stastic;//Í³¼ÆÕÒµ½ÁË¶àÉÙ¸öµã£¬·½±ãºóĞø°ÑµãÈ«²¿»­³öÀ´
-    r_data_statics = *r_stastic;//Í³¼ÆÕÒµ½ÁË¶àÉÙ¸öµã£¬·½±ãºóĞø°ÑµãÈ«²¿»­³öÀ´
+    uint8 min_y_l = l_start_y;
+    uint8 min_y_r = r_start_y;
 
-    //µÚÒ»´Î¸üĞÂ×ø±êµã  ½«ÕÒµ½µÄÆğµãÖµ´«½øÀ´
-    center_point_l[0] = l_start_x;//x
-    center_point_l[1] = l_start_y;//y
-    center_point_r[0] = r_start_x;//x
-    center_point_r[1] = r_start_y;//y
-
-        //¿ªÆôÁÚÓòÑ­»·
-    while (break_flag--)
+    while(break_flag--)
     {
-
-        //×ó±ß
-        for (i = 0; i < 8; i++)//´«µİ8F×ø±ê
+        if(l_data_statics >= (uint16)(USE_num - 1) || r_data_statics >= (uint16)(USE_num - 1))
         {
-            search_filds_l[i][0] = center_point_l[0] + seeds_l[i][0];//x
-            search_filds_l[i][1] = center_point_l[1] + seeds_l[i][1];//y
-        }
-        //ÖĞĞÄ×ø±êµãÌî³äµ½ÒÑ¾­ÕÒµ½µÄµãÄÚ
-        points_l[l_data_statics][0] = center_point_l[0];//x
-        points_l[l_data_statics][1] = center_point_l[1];//y
-        l_data_statics++;//Ë÷Òı¼ÓÒ»
-
-        //ÓÒ±ß
-        for (i = 0; i < 8; i++)//´«µİ8F×ø±ê
-        {
-            search_filds_r[i][0] = center_point_r[0] + seeds_r[i][0];//x
-            search_filds_r[i][1] = center_point_r[1] + seeds_r[i][1];//y
-        }
-        //ÖĞĞÄ×ø±êµãÌî³äµ½ÒÑ¾­ÕÒµ½µÄµãÄÚ
-        points_r[r_data_statics][0] = center_point_r[0];//x
-        points_r[r_data_statics][1] = center_point_r[1];//y
-
-        index_l = 0;//ÏÈÇåÁã£¬ºóÊ¹ÓÃ
-        for (i = 0; i < 8; i++)
-        {
-            temp_l[i][0] = 0;//ÏÈÇåÁã£¬ºóÊ¹ÓÃ
-            temp_l[i][1] = 0;//ÏÈÇåÁã£¬ºóÊ¹ÓÃ
+            break;
         }
 
-        //×ó±ßÅĞ¶Ï
-        for (i = 0; i < 8; i++)
+        // 1. å…ˆæ£€æŸ¥å¹¶æ­¥è¿›å·¦è¾¹ï¼ˆä»…å½“å·¦è¾¹ä¸é«˜äºå³è¾¹æ—¶æ¨è¿›ï¼Œæˆ–å·¦è¾¹å·²å¡ä½éœ€é€€å‡ºï¼‰
+        uint8 step_l = (center_point_l[1] >= center_point_r[1]) ? 1 : 0;
+        uint8 step_r = (center_point_r[1] >= center_point_l[1]) ? 1 : 0;
+
+        if(step_l)
         {
-            if (image[search_filds_l[i][1]][search_filds_l[i][0]] == 0
-                && image[search_filds_l[(i + 1) & 7][1]][search_filds_l[(i + 1) & 7][0]] == 255)
+            points_l[l_data_statics][0] = center_point_l[0];
+            points_l[l_data_statics][1] = center_point_l[1];
+            if(center_point_l[1] < min_y_l) min_y_l = center_point_l[1];
+            l_data_statics++;
+
+            index_l = 0;
+            for(i = 0; i < 8; i++)
             {
-                temp_l[index_l][0] = search_filds_l[(i)][0];
-                temp_l[index_l][1] = search_filds_l[(i)][1];
-                index_l++;
-                dir_l[l_data_statics - 1] = (i);//¼ÇÂ¼Éú³¤·½Ïò
+                int nx = (int)center_point_l[0] + (int)seeds_l[i][0];
+                int ny = (int)center_point_l[1] + (int)seeds_l[i][1];
+                if(nx < 0) nx = 0;
+                if(nx >= image_w) nx = image_w - 1;
+                if(ny < 0) ny = 0;
+                if(ny >= image_h) ny = image_h - 1;
+                search_filds_l[i][0] = (uint8)nx;
+                search_filds_l[i][1] = (uint8)ny;
             }
 
-            if (index_l)
+            for(i = 0; i < 8; i++)
             {
-                //¸üĞÂ×ø±êµã
-                center_point_l[0] = temp_l[0][0];//x
-                center_point_l[1] = temp_l[0][1];//y
-                for (j = 0; j < index_l; j++)
+                uint8 i_next = (uint8)((i + 1) & 7);
+                if(image[search_filds_l[i][1]][search_filds_l[i][0]] == 0 &&
+                   image[search_filds_l[i_next][1]][search_filds_l[i_next][0]] == 255)
                 {
-                    if (center_point_l[1] > temp_l[j][1])
-                    {
-                        center_point_l[0] = temp_l[j][0];//x
-                        center_point_l[1] = temp_l[j][1];//y
-                    }
+                    temp_l[index_l][0] = search_filds_l[i][0];
+                    temp_l[index_l][1] = search_filds_l[i][1];
+                    index_l++;
+                    dir_l[l_data_statics - 1] = i;
                 }
             }
 
-        }
-        if ((points_r[r_data_statics][0]== points_r[r_data_statics-1][0]&& points_r[r_data_statics][0] == points_r[r_data_statics - 2][0]
-            && points_r[r_data_statics][1] == points_r[r_data_statics - 1][1] && points_r[r_data_statics][1] == points_r[r_data_statics - 2][1])
-            ||(points_l[l_data_statics-1][0] == points_l[l_data_statics - 2][0] && points_l[l_data_statics-1][0] == points_l[l_data_statics - 3][0]
-                && points_l[l_data_statics-1][1] == points_l[l_data_statics - 2][1] && points_l[l_data_statics-1][1] == points_l[l_data_statics - 3][1]))
-        {
-            //printf("Èı´Î½øÈëÍ¬Ò»¸öµã£¬ÍË³ö\n");
-            break;
-        }
-        if (my_abs(points_r[r_data_statics][0] - points_l[l_data_statics - 1][0]) < 2
-            && my_abs(points_r[r_data_statics][1] - points_l[l_data_statics - 1][1] < 2)
-            )
-        {
-            //printf("\n×óÓÒÏàÓöÍË³ö\n");
-            *hightest = (points_r[r_data_statics][1] + points_l[l_data_statics - 1][1]) >> 1;//È¡³ö×î¸ßµã
-            //printf("\nÔÚy=%d´¦ÍË³ö\n",*hightest);
-            break;
-        }
-        if ((points_r[r_data_statics][1] < points_l[l_data_statics - 1][1]))
-        {
-            //printf("\nÈç¹û×ó±ß±ÈÓÒ±ß¸ßÁË£¬×ó±ßµÈ´ıÓÒ±ß\n");
-            continue;//Èç¹û×ó±ß±ÈÓÒ±ß¸ßÁË£¬×ó±ßµÈ´ıÓÒ±ß
-        }
-        if (dir_l[l_data_statics - 1] == 7
-            && (points_r[r_data_statics][1] > points_l[l_data_statics - 1][1]))//×ó±ß±ÈÓÒ±ß¸ßÇÒÒÑ¾­ÏòÏÂÉú³¤ÁË
-        {
-            //printf("\n×ó±ß¿ªÊ¼ÏòÏÂÁË£¬µÈ´ıÓÒ±ß£¬µÈ´ıÖĞ... \n");
-            center_point_l[0] = points_l[l_data_statics - 1][0];//x
-            center_point_l[1] = points_l[l_data_statics - 1][1];//y
-            l_data_statics--;
-        }
-        r_data_statics++;//Ë÷Òı¼ÓÒ»
-
-        index_r = 0;//ÏÈÇåÁã£¬ºóÊ¹ÓÃ
-        for (i = 0; i < 8; i++)
-        {
-            temp_r[i][0] = 0;//ÏÈÇåÁã£¬ºóÊ¹ÓÃ
-            temp_r[i][1] = 0;//ÏÈÇåÁã£¬ºóÊ¹ÓÃ
-        }
-
-        //ÓÒ±ßÅĞ¶Ï
-        for (i = 0; i < 8; i++)
-        {
-            if (image[search_filds_r[i][1]][search_filds_r[i][0]] == 0
-                && image[search_filds_r[(i + 1) & 7][1]][search_filds_r[(i + 1) & 7][0]] == 255)
+            if(index_l > 0)
             {
-                temp_r[index_r][0] = search_filds_r[(i)][0];
-                temp_r[index_r][1] = search_filds_r[(i)][1];
-                index_r++;//Ë÷Òı¼ÓÒ»
-                dir_r[r_data_statics - 1] = (i);//¼ÇÂ¼Éú³¤·½Ïò
-                //printf("dir[%d]:%d\n", r_data_statics - 1, dir_r[r_data_statics - 1]);
-            }
-            if (index_r)
-            {
-
-                //¸üĞÂ×ø±êµã
-                center_point_r[0] = temp_r[0][0];//x
-                center_point_r[1] = temp_r[0][1];//y
-                for (j = 0; j < index_r; j++)
+                center_point_l[0] = temp_l[0][0];
+                center_point_l[1] = temp_l[0][1];
+                for(j = 1; j < index_l; j++)
                 {
-                    if (center_point_r[1] > temp_r[j][1])
+                    if(center_point_l[1] > temp_l[j][1])
                     {
-                        center_point_r[0] = temp_r[j][0];//x
-                        center_point_r[1] = temp_r[j][1];//y
+                        center_point_l[0] = temp_l[j][0];
+                        center_point_l[1] = temp_l[j][1];
                     }
                 }
-
             }
         }
 
+        // 2. æ­¥è¿›å³è¾¹ï¼ˆä¿®å¤åŸç‰ˆç­‰å¾…æ–¹å‘å†™å & continue è·³è¿‡å³è¾¹çš„é—®é¢˜ï¼‰
+        if(step_r)
+        {
+            points_r[r_data_statics][0] = center_point_r[0];
+            points_r[r_data_statics][1] = center_point_r[1];
+            if(center_point_r[1] < min_y_r) min_y_r = center_point_r[1];
+            r_data_statics++;
 
+            index_r = 0;
+            for(i = 0; i < 8; i++)
+            {
+                int nx = (int)center_point_r[0] + (int)seeds_r[i][0];
+                int ny = (int)center_point_r[1] + (int)seeds_r[i][1];
+                if(nx < 0) nx = 0;
+                if(nx >= image_w) nx = image_w - 1;
+                if(ny < 0) ny = 0;
+                if(ny >= image_h) ny = image_h - 1;
+                search_filds_r[i][0] = (uint8)nx;
+                search_filds_r[i][1] = (uint8)ny;
+            }
+
+            for(i = 0; i < 8; i++)
+            {
+                uint8 i_next = (uint8)((i + 1) & 7);
+                if(image[search_filds_r[i][1]][search_filds_r[i][0]] == 0 &&
+                   image[search_filds_r[i_next][1]][search_filds_r[i_next][0]] == 255)
+                {
+                    temp_r[index_r][0] = search_filds_r[i][0];
+                    temp_r[index_r][1] = search_filds_r[i][1];
+                    index_r++;
+                    dir_r[r_data_statics - 1] = i;
+                }
+            }
+
+            if(index_r > 0)
+            {
+                center_point_r[0] = temp_r[0][0];
+                center_point_r[1] = temp_r[0][1];
+                for(j = 1; j < index_r; j++)
+                {
+                    if(center_point_r[1] > temp_r[j][1])
+                    {
+                        center_point_r[0] = temp_r[j][0];
+                        center_point_r[1] = temp_r[j][1];
+                    }
+                }
+            }
+        }
+
+        // 3. å®‰å…¨æ£€æŸ¥ä¸‰æ¬¡è¿›å…¥åŒä¸€ç‚¹ï¼ˆä¿®å¤åŸç‰ˆæ— ç¬¦å·å‡æ³•ä¸‹æº¢ Bugï¼‰
+        if(r_data_statics >= 3 &&
+           points_r[r_data_statics - 1][0] == points_r[r_data_statics - 2][0] &&
+           points_r[r_data_statics - 1][0] == points_r[r_data_statics - 3][0] &&
+           points_r[r_data_statics - 1][1] == points_r[r_data_statics - 2][1] &&
+           points_r[r_data_statics - 1][1] == points_r[r_data_statics - 3][1])
+        {
+            break;
+        }
+        if(l_data_statics >= 3 &&
+           points_l[l_data_statics - 1][0] == points_l[l_data_statics - 2][0] &&
+           points_l[l_data_statics - 1][0] == points_l[l_data_statics - 3][0] &&
+           points_l[l_data_statics - 1][1] == points_l[l_data_statics - 2][1] &&
+           points_l[l_data_statics - 1][1] == points_l[l_data_statics - 3][1])
+        {
+            break;
+        }
+
+        // 4. å·¦å³ç›¸é‡é€€å‡ºï¼ˆä¿®å¤åŸç‰ˆ my_abs(... < 2) æ‹¬å·å†™é”™ Bugï¼‰
+        if(l_data_statics >= 1 && r_data_statics >= 1 &&
+           my_abs((int)points_r[r_data_statics - 1][0] - (int)points_l[l_data_statics - 1][0]) < 2 &&
+           my_abs((int)points_r[r_data_statics - 1][1] - (int)points_l[l_data_statics - 1][1]) < 2)
+        {
+            break;
+        }
     }
 
-
-    //È¡³öÑ­»·´ÎÊı
+    // æ— è®ºå› ç›¸é‡è¿˜æ˜¯è§¦é¡¶é€€å‡ºï¼Œéƒ½æ›´æ–°çœŸå®æœ€é«˜æœ‰æ•ˆè¡Œ hightest
+    *hightest = (min_y_l > min_y_r) ? min_y_l : min_y_r;
     *l_stastic = l_data_statics;
     *r_stastic = r_data_statics;
-
 }
 /*
-º¯ÊıÃû³Æ£ºvoid get_left(uint16 total_L)
-¹¦ÄÜËµÃ÷£º´Ó°ËÁÚÓò±ß½çÀïÌáÈ¡ĞèÒªµÄ±ßÏß
-²ÎÊıËµÃ÷£º
-total_L £ºÕÒµ½µÄµãµÄ×ÜÊı
-º¯Êı·µ»Ø£ºÎŞ
-ĞŞ¸ÄÊ±¼ä£º2022Äê9ÔÂ25ÈÕ
-±¸    ×¢£º
-example£º get_left(data_stastics_l );
+å‡½æ•°åç§°ï¼švoid get_left(uint16 total_L)
+åŠŸèƒ½è¯´æ˜ï¼šä»å…«é‚»åŸŸè¾¹ç•Œé‡Œæå–éœ€è¦çš„è¾¹çº¿
+å‚æ•°è¯´æ˜ï¼š
+total_L ï¼šæ‰¾åˆ°çš„ç‚¹çš„æ€»æ•°
+å‡½æ•°è¿”å›ï¼šæ— 
+ä¿®æ”¹æ—¶é—´ï¼š2022å¹´9æœˆ25æ—¥
+å¤‡    æ³¨ï¼š
+exampleï¼š get_left(data_stastics_l );
  */
- uint8 l_border[image_h];//×óÏßÊı×é
- uint8 r_border[image_h];//ÓÒÏßÊı×é
- uint8 center_line[image_h];//ÖĞÏßÊı×é
+ uint8 l_border[image_h];//å·¦çº¿æ•°ç»„
+ uint8 r_border[image_h];//å³çº¿æ•°ç»„
+ uint8 center_line[image_h];//ä¸­çº¿æ•°ç»„
 void get_left(uint16 total_L)
 {
     uint8 i = 0;
     uint16 j = 0;
     uint8 h = 0;
-    //³õÊ¼»¯
+    //åˆå§‹åŒ–
     for (i = 0;i<image_h;i++)
     {
         l_border[i] = border_min;
     }
     h = image_h - 2;
-    //×ó±ß
+    //å·¦è¾¹
     for (j = 0; j < total_L; j++)
     {
         //printf("%d\n", j);
@@ -462,23 +584,23 @@ void get_left(uint16 total_L)
         {
             l_border[h] = points_l[j][0]+1;
         }
-        else continue; //Ã¿ĞĞÖ»È¡Ò»¸öµã£¬Ã»µ½ÏÂÒ»ĞĞ¾Í²»¼ÇÂ¼
+        else continue; //æ¯è¡Œåªå–ä¸€ä¸ªç‚¹ï¼Œæ²¡åˆ°ä¸‹ä¸€è¡Œå°±ä¸è®°å½•
         h--;
         if (h == 0)
         {
-            break;//µ½×îºóÒ»ĞĞÍË³ö
+            break;//åˆ°æœ€åä¸€è¡Œé€€å‡º
         }
     }
 }
 //-------------------------------------------------------------------------------------------------------------------
-//  @brief      Soble¹Ì¶¨ãĞÖµ
+//  @brief      Sobleå›ºå®šé˜ˆå€¼
 //  @return     void
 //  @since      v1.2
 //  Sample usage:   sobel(Image_use_zip, Image_use, 60);
 //-------------------------------------------------------------------------------------------------------------------
 void sobel (uint8 imageIn[image_h][image_w], uint8 imageOut[image_h][image_w], uint8 Threshold)
 {
-    /** ¾í»ıºË´óĞ¡ */
+    /** å·ç§¯æ ¸å¤§å° */
     short KERNEL_SIZE = 3;
     short xStart = KERNEL_SIZE / 2;
     short xEnd = image_w - KERNEL_SIZE / 2;
@@ -490,7 +612,7 @@ void sobel (uint8 imageIn[image_h][image_w], uint8 imageOut[image_h][image_w], u
     {
         for (j = xStart; j < xEnd; j++)
         {
-            /* ¼ÆËã²»Í¬·½ÏòÌİ¶È·ùÖµ  */
+            /* è®¡ç®—ä¸åŒæ–¹å‘æ¢¯åº¦å¹…å€¼  */
             temp[0] = -(short) imageIn[i - 1][j - 1] + (short) imageIn[i - 1][j + 1]     //{{-1, 0, 1},
             - (short) imageIn[i][j - 1] + (short) imageIn[i][j + 1]                      // {-1, 0, 1},
             - (short) imageIn[i + 1][j - 1] + (short) imageIn[i + 1][j + 1];             // {-1, 0, 1}};
@@ -502,7 +624,7 @@ void sobel (uint8 imageIn[image_h][image_w], uint8 imageOut[image_h][image_w], u
             temp[0] = abs(temp[0]);
             temp[1] = abs(temp[1]);
 
-            /* ÕÒ³öÌİ¶È·ùÖµ×î´óÖµ  */
+            /* æ‰¾å‡ºæ¢¯åº¦å¹…å€¼æœ€å¤§å€¼  */
             if (temp[0] < temp[1])
                 temp[0] = temp[1];
 
@@ -513,14 +635,14 @@ void sobel (uint8 imageIn[image_h][image_w], uint8 imageOut[image_h][image_w], u
 }
 
 /*
-º¯ÊıÃû³Æ£ºvoid get_right(uint16 total_R)
-¹¦ÄÜËµÃ÷£º´Ó°ËÁÚÓò±ß½çÀïÌáÈ¡ĞèÒªµÄ±ßÏß
-²ÎÊıËµÃ÷£º
-total_R  £ºÕÒµ½µÄµãµÄ×ÜÊı
-º¯Êı·µ»Ø£ºÎŞ
-ĞŞ¸ÄÊ±¼ä£º2022Äê9ÔÂ25ÈÕ
-±¸    ×¢£º
-example£ºget_right(data_stastics_r);
+å‡½æ•°åç§°ï¼švoid get_right(uint16 total_R)
+åŠŸèƒ½è¯´æ˜ï¼šä»å…«é‚»åŸŸè¾¹ç•Œé‡Œæå–éœ€è¦çš„è¾¹çº¿
+å‚æ•°è¯´æ˜ï¼š
+total_R  ï¼šæ‰¾åˆ°çš„ç‚¹çš„æ€»æ•°
+å‡½æ•°è¿”å›ï¼šæ— 
+ä¿®æ”¹æ—¶é—´ï¼š2022å¹´9æœˆ25æ—¥
+å¤‡    æ³¨ï¼š
+exampleï¼šget_right(data_stastics_r);
  */
 void get_right(uint16 total_R)
 {
@@ -529,25 +651,25 @@ void get_right(uint16 total_R)
     uint8 h = 0;
     for (i = 0; i < image_h; i++)
     {
-        r_border[i] = border_max;//ÓÒ±ßÏß³õÊ¼»¯·Åµ½×îÓÒ±ß£¬×ó±ßÏß·Åµ½×î×ó±ß£¬ÕâÑù°ËÁÚÓò±ÕºÏÇøÓòÍâµÄÖĞÏß¾Í»áÔÚÖĞ¼ä£¬²»»á¸ÉÈÅµÃµ½µÄÊı¾İ
+        r_border[i] = border_max;//å³è¾¹çº¿åˆå§‹åŒ–æ”¾åˆ°æœ€å³è¾¹ï¼Œå·¦è¾¹çº¿æ”¾åˆ°æœ€å·¦è¾¹ï¼Œè¿™æ ·å…«é‚»åŸŸé—­åˆåŒºåŸŸå¤–çš„ä¸­çº¿å°±ä¼šåœ¨ä¸­é—´ï¼Œä¸ä¼šå¹²æ‰°å¾—åˆ°çš„æ•°æ®
     }
     h = image_h - 2;
-    //ÓÒ±ß
+    //å³è¾¹
     for (j = 0; j < total_R; j++)
     {
         if (points_r[j][1] == h)
         {
             r_border[h] = points_r[j][0] - 1;
         }
-        else continue;//Ã¿ĞĞÖ»È¡Ò»¸öµã£¬Ã»µ½ÏÂÒ»ĞĞ¾Í²»¼ÇÂ¼
+        else continue;//æ¯è¡Œåªå–ä¸€ä¸ªç‚¹ï¼Œæ²¡åˆ°ä¸‹ä¸€è¡Œå°±ä¸è®°å½•
         h--;
-        if (h == 0)break;//µ½×îºóÒ»ĞĞÍË³ö
+        if (h == 0)break;//åˆ°æœ€åä¸€è¡Œé€€å‡º
     }
 }
 
 
 //
-uint8 ImageSide[MT9V03X_H][2];//0ÊÇ×óÏß£¬1ÊÇÓÒÏß
+uint8 ImageSide[MT9V03X_H][2];//0æ˜¯å·¦çº¿ï¼Œ1æ˜¯å³çº¿
 void get_ImageSide(){
     for(int i =0;i<MT9V03X_H;i++){
         ImageSide[i][0]=l_border[i];
@@ -559,18 +681,18 @@ void get_ImageSide(){
 uint8_t UpdowmSide[2][MT9V03X_W];
 
 /*!
-  * @brief    »ñÈ¡±ßÏß
+  * @brief    è·å–è¾¹çº¿
   *
-  * @param    imageInput £º ¶şÖµÍ¼ÏñĞÅÏ¢
-  * @param    imageOut   £º ±ßÏßÊı×é
+  * @param    imageInput ï¼š äºŒå€¼å›¾åƒä¿¡æ¯
+  * @param    imageOut   ï¼š è¾¹çº¿æ•°ç»„
   *
-  * @return   ÊÇ·ñ¶ªÏß
+  * @return   æ˜¯å¦ä¸¢çº¿
   *
-  * @note     Ë¼Â·£º´Ó¾àÀë³µÍ·½Ï½üµÄĞĞ¿ªÊ¼´ÓÖĞ¼äÏòÁ½±ßËÑÏß
+  * @note     æ€è·¯ï¼šä»è·ç¦»è½¦å¤´è¾ƒè¿‘çš„è¡Œå¼€å§‹ä»ä¸­é—´å‘ä¸¤è¾¹æœçº¿
   *
   * @see
   *
-  * @date     2021/11/30 ĞÇÆÚ¶ş
+  * @date     2021/11/30 æ˜ŸæœŸäºŒ
   */
 uint8_t UpdownSideGet(uint8_t imageInput[MT9V03X_H][MT9V03X_W], uint8_t imageOut[2][MT9V03X_W])
 {
@@ -579,7 +701,7 @@ uint8_t UpdownSideGet(uint8_t imageInput[MT9V03X_H][MT9V03X_W], uint8_t imageOut
 //
 //    imageOut[0][159] = 0;
 //    imageOut[1][159] = 119;
-//    /* ÓÃÖĞÏß±È½Ï½üµÄĞĞ ÅĞ¶ÏÊÇ·ñ¶ªÏß */
+//    /* ç”¨ä¸­çº¿æ¯”è¾ƒè¿‘çš„è¡Œ åˆ¤æ–­æ˜¯å¦ä¸¢çº¿ */
 //    for(i = last; i >= 0; i--)
 //    {
 //        if(!imageInput[i][80])
@@ -598,13 +720,13 @@ uint8_t UpdownSideGet(uint8_t imageInput[MT9V03X_H][MT9V03X_W], uint8_t imageOut
 //        }
 //    }
 //
-//    /* ÖĞÏßÍù×ó Ñ°ÕÒ±ßÏß */
+//    /* ä¸­çº¿å¾€å·¦ å¯»æ‰¾è¾¹çº¿ */
 //    for(i = 80-1; i > 0; i--)
 //    {
 //        imageOut[0][i] = 0;
 //        imageOut[1][i] = 119;
 //
-//        /* ¸ù¾İ±ß½çÁ¬ĞøÌØĞÔ Ñ°ÕÒ±ß½ç */
+//        /* æ ¹æ®è¾¹ç•Œè¿ç»­ç‰¹æ€§ å¯»æ‰¾è¾¹ç•Œ */
 //        for(j = imageOut[0][i+1] + 10; j > 0; j--)
 //        {
 //            if(!imageInput[j][i])
@@ -622,13 +744,13 @@ uint8_t UpdownSideGet(uint8_t imageInput[MT9V03X_H][MT9V03X_W], uint8_t imageOut
 //            }
 //        }
 //    }
-//    /*ÖĞÏßÍùÓÒ Ñ°ÕÒ±ßÏß*/
+//    /*ä¸­çº¿å¾€å³ å¯»æ‰¾è¾¹çº¿*/
 //    for(i = 80+1; i < 159; i++)
 //        {
 //            imageOut[0][i] = 0;
 //            imageOut[1][i] = 119;
 //
-//            /* ¸ù¾İ±ß½çÁ¬ĞøÌØĞÔ Ñ°ÕÒ±ß½ç */
+//            /* æ ¹æ®è¾¹ç•Œè¿ç»­ç‰¹æ€§ å¯»æ‰¾è¾¹ç•Œ */
 //            for(j = imageOut[0][i-1] + 10; j > 0; j--)
 //            {
 //                if(!imageInput[j][i])
@@ -655,9 +777,9 @@ uint8_t UpdownSideGet(uint8_t imageInput[MT9V03X_H][MT9V03X_W], uint8_t imageOut
 
        imageOut[0][image_w-1] = 0;
        imageOut[1][image_w-1] = image_h-1;
-        //´ÓÍ¼ÏñÖĞ¼äĞĞ    ´ÓÖĞµ½ÏÂ     ´ÓÖĞµ½ÉÏ      É¨Ãè
+        //ä»å›¾åƒä¸­é—´è¡Œ    ä»ä¸­åˆ°ä¸‹     ä»ä¸­åˆ°ä¸Š      æ‰«æ
 
-       //´¦ÀíÖĞ¼äµ¥¶ÀÄÇÒ»ÁĞµÄÉÏÏÂ±ßÏß
+       //å¤„ç†ä¸­é—´å•ç‹¬é‚£ä¸€åˆ—çš„ä¸Šä¸‹è¾¹çº¿
        for(i = last; i >= 2; i--)
        {
            if(!imageInput[i][image_w/2])
@@ -675,14 +797,14 @@ uint8_t UpdownSideGet(uint8_t imageInput[MT9V03X_H][MT9V03X_W], uint8_t imageOut
                break;
            }
        }
-       //ÆäËûÁĞµÄÉÏÏÂ±ßÏß
-       //´ÓÖĞµ½×ó
-       for(i = image_w/2-1; i > 2; i--)//±éÀúÃ¿Ò»ÁĞ
+       //å…¶ä»–åˆ—çš„ä¸Šä¸‹è¾¹çº¿
+       //ä»ä¸­åˆ°å·¦
+       for(i = image_w/2-1; i > 2; i--)//éå†æ¯ä¸€åˆ—
        {
            imageOut[up][i] = 0;
            imageOut[down][i] = image_h-1;
 
-           for(j = imageOut[0][i+1] + 5; j > 0; j--)//Ò»ÁĞÖĞµÄÉ¨ÃèÃ¿ĞĞ  ´ÓÉÏÁĞµÄĞĞÊı+10¿ªÊ¼ÏòÉÏÉ¨Ãè
+           for(j = imageOut[0][i+1] + 5; j > 0; j--)//ä¸€åˆ—ä¸­çš„æ‰«ææ¯è¡Œ  ä»ä¸Šåˆ—çš„è¡Œæ•°+10å¼€å§‹å‘ä¸Šæ‰«æ
            {
                if(!imageInput[j][i])
                {
@@ -700,7 +822,7 @@ uint8_t UpdownSideGet(uint8_t imageInput[MT9V03X_H][MT9V03X_W], uint8_t imageOut
            }
        }
 
-       //´ÓÖĞµ½ÓÒ
+       //ä»ä¸­åˆ°å³
        for(i = image_w/2+1; i < image_w-1; i++)
            {
                imageOut[up][i] = 0;
@@ -727,10 +849,10 @@ uint8_t UpdownSideGet(uint8_t imageInput[MT9V03X_H][MT9V03X_W], uint8_t imageOut
 }
 
 
-//¶¨ÒåÅòÕÍºÍ¸¯Ê´µÄãĞÖµÇø¼ä
-#define threshold_max   255*5//´Ë²ÎÊı¿É¸ù¾İ×Ô¼ºµÄĞèÇóµ÷½Ú
-#define threshold_min   255*2//´Ë²ÎÊı¿É¸ù¾İ×Ô¼ºµÄĞèÇóµ÷½Ú
-void image_filter(uint8(*bin_image)[image_w])//ĞÎÌ¬Ñ§ÂË²¨£¬¼òµ¥À´Ëµ¾ÍÊÇÅòÕÍºÍ¸¯Ê´µÄË¼Ïë
+//å®šä¹‰è†¨èƒ€å’Œè…èš€çš„é˜ˆå€¼åŒºé—´
+#define threshold_max   255*5//æ­¤å‚æ•°å¯æ ¹æ®è‡ªå·±çš„éœ€æ±‚è°ƒèŠ‚
+#define threshold_min   255*2//æ­¤å‚æ•°å¯æ ¹æ®è‡ªå·±çš„éœ€æ±‚è°ƒèŠ‚
+void image_filter(uint8(*bin_image)[image_w])//å½¢æ€å­¦æ»¤æ³¢ï¼Œç®€å•æ¥è¯´å°±æ˜¯è†¨èƒ€å’Œè…èš€çš„æ€æƒ³
 {
     uint16 i, j;
     uint32 num = 0;
@@ -740,7 +862,7 @@ void image_filter(uint8(*bin_image)[image_w])//ĞÎÌ¬Ñ§ÂË²¨£¬¼òµ¥À´Ëµ¾ÍÊÇÅòÕÍºÍ¸¯Ê
     {
         for (j = 1; j < (image_w - 1); j++)
         {
-            //Í³¼Æ°Ë¸ö·½ÏòµÄÏñËØÖµ
+            //ç»Ÿè®¡å…«ä¸ªæ–¹å‘çš„åƒç´ å€¼
             num =
                 bin_image[i - 1][j - 1] + bin_image[i - 1][j] + bin_image[i - 1][j + 1]
                 + bin_image[i][j - 1] + bin_image[i][j + 1]
@@ -750,13 +872,13 @@ void image_filter(uint8(*bin_image)[image_w])//ĞÎÌ¬Ñ§ÂË²¨£¬¼òµ¥À´Ëµ¾ÍÊÇÅòÕÍºÍ¸¯Ê
             if (num >= threshold_max && bin_image[i][j] == 0)
             {
 
-                bin_image[i][j] = 255;//°×  ¿ÉÒÔ¸ã³Éºê¶¨Òå£¬·½±ã¸ü¸Ä
+                bin_image[i][j] = 255;//ç™½  å¯ä»¥ææˆå®å®šä¹‰ï¼Œæ–¹ä¾¿æ›´æ”¹
 
             }
             if (num <= threshold_min && bin_image[i][j] == 255)
             {
 
-                bin_image[i][j] = 0;//ºÚ
+                bin_image[i][j] = 0;//é»‘
 
             }
 
@@ -766,13 +888,13 @@ void image_filter(uint8(*bin_image)[image_w])//ĞÎÌ¬Ñ§ÂË²¨£¬¼òµ¥À´Ëµ¾ÍÊÇÅòÕÍºÍ¸¯Ê
 }
 
 /*
-º¯ÊıÃû³Æ£ºvoid image_draw_rectan(uint8(*image)[image_w])
-¹¦ÄÜËµÃ÷£º¸øÍ¼Ïñ»­Ò»¸öºÚ¿ò
-²ÎÊıËµÃ÷£ºuint8(*image)[image_w] Í¼ÏñÊ×µØÖ·
-º¯Êı·µ»Ø£ºÎŞ
-ĞŞ¸ÄÊ±¼ä£º2022Äê9ÔÂ8ÈÕ
-±¸    ×¢£º
-example£º image_draw_rectan(bin_image);
+å‡½æ•°åç§°ï¼švoid image_draw_rectan(uint8(*image)[image_w])
+åŠŸèƒ½è¯´æ˜ï¼šç»™å›¾åƒç”»ä¸€ä¸ªé»‘æ¡†
+å‚æ•°è¯´æ˜ï¼šuint8(*image)[image_w] å›¾åƒé¦–åœ°å€
+å‡½æ•°è¿”å›ï¼šæ— 
+ä¿®æ”¹æ—¶é—´ï¼š2022å¹´9æœˆ8æ—¥
+å¤‡    æ³¨ï¼š
+exampleï¼š image_draw_rectan(bin_image);
  */
 void image_draw_rectan(uint8(*image)[image_w])
 {
@@ -796,111 +918,69 @@ void image_draw_rectan(uint8(*image)[image_w])
 }
 
 /*
-º¯ÊıÃû³Æ£ºvoid image_process(void)
-¹¦ÄÜËµÃ÷£º×îÖÕ´¦Àíº¯Êı
-²ÎÊıËµÃ÷£ºÎŞ
-º¯Êı·µ»Ø£ºÎŞ
-ĞŞ¸ÄÊ±¼ä£º2022Äê9ÔÂ8ÈÕ
-±¸    ×¢£º
-example£º image_process();
+å‡½æ•°åç§°ï¼švoid image_process(void)
+åŠŸèƒ½è¯´æ˜ï¼šæœ€ç»ˆå¤„ç†å‡½æ•°
+å‚æ•°è¯´æ˜ï¼šæ— 
+å‡½æ•°è¿”å›ï¼šæ— 
+ä¿®æ”¹æ—¶é—´ï¼š2022å¹´9æœˆ8æ—¥
+å¤‡    æ³¨ï¼š
+exampleï¼š image_process();
  */
 float sobel_yu = 40;
 void image_process(void)
 {
-uint16 i;
-uint8 hightest = 0;//¶¨ÒåÒ»¸ö×î¸ßĞĞ£¬tip£ºÕâÀïµÄ×î¸ßÖ¸µÄÊÇyÖµµÄ×îĞ¡
-/*ÕâÊÇÀëÏßµ÷ÊÔÓÃµÄ*/
-Get_image(mt9v03x_image);
-//turn_to_bin();
-sobel(mt9v03x_image, bin_image, sobel_yu);
+    uint16 i;
 
-/*ÌáÈ¡ÈüµÀ±ß½ç*/
-image_filter(bin_image);//ÂË²¨
-image_draw_rectan(bin_image);//Ô¤´¦Àí
-//ÇåÁã
-data_stastics_l = 0;
-data_stastics_r = 0;
-if (get_start_point(image_h - 2))//ÕÒµ½ÆğµãÁË£¬ÔÙÖ´ĞĞ°ËÁìÓò£¬Ã»ÕÒµ½¾ÍÒ»Ö±ÕÒ
-{
-    //printf("ÕıÔÚ¿ªÊ¼°ËÁìÓò\n");
-    search_l_r((uint16)USE_num, bin_image, &data_stastics_l, &data_stastics_r, start_point_l[0], start_point_l[1], start_point_r[0], start_point_r[1], &hightest);
-    //printf("°ËÁÚÓòÒÑ½áÊø\n");
-    // ´ÓÅÀÈ¡µÄ±ß½çÏßÄÚÌáÈ¡±ßÏß £¬ Õâ¸ö²ÅÊÇ×îÖÕÓĞÓÃµÄ±ßÏß
-    get_left(data_stastics_l);
-    get_right(data_stastics_r);
-//    for(int i =0;i<10;i++){
-//        averageCenter+=center_line[MT9V03X_H/2+i];
-//    }
-//    averageCenter = averageCenter/10;
-   // tft180_show_int(100,18,hightest,3);
-    get_ImageSide();
-   // velocity();
-           circleL(hightest,data_stastics_r);
-             isPo();
-           circleR(hightest,data_stastics_l);
-          // crossFlagCheck(hightest);
-           banmaxian();
-           Bizhang_Right();
-    switch_trackline();
+    // 1. ç›´æ¥åŸºäº mt9v03x_image è¿›è¡Œåˆ†å¸¦è‡ªé€‚åº”å¤§æ´¥äºŒå€¼åŒ–ï¼ˆç§»é™¤å†—ä½™ Get_image æ‹·è´ã€å›ºå®šé˜ˆå€¼ Sobel ä¸è…èš€æ»¤æ³¢ï¼‰
+    turn_to_bin();
+    image_draw_rectan(bin_image); // ç”»å¤–é»‘æ¡†ç¡®ä¿å…«é‚»åŸŸå°é—­
 
+    // 2. æ¸…é›¶ç»Ÿè®¡é‡å¹¶æå–è¾¹ç•Œï¼ˆä½¿ç”¨å…¨å±€ hightestï¼Œä¿®å¤åŸç‰ˆå±€éƒ¨å˜é‡é®è”½ Bugï¼‰
+    hightest = 0;
+    data_stastics_l = 0;
+    data_stastics_r = 0;
 
+    uint8 found = get_start_point(image_h - 2);
+    if(!found) found = get_start_point(image_h - 6);
+    if(!found) found = get_start_point(image_h - 12);
 
-    //UpdownSideGet(bin_image,UpdowmSide);//¸Ãº¯ÊıÓĞbug
-    //´¦Àíº¯Êı·ÅÕâÀï£¬²»Òª·Åµ½ifÍâÃæÈ¥ÁË£¬²»Òª·Åµ½ifÍâÃæÈ¥ÁË£¬²»Òª·Åµ½ifÍâÃæÈ¥ÁË£¬ÖØÒªµÄÊÂËµÈı±é
-    //CameraCar ();
-}
-
-
-
-
-//ÏÔÊ¾Í¼Ïñ   ¸Ä³ÉÄã×Ô¼ºµÄ¾ÍĞĞ µÈºóÆÚ×ã¹»×ÔĞÅÁË£¬ÏÔÊ¾¹Øµô£¬ÏÔÊ¾ÆÁÍ¦Õ¼×ÊÔ´µÄ
-    //tft180_displayimage03x((const uint8 *)bin_image, MT9V03X_W, MT9V03X_H);   //Ô­Í¼Ïñ
-    //tft180_displayimage03x((const uint8 *)bin_image, MT9V03X_W, MT9V03X_H);       //¶şÖµ»¯Í¼Ïñ
-  //  tft180_draw_line(80,2,80,125,uesr_BLUE);
-  //  tft180_draw_line(2,64,158,64,uesr_BLUE);
-   // tft180_draw_line(2,78,158,78,uesr_RED);
-   // tft180_draw_line(2,64,158,64,uesr_RED);
-
-//ÆğÊ¼µã
-//    tft180_draw_point(3,ImageSide[3][1],uesr_RED);
-//    tft180_draw_point(3,ImageSide[3][0],uesr_RED);
-//    tft180_draw_point(start_point_r[0],start_point_r[1],uesr_RED);
-
-//    ¸ù¾İ×îÖÕÑ­»·´ÎÊı»­³ö±ß½çµã
-//    for (i = 0; i < data_stastics_l; i++)
-//    {
-//        tft180_draw_point (points_l[i][0]+2, points_l[i][1], uesr_BLUE);//ÏÔÊ¾Æğµã
-//    }
-//    for (i = 0; i < data_stastics_r; i++)
-//    {
-//        tft180_draw_point (points_r[i][0]-2, points_r[i][1], uesr_RED);//ÏÔÊ¾Æğµã
-//    }
-
-//    for(i = 5;i<image_w-5;i++){
-//        if(UpdowmSide[0][i]==0) UpdowmSide[0][i] = 1;
-//        if(UpdowmSide[0][i]==160) UpdowmSide[0][i] = 159;
-//    }
-//    for(i =5;i< image_w-5;i++){
-//        tft180_draw_point (i, UpdowmSide[0][i], uesr_RED);
-//    }
-
-//ÇóÖĞÏß
-    for (i = hightest+2; i < image_h-1; i++)
+    if(found)
     {
-        center_line[i] = (ImageSide[i][0]+ImageSide[i][1])>> 1;
-        //center_line[i] = (l_border[i] + r_border[i]) >> 1;//ÇóÖĞÏß
-        //ÇóÖĞÏß×îºÃ×îºóÇó£¬²»¹ÜÊÇ²¹Ïß»¹ÊÇ×ö×´Ì¬»ú£¬È«³Ì×îºÃÊ¹ÓÃÒ»×é±ßÏß£¬ÖĞÏß×îºóÇó³ö£¬²»ÄÜ¸ÉÈÅ×îºóµÄÊä³ö
-        //µ±È»Ò²ÓĞ¶à×é±ßÏßµÄÕÒ·¨£¬µ«ÊÇ¸öÈË¸Ğ¾õºÜ·±Ëö£¬²»½¨Òé
-//        tft180_draw_point (center_line[i], i, uesr_GREEN);//ÏÔÊ¾Æğµã ÏÔÊ¾ÖĞÏß
-//        tft180_draw_point (l_border[i], i, uesr_GREEN);//ÏÔÊ¾Æğµã ÏÔÊ¾×ó±ßÏß
-//        tft180_draw_point (r_border[i], i, uesr_GREEN);//ÏÔÊ¾Æğµã ÏÔÊ¾ÓÒ±ßÏß
+        search_l_r((uint16)USE_num, bin_image, &data_stastics_l, &data_stastics_r,
+                   start_point_l[0], start_point_l[1], start_point_r[0], start_point_r[1], &hightest);
+        get_left(data_stastics_l);
+        get_right(data_stastics_r);
 
-//        tft180_draw_point (trackline[i], i, uesr_RED);//ÏÔÊ¾Æğµã ÏÔÊ¾ÖĞÏß
-             //  tft180_draw_point (ImageSide[i][0], i, uesr_BLUE);//ÏÔÊ¾Æğµã ÏÔÊ¾×ó±ßÏß
-              // tft180_draw_point (ImageSide[i][1], i, uesr_GREEN);//ÏÔÊ¾Æğµã ÏÔÊ¾ÓÒ±ßÏß
+        // è‹¥å•è¾¹ç‚¹æ•°å¼‚å¸¸ç¨€ç–ï¼ˆå¼ºåå…‰æˆ–æç«¯å·¥å†µï¼‰ï¼Œè§¦å‘ç°åº¦å·®æ¯”å’Œå…œåº•é‡æ‰«
+        if(data_stastics_l < 15 || data_stastics_r < 15)
+        {
+            dos_gray_fallback_borders(&hightest);
+        }
+    }
+    else
+    {
+        // å…«é‚»åŸŸèµ·ç‚¹æœªæ‰¾åˆ°æ—¶ï¼Œå¯ç”¨å·®æ¯”å’Œç°åº¦è¾¹ç¼˜è·Ÿè¸ªå…œåº•
+        dos_gray_fallback_borders(&hightest);
     }
 
+    get_ImageSide();
 
+    // 3. èµ›é“å…ƒç´ è¯†åˆ«ä¸è¡¥çº¿ï¼ˆå¯åŸåœ°ä¿®æ­£ ImageSideï¼‰
+    circleL(hightest, data_stastics_r);
+    isPo();
+    circleR(hightest, data_stastics_l);
+    banmaxian();
+    Bizhang_Right();
+
+    // 4. å…ˆè®¡ç®—æœ¬å¸§æœ€æ–°ä¸­çº¿ï¼Œå†æ‰§è¡Œè·¯å®½è‡ªæ ¡å‡†ã€å¾ªè¿¹çº¿åˆ‡æ¢ä¸è¿ç»­é€Ÿåº¦è§„åˆ’ï¼ˆæ¶ˆé™¤åŸç‰ˆæ…¢ä¸€å¸§ Bugï¼‰
+    for(i = 0; i < image_h; i++)
+    {
+        center_line[i] = (uint8)(((uint16)ImageSide[i][0] + (uint16)ImageSide[i][1]) >> 1);
+    }
+
+    track_update_road_width();
+    switch_trackline();
+    velocity();
 }
 
 
@@ -908,19 +988,19 @@ if (get_start_point(image_h - 2))//ÕÒµ½ÆğµãÁË£¬ÔÙÖ´ĞĞ°ËÁìÓò£¬Ã»ÕÒµ½¾ÍÒ»Ö±ÕÒ
 
 /*
 
-ÕâÀïÊÇÆğµã£¨0.0£©***************¡ª¡ª>*************xÖµ×î´ó
+è¿™é‡Œæ˜¯èµ·ç‚¹ï¼ˆ0.0ï¼‰***************â€”â€”>*************xå€¼æœ€å¤§
 ************************************************************
 ************************************************************
 ************************************************************
 ************************************************************
-******************¼ÙÈçÕâÊÇÒ»¸±Í¼Ïñ*************************
+******************å‡å¦‚è¿™æ˜¯ä¸€å‰¯å›¾åƒ*************************
 ***********************************************************
 ***********************************************************
 ***********************************************************
 ***********************************************************
 ***********************************************************
 ***********************************************************
-yÖµ×î´ó*******************************************(188.120)
+yå€¼æœ€å¤§*******************************************(188.120)
 
 */
 
@@ -930,34 +1010,34 @@ yÖµ×î´ó*******************************************(188.120)
 
 
 
-/**  @brief    ×ªÏòÎó²î  */
+/**  @brief    è½¬å‘è¯¯å·®  */
 sint16 g_sSteeringError = 0;
-/**  @brief    ¶ªÏß±êÖ¾Î»  */
+/**  @brief    ä¸¢çº¿æ ‡å¿—ä½  */
 uint8_t g_ucIsNoSide = 0;
 
-/**  @brief    Ö÷ÅÜĞĞ  */
+/**  @brief    ä¸»è·‘è¡Œ  */
 #define ROAD_MAIN_ROW      40
 
-/**  @brief    Ê¹ÓÃÆğÊ¼ĞĞ  */
+/**  @brief    ä½¿ç”¨èµ·å§‹è¡Œ  */
 uint8 ROAD_START_ROW = 120; //115
 
-/**  @brief    Ê¹ÓÃ½áÊøĞĞ  */
+/**  @brief    ä½¿ç”¨ç»“æŸè¡Œ  */
 uint8 ROAD_END_ROW = 10; //10
 
-/**  @brief    »·µº±êÖ¾Î»  */
+/**  @brief    ç¯å²›æ ‡å¿—ä½  */
 uint8_t g_ucFlagRoundabout  = 0;
 
-/**  @brief    Ê®×Ö±êÖ¾Î»  */
+/**  @brief    åå­—æ ‡å¿—ä½  */
 uint8_t g_ucFlagCross  = 0;
 
-/**  @brief    °ßÂíÏß±êÖ¾Î»  */
+/**  @brief    æ–‘é©¬çº¿æ ‡å¿—ä½  */
 uint8_t g_ucFlagZebra  = 0;
 
-/**  @brief    YĞÍ²í¿Ú±êÖ¾Î»  */
+/**  @brief    Yå‹å²”å£æ ‡å¿—ä½  */
 uint8_t g_ucFlagFork  = 0;
 uint8_t g_ucForkNum  = 0;
 
-/**  @brief    TĞÍ²í¿Ú±êÖ¾Î»  */
+/**  @brief    Tå‹å²”å£æ ‡å¿—ä½  */
 uint8_t g_ucFlagT = 0;
 
 uint8_t Servo_P = 12;
@@ -966,69 +1046,69 @@ uint8 arcN = 3;
 
 
 /*************************************************************************
- *  º¯ÊıÃû³Æ£ºvoid CameraCar(void)
- *  ¹¦ÄÜËµÃ÷£ºµç´Å³µË«µç»ú²îËÙ¿ØÖÆ
- -->1.ÈëÃÅËã·¨£º¼òµ¥µÄ·Ö¶Î±ÈÀı¿ØÖÆËã·¨£¬½ÌÑ§ÑİÊ¾¿ØÖÆËã·¨£»
- 2.½ø½×Ëã·¨£ºPIDµäĞÍÓ¦ÓÃ¿ØÖÆËã·¨£¬½ÌÑ§ÑİÊ¾¿ØÖÆËã·¨£»
- 3.¸ß¶ËËã·¨£º¸Ä½øÁ£×ÓÈºĞ­Í¬¿ØÖÆËã·¨£»
- *  ²ÎÊıËµÃ÷£ºÎŞ
- *  º¯Êı·µ»Ø£ºÎŞ
- *  ĞŞ¸ÄÊ±¼ä£º2020Äê10ÔÂ28ÈÕ
- *  ±¸    ×¢£ºÇı¶¯2¸öµç»ú
+ *  å‡½æ•°åç§°ï¼švoid CameraCar(void)
+ *  åŠŸèƒ½è¯´æ˜ï¼šç”µç£è½¦åŒç”µæœºå·®é€Ÿæ§åˆ¶
+ -->1.å…¥é—¨ç®—æ³•ï¼šç®€å•çš„åˆ†æ®µæ¯”ä¾‹æ§åˆ¶ç®—æ³•ï¼Œæ•™å­¦æ¼”ç¤ºæ§åˆ¶ç®—æ³•ï¼›
+ 2.è¿›é˜¶ç®—æ³•ï¼šPIDå…¸å‹åº”ç”¨æ§åˆ¶ç®—æ³•ï¼Œæ•™å­¦æ¼”ç¤ºæ§åˆ¶ç®—æ³•ï¼›
+ 3.é«˜ç«¯ç®—æ³•ï¼šæ”¹è¿›ç²’å­ç¾¤ååŒæ§åˆ¶ç®—æ³•ï¼›
+ *  å‚æ•°è¯´æ˜ï¼šæ— 
+ *  å‡½æ•°è¿”å›ï¼šæ— 
+ *  ä¿®æ”¹æ—¶é—´ï¼š2020å¹´10æœˆ28æ—¥
+ *  å¤‡    æ³¨ï¼šé©±åŠ¨2ä¸ªç”µæœº
  *************************************************************************/
 static uint8_t g_ucFlagRoundabout_flag = 0;
 
-//»·µºÔªËØ´¦Àí£¬ÆäÖĞ×ÔĞĞĞŞ¸ÄµÃ²ÎÊıÓëĞ¡³µµÄËÙ¶È£¬Îó²î·Å´ó±ÈÀıÓĞ¹Ø£¬ĞèÒªÍ¬Ñ§ÃÇ×Ô¼º¸ù¾İÊµ¼ÊÇé¿öÀ´ĞŞ¸Ä
+//ç¯å²›å…ƒç´ å¤„ç†ï¼Œå…¶ä¸­è‡ªè¡Œä¿®æ”¹å¾—å‚æ•°ä¸å°è½¦çš„é€Ÿåº¦ï¼Œè¯¯å·®æ”¾å¤§æ¯”ä¾‹æœ‰å…³ï¼Œéœ€è¦åŒå­¦ä»¬è‡ªå·±æ ¹æ®å®é™…æƒ…å†µæ¥ä¿®æ”¹
 void CameraCar (void)
 {
 
 
      if(g_ucFlagRoundabout == 0 && g_ucFlagFork == 0 && g_ucFlagT == 0)
      {
-         // ¼ì²â»·µº
+         // æ£€æµ‹ç¯å²›
          RoadIsRoundabout(UpdowmSide, bin_image, ImageSide, &g_ucFlagRoundabout);
      }
     if(g_ucFlagRoundabout)
      {
         g_ucFlagRoundabout_flag = 1;
-       //   »·µº´¦Àí
+       //   ç¯å²›å¤„ç†
 
-        Servo_P = 12;           //Îó²î·Å´ó
+        Servo_P = 12;           //è¯¯å·®æ”¾å¤§
         RoundaboutProcess(bin_image, ImageSide, UpdowmSide, &g_ucFlagRoundabout);
 
      }
 
 /*********************************************************************************************************************************/
 /*********************************************************************************************************************************/
-//      //Ê®×Ö²¿·ÖÎ´ÓÃµ½
+//      //åå­—éƒ¨åˆ†æœªç”¨åˆ°
 //     if(g_ucFlagRoundabout == 0 && g_ucFlagCross == 0 && g_ucFlagFork == 0)
 //     {
-//         /* ¼ì²âÊ®×Ö */
+//         /* æ£€æµ‹åå­— */
 //         RoadIsCross(ImageSide, &g_ucFlagCross);
 //     }
 //     if(g_ucFlagCross)
 //     {
-//         /* Ê®×Ö´¦Àí */
+//         /* åå­—å¤„ç† */
 //         CrossProcess(Image_Use, ImageSide, &g_ucFlagCross);
 //     }
 
     /********************************************************************************************/
-    /********************************TĞÎÂ·¿Ú**********************************************/
+    /********************************Tå½¢è·¯å£**********************************************/
 
 //    if(g_ucFlagRoundabout == 0 && g_ucFlagFork == 0 && g_ucFlagT == 0)
 //    {
-//        //¼ì²éT×Ö
+//        //æ£€æŸ¥Tå­—
 //        RoadIsT(UpdowmSide, ImageSide, &g_ucFlagT);
 //    }
 //    if(g_ucFlagT)
 //    {
 //        Servo_P = 12;
-//        //T×Ö´¦Àí
+//        //Tå­—å¤„ç†
 //        TProcess(bin_image, UpdowmSide, ImageSide, &g_ucFlagT);
 //    }
 
      /************************************************************************
-       2021/7/19²âÊÔ´úÂë  YĞÎÂ·¿Ú
+       2021/7/19æµ‹è¯•ä»£ç   Yå½¢è·¯å£
        ************************************************************************/
 //     if(g_ucFlagRoundabout == 0 && g_ucFlagFork == 0 && g_ucFlagT == 0)
 //       {
@@ -1039,18 +1119,18 @@ void CameraCar (void)
 //         g_ucForkNum += 1;
 //     }
 //
-//       if(g_ucFlagFork)//Óöµ½²í¿Ú
+//       if(g_ucFlagFork)//é‡åˆ°å²”å£
 //       {
 //
 //           Servo_P = 10;
-//           // Y×Ö´¦Àí
+//           // Yå­—å¤„ç†
 //           ForkProcess(UpdowmSide, ImageSide, &g_ucFlagFork);
 //       }
-       ////////////////////////³µ¿âÊ¶±ğ´úÂë///////////////////////////
-       ////////////////////////Õâ²¿·ÖÎ´ĞŞ¸Ä///////////////////////////
+       ////////////////////////è½¦åº“è¯†åˆ«ä»£ç ///////////////////////////
+       ////////////////////////è¿™éƒ¨åˆ†æœªä¿®æ”¹///////////////////////////
      //  if(g_ucFlagRoundabout == 0 && g_ucFlagCross == 0 && g_ucFlagZebra == 0&& g_ucFlagFork == 0)
      //  {
-           /* ¼ì²â³µ¿â */
+           /* æ£€æµ‹è½¦åº“ */
      //      RoadIsCross(ImageSide, &g_ucFlagZebra);
      //  }
      //  if(g_ucFlagZebra)
@@ -1059,32 +1139,32 @@ void CameraCar (void)
      //  }
 
 
-     /* ¸ù¾İÖ÷ÅÜĞĞ£¬ÇóÈ¡¶æ»úÆ«²î */
+     /* æ ¹æ®ä¸»è·‘è¡Œï¼Œæ±‚å–èˆµæœºåå·® */
 //     g_sSteeringError = RoadGetSteeringError(ImageSide, ROAD_MAIN_ROW);
-//     //Æ«²î·Å´ó
+//     //åå·®æ”¾å¤§
 //     ServoDuty = g_sSteeringError * Servo_P/10;
-//     //Æ«²îÏŞ·ù
+//     //åå·®é™å¹…
 //     if(ServoDuty>170) ServoDuty=170;
 //     if(ServoDuty<-170) ServoDuty=-170;
-//     //¶æ»ú´ò½Ç
+//     //èˆµæœºæ‰“è§’
 //     ServoCtrl(Servo_Center_Mid-ServoDuty);
 
 }
 
 
 /*!
-  * @brief    ÅĞ¶ÏÊÇ·ñÊÇÊ®×Ö
+  * @brief    åˆ¤æ–­æ˜¯å¦æ˜¯åå­—
   *
-  * @param    imageSide £º Í¼Ïñ±ßÏßĞÅÏ¢
-  * @param    flag      £º Ê®×Ö×´Ì¬ĞÅÏ¢
+  * @param    imageSide ï¼š å›¾åƒè¾¹çº¿ä¿¡æ¯
+  * @param    flag      ï¼š åå­—çŠ¶æ€ä¿¡æ¯
   *
-  * @return   0£º²»ÊÇ£¬ 1£ºÊÇ
+  * @return   0ï¼šä¸æ˜¯ï¼Œ 1ï¼šæ˜¯
   *
-  * @note     Ë¼Â·£ºÁ½Ìõ±ßÏß¾àÀë³µÍ·½üµÄĞĞ¶ªÏß -- È»ºóÒ»²¿·ÖĞĞ²»¶ªÏß  --  ½Ó×ÅÓÖ¶ªÏß ÔòÖ¤Ã÷ÓĞÊ®×Ö
+  * @note     æ€è·¯ï¼šä¸¤æ¡è¾¹çº¿è·ç¦»è½¦å¤´è¿‘çš„è¡Œä¸¢çº¿ -- ç„¶åä¸€éƒ¨åˆ†è¡Œä¸ä¸¢çº¿  --  æ¥ç€åˆä¸¢çº¿ åˆ™è¯æ˜æœ‰åå­—
   *
   * @see
   *
-  * @date     2020/6/23 ĞÇÆÚ¶ş
+  * @date     2020/6/23 æ˜ŸæœŸäºŒ
   */
 //uint8_t RoadIsCross(uint8_t imageSide[MT9V03X_H][2], uint8_t *flag)
 //{
@@ -1095,7 +1175,7 @@ void CameraCar (void)
 //    uint8_t count = 0;
 //    uint8_t index = 0;
 //
-//    /* ¼ì²âÓÒ²à±ßÏß¾àÀë³µÍ·½üµÄĞĞ¶ªÏß -- È»ºóÒ»²¿·ÖĞĞ²»¶ªÏß  --  ½Ó×ÅÓÖ¶ªÏß */
+//    /* æ£€æµ‹å³ä¾§è¾¹çº¿è·ç¦»è½¦å¤´è¿‘çš„è¡Œä¸¢çº¿ -- ç„¶åä¸€éƒ¨åˆ†è¡Œä¸ä¸¢çº¿  --  æ¥ç€åˆä¸¢çº¿ */
 //    for(i = ROAD_START_ROW-1; i > ROAD_END_ROW; i--)
 //    {
 //        if(imageSide[i][1] == 159)
@@ -1118,7 +1198,7 @@ void CameraCar (void)
 //    }
 //    index = 0;
 //
-//    /* ¼ì²â×ó²à±ßÏß¾àÀë³µÍ·½üµÄĞĞ¶ªÏß -- È»ºóÒ»²¿·ÖĞĞ²»¶ªÏß  --  ½Ó×ÅÓÖ¶ªÏß */
+//    /* æ£€æµ‹å·¦ä¾§è¾¹çº¿è·ç¦»è½¦å¤´è¿‘çš„è¡Œä¸¢çº¿ -- ç„¶åä¸€éƒ¨åˆ†è¡Œä¸ä¸¢çº¿  --  æ¥ç€åˆä¸¢çº¿ */
 //    for(i = ROAD_START_ROW-1; i > ROAD_END_ROW; i--)
 //    {
 //        if(imageSide[i][0] == 0)
@@ -1144,7 +1224,7 @@ void CameraCar (void)
 //    {
 //        count = 0;
 //        index = 0;
-//        //ÉÏÏßÊÇ·ñÓÒÍ»Æğ
+//        //ä¸Šçº¿æ˜¯å¦å³çªèµ·
 //        for(i = 159-1; i > 0; i--)
 //        {
 //          if(UpdowmSide[0][i] != 1 && UpdowmSide[0][i+1] != 1)
@@ -1153,7 +1233,7 @@ void CameraCar (void)
 //                  index++;
 //              else
 //                  count++;
-//              /* ÓĞ»¡Ïß */
+//              /* æœ‰å¼§çº¿ */
 //              if(index > 20 && count > 20)
 //              {
 //                  *flag = 1;
@@ -1180,22 +1260,22 @@ uint8_t RoadIsRoundabout(uint8_t Upimage[2][MT9V03X_W], uint8_t imageInput[MT9V0
     uint8_t count = 0;
     uint8_t num = 0, py;
 
-//Æ¬ÃæµÄ¸ü¸Ä£¬ÒòÎªËùÓÃ·½·¨²»Í¬¡£ £¡£¡£¡£¡£¡£¡£¡£¡
+//ç‰‡é¢çš„æ›´æ”¹ï¼Œå› ä¸ºæ‰€ç”¨æ–¹æ³•ä¸åŒã€‚ ï¼ï¼ï¼ï¼ï¼ï¼ï¼ï¼
     if(RoadUpSide_Mono(5, 120, Upimage))
         return 0;
 
-    /* ´Ó³µÍ·ÍùÇ° ×ó±ßÏßÊÇ·ñµ¥µ÷ */
+    /* ä»è½¦å¤´å¾€å‰ å·¦è¾¹çº¿æ˜¯å¦å•è°ƒ */
     for(i = ROAD_START_ROW-1; i > ROAD_END_ROW; i--)
     {
         if(image[i][0] == 0)
             continue;
-        if(image[i][0] >= image[i+1][0])    // iÊÇY×ø±êÖµ  0 ÊÇÍ¼Ïñ×óÏßX×ø±ê
+        if(image[i][0] >= image[i+1][0])    // iæ˜¯Yåæ ‡å€¼  0 æ˜¯å›¾åƒå·¦çº¿Xåæ ‡
         {
             num++;
             if(num == 50)
             {
                 num = 0;
-                leftState = 1;   // ×óµ¥µ÷±êÖ¾
+                leftState = 1;   // å·¦å•è°ƒæ ‡å¿—
                 break;
             }
         }
@@ -1203,13 +1283,13 @@ uint8_t RoadIsRoundabout(uint8_t Upimage[2][MT9V03X_W], uint8_t imageInput[MT9V0
         {
             num = 0;
         }
-        if(i == ROAD_END_ROW+1)  // Y¼Óµ½11  Çå0
+        if(i == ROAD_END_ROW+1)  // YåŠ åˆ°11  æ¸…0
             num = 0;
     }
     errL = RoundaboutGetArc(image, 1, arcN, &py);
     errR = RoundaboutGetArc(image, 2, arcN, &py);
 
-    /* ÓÒ±ßÏßÊÇ·ñµ¥µ÷ */
+    /* å³è¾¹çº¿æ˜¯å¦å•è°ƒ */
     for(i = ROAD_START_ROW-1; i > ROAD_END_ROW; i--)
     {
         if(image[i][1] + 3 < image[i+1][1])
@@ -1226,12 +1306,12 @@ uint8_t RoadIsRoundabout(uint8_t Upimage[2][MT9V03X_W], uint8_t imageInput[MT9V0
             num = 0;
     }
 
-    /* ×ó±ßµ¥µ÷£¬ ¼ì²âÓÒ²àÊÇ·ñÊÇ»·µº */
+    /* å·¦è¾¹å•è°ƒï¼Œ æ£€æµ‹å³ä¾§æ˜¯å¦æ˜¯ç¯å²› */
     if(leftState == 1 && rightState == 0 && errL == 0)
     {
         count = 0;
 
-        if(RoundaboutGetArc(image, 2, arcN, &count))//ÓÒÔ²»¡¼ì²â (5¸öÁ¬ĞøÔö ÇÒ 5¸öÁ¬Ğø¼õ)
+        if(RoundaboutGetArc(image, 2, arcN, &count))//å³åœ†å¼§æ£€æµ‹ (5ä¸ªè¿ç»­å¢ ä¸” 5ä¸ªè¿ç»­å‡)
         {
             *flag = 1;
             return 1;
@@ -1242,11 +1322,11 @@ uint8_t RoadIsRoundabout(uint8_t Upimage[2][MT9V03X_W], uint8_t imageInput[MT9V0
         }
     }
 
-    /* ÓÒ±ßµ¥µ÷£¬ ¼ì²â×ó²àÊÇ·ñÊÇ»·µº */
+    /* å³è¾¹å•è°ƒï¼Œ æ£€æµ‹å·¦ä¾§æ˜¯å¦æ˜¯ç¯å²› */
     if(rightState == 1 && leftState == 0)
     {
         count = 0;
-        if(RoundaboutGetArc(image, 1, arcN, &count))//×óÔ²»¡¼ì²â (5¸öÁ¬ĞøÔö ÇÒ 5¸öÁ¬Ğø¼õ)
+        if(RoundaboutGetArc(image, 1, arcN, &count))//å·¦åœ†å¼§æ£€æµ‹ (5ä¸ªè¿ç»­å¢ ä¸” 5ä¸ªè¿ç»­å‡)
         {
             *flag = 2;
             return 2;
@@ -1257,19 +1337,19 @@ uint8_t RoadIsRoundabout(uint8_t Upimage[2][MT9V03X_W], uint8_t imageInput[MT9V0
 
 
 /*!
-  * @brief    »·µº²¹Ïß´¦Àí
+  * @brief    ç¯å²›è¡¥çº¿å¤„ç†
   *
-  * @param    imageInput £º ¶şÖµÍ¼ÏñĞÅÏ¢
-  * @param    imageSide  £º ±ßÏßÊı×é
-  * @param    status     £º»·µº±êÖ¾Î»   ÆæÊıÎªÓÒ»·µº£¬Å¼ÊıÎª×ó»·µº£¨0Îª½áÊø£¬×ó»·µºÃ»ÓĞĞŞ¸Ä£©
+  * @param    imageInput ï¼š äºŒå€¼å›¾åƒä¿¡æ¯
+  * @param    imageSide  ï¼š è¾¹çº¿æ•°ç»„
+  * @param    status     ï¼šç¯å²›æ ‡å¿—ä½   å¥‡æ•°ä¸ºå³ç¯å²›ï¼Œå¶æ•°ä¸ºå·¦ç¯å²›ï¼ˆ0ä¸ºç»“æŸï¼Œå·¦ç¯å²›æ²¡æœ‰ä¿®æ”¹ï¼‰
   *
   * @return
   *
-  * @note     ÕâÀïÖ»Ğ´ÁË×ó»·µº£¬ÓÒ»·µº´ó¼Ò¿ÉÒÔ²Î¿¼×ó»·µº×Ô¼ºÍêÉÆ
+  * @note     è¿™é‡Œåªå†™äº†å·¦ç¯å²›ï¼Œå³ç¯å²›å¤§å®¶å¯ä»¥å‚è€ƒå·¦ç¯å²›è‡ªå·±å®Œå–„
   *
   * @see
   *
-  * @date     2020/6/24 ĞÇÆÚÈı
+  * @date     2020/6/24 æ˜ŸæœŸä¸‰
   */
 uint8 circle_Flag = 0;
 void RoundaboutProcess(uint8_t imageInput[MT9V03X_H][MT9V03X_W], uint8_t imageSide[MT9V03X_H][2], uint8_t UpdowmSide[2][MT9V03X_W], uint8_t* state)
@@ -1279,51 +1359,51 @@ void RoundaboutProcess(uint8_t imageInput[MT9V03X_H][MT9V03X_W], uint8_t imageSi
     uint8_t flag= 0, Down_flag = 0;
 //    uint8_t time=0;
     static uint8_t finderr = 0, Up_flag = 0, err1 = 0;
-    switch(*state)      // case1,3,5,7ÓÒÔ²»·£» case2£¬4£¬6£¬8×óÔ²»·£»
+    switch(*state)      // case1,3,5,7å³åœ†ç¯ï¼› case2ï¼Œ4ï¼Œ6ï¼Œ8å·¦åœ†ç¯ï¼›
     {
-        /* ·¢ÏÖÓÒ»·µº »·µº³ö¿Ú´¦²¹Ïß */
+        /* å‘ç°å³ç¯å²› ç¯å²›å‡ºå£å¤„è¡¥çº¿ */
       case 1:
           circle_Flag = 1;
-        /* ÖØĞÂÈ·¶¨ÓÒ±ß½ç */
+        /* é‡æ–°ç¡®å®šå³è¾¹ç•Œ */
        // RoundaboutGetSide(bin_image, imageSide, 2);      //!!!!!!!!!!!!zijigaid
 
-        /* ¼ì²é»¡Ïß */
+        /* æ£€æŸ¥å¼§çº¿ */
         err1 = RoundaboutGetArc(imageSide, 2, arcN, &pointY);
-        //»¡ÏßÈİÒ×ÅĞ¶ÏÊ§Îó£¬µ¼ÖÂ×´Ì¬½øÈëstate3£¬ÊÇ·ñ¼Ó»¡ÏßÂË²¨£¿
+        //å¼§çº¿å®¹æ˜“åˆ¤æ–­å¤±è¯¯ï¼Œå¯¼è‡´çŠ¶æ€è¿›å…¥state3ï¼Œæ˜¯å¦åŠ å¼§çº¿æ»¤æ³¢ï¼Ÿ
 
-        /* ÓĞ»¡Ïß ½øĞĞ²¹Ïß Á¬½Ó»¡Ïß×îÓÒµã ºÍ Í¼Ïñ×óÏÂ½Ç */
+        /* æœ‰å¼§çº¿ è¿›è¡Œè¡¥çº¿ è¿æ¥å¼§çº¿æœ€å³ç‚¹ å’Œ å›¾åƒå·¦ä¸‹è§’ */
         if(err1)
         {
             pointX = imageSide[pointY][1];
 //            UART_PutStr(UART0, "err\r\n");
 //
-//            /* ×¼±¸Èë»·µº */
+//            /* å‡†å¤‡å…¥ç¯å²› */
 //            if((pointY + 10) > 100)
 //            {
 //                * state = 3;
 //            }
-            //²¹Ïß
+            //è¡¥çº¿
             ImageAddingLine(imageSide, 2, pointX, pointY, 159, ROAD_START_ROW);
             finderr = 1;
         }
         else
         {
 //            time++;
-            if(finderr) *state = 3;//×¼±¸½øÈë»·µº
+            if(finderr) *state = 3;//å‡†å¤‡è¿›å…¥ç¯å²›
         }
 
         break;
 
-        /* ·¢ÏÖ×ó»·µº »·µº³ö¿Ú´¦²¹Ïß */
+        /* å‘ç°å·¦ç¯å²› ç¯å²›å‡ºå£å¤„è¡¥çº¿ */
       case 2:
           circle_Flag = 2;
-          /* ÖØĞÂÈ·¶¨×ó±ß½ç */
+          /* é‡æ–°ç¡®å®šå·¦è¾¹ç•Œ */
          // RoundaboutGetSide(bin_image, imageSide, 1);         //!!!!!!!!!!!!zijigaid
 
-          /* ¼ì²é»¡Ïß */
+          /* æ£€æŸ¥å¼§çº¿ */
           err1 = RoundaboutGetArc(imageSide, 1, arcN, &pointY);
 
-          /* ÓĞ»¡Ïß ½øĞĞ²¹Ïß Á¬½Ó»¡Ïß×îÓÒµã ºÍ Í¼Ïñ×óÏÂ½Ç */
+          /* æœ‰å¼§çº¿ è¿›è¡Œè¡¥çº¿ è¿æ¥å¼§çº¿æœ€å³ç‚¹ å’Œ å›¾åƒå·¦ä¸‹è§’ */
           if(err1)
           {
               pointX = imageSide[pointY][0];
@@ -1338,15 +1418,15 @@ void RoundaboutProcess(uint8_t imageInput[MT9V03X_H][MT9V03X_W], uint8_t imageSi
         break;
 
 
-        /* ×¼±¸½øÈë»·µº£¬ ×ó²¹Ïß */
+        /* å‡†å¤‡è¿›å…¥ç¯å²›ï¼Œ å·¦è¡¥çº¿ */
       case 3:
           circle_Flag = 3;
-        /* ÖØĞÂÈ·¶¨ÉÏ±ß½ç */
+        /* é‡æ–°ç¡®å®šä¸Šè¾¹ç•Œ */
         Roundabout_Get_UpDowmSide(bin_image, UpdowmSide, 1);
         pointY = 0;
         pointX = 0;
 
-        /* Ñ°ÕÒÉÏ±ß½ç×îµÍµã */
+        /* å¯»æ‰¾ä¸Šè¾¹ç•Œæœ€ä½ç‚¹ */
         for(i = 130; i < 150; i++)
         {
             if(UpdowmSide[0][i] > pointY)
@@ -1355,24 +1435,24 @@ void RoundaboutProcess(uint8_t imageInput[MT9V03X_H][MT9V03X_W], uint8_t imageSi
                 pointY = UpdowmSide[0][i];
             }
         }
-        if(pointY >= 50)//×îµÍµã´óÓÚ50£¨¸ù¾İ×Ô¼ºÊµ¼ÊÇé¿öĞŞ¸Ä£©
+        if(pointY >= 50)//æœ€ä½ç‚¹å¤§äº50ï¼ˆæ ¹æ®è‡ªå·±å®é™…æƒ…å†µä¿®æ”¹ï¼‰
         {
-            if(RoadUpSide_Mono(5, 100,UpdowmSide) == 1)//ÉÏÏßµ¥µ÷Ôö½øÈëÏÂÒ»²½
+            if(RoadUpSide_Mono(5, 100,UpdowmSide) == 1)//ä¸Šçº¿å•è°ƒå¢è¿›å…¥ä¸‹ä¸€æ­¥
                 *state = 5;
-            ImageAddingLine(imageSide, 1, 100+30, 40-10,0, ROAD_START_ROW);//²¹Ïß£¨×ÔĞĞĞŞ¸Ä£©
+            ImageAddingLine(imageSide, 1, 100+30, 40-10,0, ROAD_START_ROW);//è¡¥çº¿ï¼ˆè‡ªè¡Œä¿®æ”¹ï¼‰
         }
         else
-            ImageAddingLine(imageSide, 1, 60, 40-15,0, ROAD_START_ROW); //²¹Ïß£¨²¹Ïß½Ç¶È×ÔĞĞĞŞ¸Ä£©
+            ImageAddingLine(imageSide, 1, 60, 40-15,0, ROAD_START_ROW); //è¡¥çº¿ï¼ˆè¡¥çº¿è§’åº¦è‡ªè¡Œä¿®æ”¹ï¼‰
         break;
 
       case 4:
           circle_Flag = 4;
-          /* ÖØĞÂÈ·¶¨ÉÏ±ß½ç */
+          /* é‡æ–°ç¡®å®šä¸Šè¾¹ç•Œ */
           Roundabout_Get_UpDowmSide(bin_image, UpdowmSide, 1);
           pointY = 0;
           pointX = 0;
 
-          /* ÉÏ±ß½ç×îµÍµã */
+          /* ä¸Šè¾¹ç•Œæœ€ä½ç‚¹ */
           for(i = 40; i < 100; i++)
           {
               if(UpdowmSide[0][i] > pointY)
@@ -1390,11 +1470,11 @@ void RoundaboutProcess(uint8_t imageInput[MT9V03X_H][MT9V03X_W], uint8_t imageSi
           else
               ImageAddingLine(imageSide, 2, 100, 40-15, 159, ROAD_START_ROW);
         break;
-        /* ³ö»·µº£¬ Ö±µÀ´¦²¹Ïß */
+        /* å‡ºç¯å²›ï¼Œ ç›´é“å¤„è¡¥çº¿ */
       case 5:
           circle_Flag = 5;
           flag = 0;
-          /* ¼ì²é»¡Ïß */
+          /* æ£€æŸ¥å¼§çº¿ */
           for(i = ROAD_START_ROW-1; i > ROAD_END_ROW; i--)
           {
               if(imageSide[i][0] != 0 && imageSide[i+1][0] != 0)
@@ -1403,8 +1483,8 @@ void RoundaboutProcess(uint8_t imageInput[MT9V03X_H][MT9V03X_W], uint8_t imageSi
                       inc++;
                   else
                       dec++;
-                  /* ÓĞ»¡Ïß */
-                  if(inc > 10 && dec > 10)err5 = 1;//£¨²ÎÊı10£º»¡µÄ·ù¶È£¬¿É×ÔĞĞĞŞ¸Ä£©
+                  /* æœ‰å¼§çº¿ */
+                  if(inc > 10 && dec > 10)err5 = 1;//ï¼ˆå‚æ•°10ï¼šå¼§çš„å¹…åº¦ï¼Œå¯è‡ªè¡Œä¿®æ”¹ï¼‰
               }
               else
               {
@@ -1413,7 +1493,7 @@ void RoundaboutProcess(uint8_t imageInput[MT9V03X_H][MT9V03X_W], uint8_t imageSi
               }
           }
 
-          //ÏÂÏßÎª119
+          //ä¸‹çº¿ä¸º119
           for(i = 159; i > 0; i--)
             {
                 if(UpdowmSide[1][i] == 119)
@@ -1428,7 +1508,7 @@ void RoundaboutProcess(uint8_t imageInput[MT9V03X_H][MT9V03X_W], uint8_t imageSi
 
             }
 
-          //¼ì²éÉÏÏßµ¥µ÷ĞÔ
+          //æ£€æŸ¥ä¸Šçº¿å•è°ƒæ€§
           flag = RoadUpSide_Mono(20, 155,UpdowmSide);
 
           if(flag && err5 && Down_flag)
@@ -1437,11 +1517,11 @@ void RoundaboutProcess(uint8_t imageInput[MT9V03X_H][MT9V03X_W], uint8_t imageSi
           }
           break;
 
-          /* ³ö»·µº£¬ Ö±µÀ´¦²¹Ïß */
+          /* å‡ºç¯å²›ï¼Œ ç›´é“å¤„è¡¥çº¿ */
       case 6:
           circle_Flag = 6;
           flag = 0;
-        /* ¼ì²é»¡Ïß */
+        /* æ£€æŸ¥å¼§çº¿ */
         for(i = ROAD_START_ROW-1; i > ROAD_END_ROW; i--)
         {
             if(imageSide[i][1] != 159 && imageSide[i+1][1] != 159)
@@ -1450,7 +1530,7 @@ void RoundaboutProcess(uint8_t imageInput[MT9V03X_H][MT9V03X_W], uint8_t imageSi
                     inc++;
                 else
                     dec++;
-                /* ÓĞ»¡Ïß */
+                /* æœ‰å¼§çº¿ */
                 if(inc > 8 && dec > 8)err5 = 1;
             }
             else
@@ -1460,7 +1540,7 @@ void RoundaboutProcess(uint8_t imageInput[MT9V03X_H][MT9V03X_W], uint8_t imageSi
             }
         }
 
-        //ÏÂÏßÎª119
+        //ä¸‹çº¿ä¸º119
         for(i = 159; i > 0; i--)
           {
               if(UpdowmSide[1][i] == 119)
@@ -1475,7 +1555,7 @@ void RoundaboutProcess(uint8_t imageInput[MT9V03X_H][MT9V03X_W], uint8_t imageSi
 
           }
 
-        //¼ì²éÉÏÏßµ¥µ÷ĞÔ
+        //æ£€æŸ¥ä¸Šçº¿å•è°ƒæ€§
         flag = RoadUpSide_Mono(20, 155,UpdowmSide);
 
         if(flag && err5 && Down_flag)
@@ -1484,12 +1564,12 @@ void RoundaboutProcess(uint8_t imageInput[MT9V03X_H][MT9V03X_W], uint8_t imageSi
 //                  ImageAddingLine(imageSide, 1, 145, 30,0, ROAD_START_ROW);
         }
         break;
-        //³ö»·
+        //å‡ºç¯
       case 7:
           circle_Flag = 7;
-          ImageAddingLine(imageSide, 1, 100, 30, 0, ROAD_START_ROW);//²ÎÊı×ÔĞĞĞŞ¸Ä
+          ImageAddingLine(imageSide, 1, 100, 30, 0, ROAD_START_ROW);//å‚æ•°è‡ªè¡Œä¿®æ”¹
 
-          //ÅĞ¶ÏÉÏÏßÊÇ·ñÓĞÍ»Æğ
+          //åˆ¤æ–­ä¸Šçº¿æ˜¯å¦æœ‰çªèµ·
             for(i = 159-1; i > 0; i--)
             {
                 if(UpdowmSide[0][i] != 0 && UpdowmSide[0][i+1] != 0){
@@ -1498,11 +1578,11 @@ void RoundaboutProcess(uint8_t imageInput[MT9V03X_H][MT9V03X_W], uint8_t imageSi
                     else
                         dec++;
                     if(inc > 20 && dec > 20){
-                        finderr = 0; Up_flag = 0; err1 = 0; //Çå¿Õ¾²Ì¬±äÁ¿ÒÔ±ãÏÂ´ÎÊ¹ÓÃ
-//                        Target_Speed1 = 25;               //ËÙ¶È»Ø¸´
+                        finderr = 0; Up_flag = 0; err1 = 0; //æ¸…ç©ºé™æ€å˜é‡ä»¥ä¾¿ä¸‹æ¬¡ä½¿ç”¨
+//                        Target_Speed1 = 25;               //é€Ÿåº¦å›å¤
 //                        Target_Speed2 = 25;
-//                        Servo_P = 18;                     //×ªÏò»Ø¸´
-                        *state = 0;                         //»·µº½áÊø
+//                        Servo_P = 18;                     //è½¬å‘å›å¤
+                        *state = 0;                         //ç¯å²›ç»“æŸ
                         break;
                     }
                 }else{
@@ -1528,8 +1608,8 @@ void RoundaboutProcess(uint8_t imageInput[MT9V03X_H][MT9V03X_W], uint8_t imageSi
                   else
                       dec++;
                   if(inc > 20 && dec > 20){
-                      finderr = 0; Up_flag = 0; err1 = 0; //Çå¿Õ¾²Ì¬±äÁ¿ÒÔ±ãÏÂ´ÎÊ¹ÓÃ
-                      Servo_P = 15;                      //×ªÏò»Ø¸´
+                      finderr = 0; Up_flag = 0; err1 = 0; //æ¸…ç©ºé™æ€å˜é‡ä»¥ä¾¿ä¸‹æ¬¡ä½¿ç”¨
+                      Servo_P = 15;                      //è½¬å‘å›å¤
                       *state = 0;
                       break;
                   }
@@ -1545,11 +1625,11 @@ void RoundaboutProcess(uint8_t imageInput[MT9V03X_H][MT9V03X_W], uint8_t imageSi
 }
 
 /*!
-  * @brief    ÅĞ¶Ï±ßÏßÊÇ·ñ´æÔÚ»¡ĞÎ
+  * @brief    åˆ¤æ–­è¾¹çº¿æ˜¯å¦å­˜åœ¨å¼§å½¢
   *
-  * @param    imageInput £º ¶şÖµÍ¼ÏñĞÅÏ¢
-  * @param    imageOut   £º ±ßÏßÊı×é
-  * @param    status     £º 1£º×ó±ßÏß  2£ºÓÒ±ßÏß
+  * @param    imageInput ï¼š äºŒå€¼å›¾åƒä¿¡æ¯
+  * @param    imageOut   ï¼š è¾¹çº¿æ•°ç»„
+  * @param    status     ï¼š 1ï¼šå·¦è¾¹çº¿  2ï¼šå³è¾¹çº¿
   *
   * @return
   *
@@ -1557,7 +1637,7 @@ void RoundaboutProcess(uint8_t imageInput[MT9V03X_H][MT9V03X_W], uint8_t imageSi
   *
   * @see
   *
-  * @date     2020/6/23 ĞÇÆÚ¶ş
+  * @date     2020/6/23 æ˜ŸæœŸäºŒ
   */
 uint8_t RoundaboutGetArc(uint8_t imageSide[image_h][2], uint8_t status, uint8_t num,uint8_t* index)
 {
@@ -1588,7 +1668,7 @@ uint8_t RoundaboutGetArc(uint8_t imageSide[image_h][2], uint8_t status, uint8_t 
                     n=0;
                 }
 
-                /* ÓĞ»¡Ïß */
+                /* æœ‰å¼§çº¿ */
                 if(inc > num && dec > num)
                 {
                     *index = i + num;
@@ -1627,7 +1707,7 @@ uint8_t RoundaboutGetArc(uint8_t imageSide[image_h][2], uint8_t status, uint8_t 
                     n=0;
                 }
 
-                /* ÓĞ»¡Ïß */
+                /* æœ‰å¼§çº¿ */
                 if(inc > num && dec > num)
                 {
                     *index = i + num;
@@ -1648,18 +1728,18 @@ uint8_t RoundaboutGetArc(uint8_t imageSide[image_h][2], uint8_t status, uint8_t 
 }
 
 /*!
-  * @brief    ÅĞ¶ÏÉÏ±ßÏßÊÇ·ñµ¥µ÷
-  * @param    X1 :ÆğÊ¼Xµã
-  * @param    X2 :ÖÕÖ¹Xµã              X1 < X2
-  * @param    imageIn £º ±ßÏßÊı×é
+  * @brief    åˆ¤æ–­ä¸Šè¾¹çº¿æ˜¯å¦å•è°ƒ
+  * @param    X1 :èµ·å§‹Xç‚¹
+  * @param    X2 :ç»ˆæ­¢Xç‚¹              X1 < X2
+  * @param    imageIn ï¼š è¾¹çº¿æ•°ç»„
   *
-  * @return   0£º²»µ¥µ÷or´íÎó£¬ 1£ºµ¥µ÷µİÔö£¬ 2£ºµ¥µ÷µİ¼õ
+  * @return   0ï¼šä¸å•è°ƒoré”™è¯¯ï¼Œ 1ï¼šå•è°ƒé€’å¢ï¼Œ 2ï¼šå•è°ƒé€’å‡
   *
   * @note
   *
   * @see
   *
-  * @date     2021/11/30 ĞÇÆÚ¶ş
+  * @date     2021/11/30 æ˜ŸæœŸäºŒ
   */
 uint8_t RoadUpSide_Mono(uint8_t X1, uint8_t X2, uint8_t imageIn[2][image_w])
 {
@@ -1688,32 +1768,32 @@ uint8_t RoadUpSide_Mono(uint8_t X1, uint8_t X2, uint8_t imageIn[2][image_w])
 }
 
 /*!
-  * @brief    ²¹Ïß´¦Àí
+  * @brief    è¡¥çº¿å¤„ç†
   *
-  * @param    imageSide  : ±ßÏß
-  * @param    status     : 1£º×ó±ßÏß²¹Ïß   2£ºÓÒ±ßÏß²¹Ïß
-  * @param    startX     : ÆğÊ¼µã ÁĞÊı
-  * @param    startY     : ÆğÊ¼µã ĞĞÊı
-  * @param    endX       : ½áÊøµã ÁĞÊı
-  * @param    endY       : ½áÊøµã ĞĞÊı
+  * @param    imageSide  : è¾¹çº¿
+  * @param    status     : 1ï¼šå·¦è¾¹çº¿è¡¥çº¿   2ï¼šå³è¾¹çº¿è¡¥çº¿
+  * @param    startX     : èµ·å§‹ç‚¹ åˆ—æ•°
+  * @param    startY     : èµ·å§‹ç‚¹ è¡Œæ•°
+  * @param    endX       : ç»“æŸç‚¹ åˆ—æ•°
+  * @param    endY       : ç»“æŸç‚¹ è¡Œæ•°
   *
   * @return
   *
-  * @note     endY Ò»¶¨Òª´óÓÚ startY
+  * @note     endY ä¸€å®šè¦å¤§äº startY
   *
   * @see
   *
-  * @date     2020/6/24 ĞÇÆÚÈı
+  * @date     2020/6/24 æ˜ŸæœŸä¸‰
   */
 void ImageAddingLine(uint8_t imageSide[image_h][2], uint8_t status, uint8_t startX, uint8_t startY, uint8_t endX, uint8_t endY)
 {
     int i = 0;
 
-    /* Ö±Ïß x = ky + b*/
+    /* ç›´çº¿ x = ky + b*/
     float k = 0.0f, b = 0.0f;
     switch(status)
     {
-      case 1://×ó²¹Ïß
+      case 1://å·¦è¡¥çº¿
         {
             k = (float)((float)endX - (float)startX) / (float)((float)endY - (float)startY);
             b = (float)startX - (float)startY * k;
@@ -1725,7 +1805,7 @@ void ImageAddingLine(uint8_t imageSide[image_h][2], uint8_t status, uint8_t star
             break;
         }
 
-      case 2://ÓÒ²¹Ïß
+      case 2://å³è¡¥çº¿
         {
             k = (float)((float)endX - (float)startX) / (float)((float)endY - (float)startY);
             b = (float)startX - (float)startY * k;
@@ -1741,19 +1821,19 @@ void ImageAddingLine(uint8_t imageSide[image_h][2], uint8_t status, uint8_t star
 }
 
 /*!
-  * @brief    »ñÈ¡»·µº±ßÏß
+  * @brief    è·å–ç¯å²›è¾¹çº¿
   *
-  * @param    imageInput £º ¶şÖµÍ¼ÏñĞÅÏ¢
-  * @param    imageOut   £º ±ßÏßÊı×é
-  * @param    status     £º 1£º×ó»·µº(±ßÏß)  2£ºÓÒ»·µº(±ßÏß)
+  * @param    imageInput ï¼š äºŒå€¼å›¾åƒä¿¡æ¯
+  * @param    imageOut   ï¼š è¾¹çº¿æ•°ç»„
+  * @param    status     ï¼š 1ï¼šå·¦ç¯å²›(è¾¹çº¿)  2ï¼šå³ç¯å²›(è¾¹çº¿)
   *
   * @return
   *
-  * @note     Ë¼Â·£º»·µºÒ»±ß±ßÏßÑÏ¸ñµ¥µ÷£¬¸ù¾İÒ»±ß±ßÏß£¬»ñÈ¡ÁíÒ»±ßÏß
+  * @note     æ€è·¯ï¼šç¯å²›ä¸€è¾¹è¾¹çº¿ä¸¥æ ¼å•è°ƒï¼Œæ ¹æ®ä¸€è¾¹è¾¹çº¿ï¼Œè·å–å¦ä¸€è¾¹çº¿
   *
   * @see
   *
-  * @date     2020/6/23 ĞÇÆÚ¶ş
+  * @date     2020/6/23 æ˜ŸæœŸäºŒ
   */
 void RoundaboutGetSide(uint8_t imageInput[MT9V03X_H][MT9V03X_W], uint8_t imageSide[MT9V03X_H][2], uint8_t status)
 {
@@ -1762,10 +1842,10 @@ void RoundaboutGetSide(uint8_t imageInput[MT9V03X_H][MT9V03X_W], uint8_t imageSi
     switch(status)
     {
 
-        /* ×ó»·µº */
+        /* å·¦ç¯å²› */
       case 1:
         {
-            /* ÖØĞÂÈ·¶¨×ó±ß½ç */
+            /* é‡æ–°ç¡®å®šå·¦è¾¹ç•Œ */
             for(i = ROAD_START_ROW; i > ROAD_END_ROW; i--)
             {
                 for(j = MT9V03X_W/2; j > 0; j--)
@@ -1782,7 +1862,7 @@ void RoundaboutGetSide(uint8_t imageInput[MT9V03X_H][MT9V03X_W], uint8_t imageSi
 
       case 2:
         {
-            /* ÖØĞÂÈ·¶¨ÓÒ±ß½ç */
+            /* é‡æ–°ç¡®å®šå³è¾¹ç•Œ */
             for(i = ROAD_START_ROW; i > ROAD_END_ROW; i--)
             {
                 for(j = MT9V03X_W/2; j < MT9V03X_W; j++)
@@ -1807,7 +1887,7 @@ void Roundabout_Get_UpDowmSide(uint8_t imageInput[MT9V03X_H][MT9V03X_W], uint8_t
     {
       case 1:
         {
-            /* ÖØĞÂÈ·¶¨ÉÏ±ß½ç */
+            /* é‡æ–°ç¡®å®šä¸Šè¾¹ç•Œ */
             for(i = 159; i > 0; i--)
             {
                 for(j = MT9V03X_H/2; j > 0; j--)
@@ -1824,7 +1904,7 @@ void Roundabout_Get_UpDowmSide(uint8_t imageInput[MT9V03X_H][MT9V03X_W], uint8_t
 
       case 2:
         {
-            /* ÖØĞÂÈ·¶¨ÏÂ±ß½ç */
+            /* é‡æ–°ç¡®å®šä¸‹è¾¹ç•Œ */
             for(i = 159; i > 0; i--)
             {
                 for(j = MT9V03X_H/2; j < MT9V03X_H; j++)

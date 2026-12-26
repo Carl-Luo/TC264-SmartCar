@@ -1,58 +1,63 @@
 /*
  * cycle.h
  *
- *  Created on: 2024Äê3ÔÂ30ÈÕ
+ *  Created on: 2024å¹´3æœˆ30æ—¥
  *      Author: Lenovo
  */
 
 #ifndef CODE_CYCLE_H_
 #define CODE_CYCLE_H_
-#include "zf_common_headfile.h"
-extern int podao_jishu;
-int a ;
-int b ;
-int c;
 
-//¶¨Òå×ó»·Ñ­¼£±êÖ¾Î»
-enum Flag_e{
-    FLAG_0,FLAG_1,FLAG_2,FLAG_3,FLAG_4,FLAG_5,FLAG_6,FLAG_7,
+#include "zf_common_headfile.h"
+
+extern int podao_jishu;
+extern int a;
+extern int b;
+extern int c;
+
+// å®šä¹‰ç¯å²›/å…ƒç´ çŠ¶æ€æœºæ ‡å¿—ä½
+enum Flag_e {
+    FLAG_0 = 0, FLAG_1, FLAG_2, FLAG_3, FLAG_4, FLAG_5, FLAG_6, FLAG_7,
 };
+
 extern boolean ispo;
 extern enum Flag_e CIRCLE_FLAG_L;
 extern enum Flag_e CIRCLE_FLAG_R;
 extern enum Flag_e CIRCLE_FLAG_CROSS;
-extern servo_flag;
+extern int servo_flag;
 extern int count;
 
 extern int sum_po_flag;
-extern float cycle_speed ;
+extern float cycle_speed;
+extern int po_speed;
 extern uint8 ImageSide[MT9V03X_H][2];
 extern boolean banmaxian_biaozhiwei;
-extern int BIZHANG_FLAG ;
+extern int BIZHANG_FLAG;
 extern int sum_speed_flag;
-void circleFlagCheckR (uint8 highest,uint8 data_stastics_l);
-void circleR(uint8 highest,uint8 data_stastics_l);
-void circleFlagCheckL (uint8 highest,uint8 data_stastics_r);
-void circleL(uint8 highest,uint8 data_stastics_r);
-void crossFlagCheck(uint8 hightest);
+extern boolean banma;
+
+void circleFlagCheckR(uint8 highest, uint16 data_stastics_l);
+void circleR(uint8 highest, uint16 data_stastics_l);
+void circleFlagCheckL(uint8 highest, uint16 data_stastics_r);
+void circleL(uint8 highest, uint16 data_stastics_r);
+void crossFlagCheck(uint8 hightest_row);
 void cross(void);
-extern int RDp,LDp,RUp,LUp;
+extern int RDp, LDp, RUp, LUp;
 void banmaxian(void);
 void Bizhang_Right(void);
 float abs_float_lai(float x);
-int Find_Right_Down_Point(int start, int end);//ÕÒÓÒÏÂ½Çµã£¬·µ»ØÖµÊÇ½ÇµãËùÔÚµÄĞĞÊı
-int Find_Left_Up_Point (int start, int end);    //ÕÒ×óÉÏ½Çµã£¬·µ»ØÖµÊÇ½ÇµãËùÔÚµÄĞĞÊı
-int Find_Left_Down_Point (int start, int end);    //ÕÒ×óÏÂ½Çµã£¬·µ»ØÖµÊÇ½ÇµãËùÔÚµÄĞĞÊı
-int Find_Right_Up_Point(int start, int end);//ÕÒÓÒÉÏ½Çµã£¬·µ»ØÖµÊÇ½ÇµãËùÔÚµÄĞĞÊı
-int Monotonicity_Change_Right(int start,int end);//ÓÒµ¥µ÷ĞÔ¸Ä±ä£¬·µ»ØÖµÊÇµ¥µ÷ĞÔ¸Ä±äµãËùÔÚµÄĞĞÊı
-int Monotonicity_Change_Right_early (int start, int end) ;
-int Monotonicity_Change_Left(int start,int end);//×óµ¥µ÷ĞÔ¸Ä±ä£¬·µ»ØÖµÊÇµ¥µ÷ĞÔ¸Ä±äµãËùÔÚµÄ
-int Monotonicity_Change_Left_early (int start, int end);
-int lostRightLine (int end, int start);// ÓÒ±ß½ç¶ªÏßÇé¿ö
-int lostLeftLine (int end, int start);// ×ó±ß½ç¶ªÏßÇé¿ö
-//void banmaxian(int start_point, int end_point);// °ßÂíÏß¼ì²â
+int Find_Right_Down_Point(int start, int end);
+int Find_Left_Up_Point(int start, int end);
+int Find_Left_Down_Point(int start, int end);
+int Find_Right_Up_Point(int start, int end);
+int Monotonicity_Change_Right(int start, int end);
+int Monotonicity_Change_Right_early(int start, int end);
+int Monotonicity_Change_Left(int start, int end);
+int Monotonicity_Change_Left_early(int start, int end);
+int lostRightLine(int end, int start);
+int lostLeftLine(int end, int start);
 void BMX(void);
-void judge_some_on();
+void judge_some_on(void);
 void isPo(void);
-extern boolean banma;
+
 #endif /* CODE_CYCLE_H_ */

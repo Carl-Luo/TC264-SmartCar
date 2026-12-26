@@ -1,49 +1,54 @@
-
 #ifndef CODE_CONTROL_H_
 #define CODE_CONTROL_H_
 
 extern float v;
 extern float Target;
 
-extern float Target_L ;
-extern float Target_R ;        //µç»úÄ¿±êÖµ
-extern float servo_Target;   //¶æ»úÄ¿±êÖµ
+extern float Target_L;
+extern float Target_R;        // å·¦å³è½®åŸºå‡†ç›®æ ‡é€Ÿåº¦ï¼ˆç»æ–œå¡é™å¹…å¹³æ»‘åï¼‰
+extern float servo_Target;    // èˆµæœºå›¾åƒç›®æ ‡ä¸­å¿ƒï¼ˆ160 å®½å›¾åƒæ ‡å‡†ä¸­å¿ƒä¸º 80.0ï¼‰
 
 extern int measure;
 
-extern float angle_diff;
+extern float angle_diff;      // å½“å‰ç­‰æ•ˆé˜¿å…‹æ›¼å‰è½®è½¬è§’ï¼ˆå¼§åº¦ï¼‰
+extern float diff_gain;       // é˜¿å…‹æ›¼å·®é€Ÿå¢ç›Šç³»æ•°ï¼ˆé»˜è®¤ 0.85ï¼‰
+extern float motor_Kff;       // ç”µæœºé€Ÿåº¦å‰é¦ˆå¢ç›Šï¼ˆPWM / é€Ÿåº¦åˆ»åº¦ï¼‰
+extern float servo_steer_filtered; // ç»å¹³æ»‘çš„å®é™…èˆµæœºè½¬è§’é‡ï¼ˆä¾›å·®é€Ÿè§£è€¦ä½¿ç”¨ï¼‰
+extern float servo_steer_bias;     // ç‰¹æ®Šå…ƒç´ ï¼ˆå¦‚å…¥å‡ºç¯ï¼‰æŸ”é¡ºè½¬å‘åç½®
 
 extern boolean motor_open;
-extern float right_closed_loop_Kp ;     //121 3.11 182
-extern float right_closed_loop_Ki ;      //122.3 3.112  183.8
-extern float right_closed_loop_Kd ;
+extern float right_closed_loop_Kp;
+extern float right_closed_loop_Ki;
+extern float right_closed_loop_Kd;
 
-extern float left_closed_loop_Kp ;
-extern float left_closed_loop_Ki  ;
-extern float left_closed_loop_Kd ;
+extern float left_closed_loop_Kp;
+extern float left_closed_loop_Ki;
+extern float left_closed_loop_Kd;
 
 extern float pwm_left;
 extern float pwm_right;
 extern float pwm_servo;
 
-extern float servo_closed_loop_Kp ;
-extern float servo_closed_loop_Ki ;
-extern float servo_closed_loop_Kd ;
+extern float servo_closed_loop_Kp;
+extern float servo_closed_loop_Ki;
+extern float servo_closed_loop_Kd;
 
-float Incremental_left(float Target,float Measure);     //ÔöÁ¿Ê½×óÂÖ
-float Incremental_right(float Target,float Measure);    //ÔöÁ¿Ê½ÓÒÂÖ
+float Incremental_left(float Target, float Measure);
+float Incremental_right(float Target, float Measure);
+void motor_pid_reset(void);
 
-void motor_control(void);   //²»Í¬Çı¶¯ÏÂµç»ú¿ØÖÆ
-void motor2_control(void);  //²»Í¬Çı¶¯ÏÂµç»ú¿ØÖÆ
+void motor_control(void);
+void motor2_control(void);
 
-void servo_motor_control(void);  //¶æ»ú¿ØÖÆ
+void servo_motor_control(void);
 
-void motor_on(void);      //¼ì²â´úÂë£¬µç»úÆô¶¯£¬dutyÎª2000£¬²¢ÎªÕı×ª
-void motor_off(void);     //¼ì²â´úÂë£¬µç»ú¹Ø±Õ
+void motor_on(void);
+void motor_off(void);
 
-float Positional_left(float Target, float Measure);   //Î»ÖÃÊ½pid
-float Positional_servo(float Target, float Measure);  //¶æ»úpid£¨Î»ÖÃÊ½£©
-float error_to_angle(float measure);//measure×ªangle
-float update_left(float angle);
-float update_right(float angle);
+float Positional_left(float Target, float Measure);
+float Positional_servo(float Target, float Measure);
+float error_to_angle(float measure);
+float update_left(float angle_rad);
+float update_right(float angle_rad);
+
 #endif /* CODE_CONTROL_H_ */

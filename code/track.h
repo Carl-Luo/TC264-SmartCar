@@ -1,23 +1,27 @@
-
-#ifndef CODE_TRACK_H_
+ï»¿#ifndef CODE_TRACK_H_
 #define CODE_TRACK_H_
 
 #include "zf_common_headfile.h"
 #include "camera.h"
 
 extern uint8 trackline[MT9V03X_H];
+extern float road_half_width[MT9V03X_H];
 
 extern float average_point;
-
 extern float moveMidLine;
-//¶¨ÒåÑ²ÏßÄ£Ê½Ã¶¾ÙÀàĞÍ
+
+// å®šä¹‰å·¡çº¿æ¨¡å¼æšä¸¾ç±»å‹
 enum track_type_e {
-TRACK_LEFT,//ÑØ×ó±ßÏß
-TRACK_RIGHT,//ÑØÓÒ±ßÏß
-TRACK_MID,//ÑØÖĞÏß
+    TRACK_LEFT,   // æ²¿å·¦è¾¹çº¿ + é€è§†åŠå®½
+    TRACK_RIGHT,  // æ²¿å³è¾¹çº¿ - é€è§†åŠå®½
+    TRACK_MID,    // æ²¿ä¸­çº¿
 };
-//¶¨Òåµ±Ç°Ñ­ÏßÄ£Ê½
+
+// å®šä¹‰å½“å‰å¾ªçº¿æ¨¡å¼
 extern enum track_type_e track_type;
+
+void track_init_road_width(void);
+void track_update_road_width(void);
 void switch_trackline(void);
 void choose_tracktype(enum track_type_e TRACK_TYPE);
 void get_average_point(void);

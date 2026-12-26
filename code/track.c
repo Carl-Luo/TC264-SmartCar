@@ -1,56 +1,108 @@
 #include "track.h"
 #include "image.h"
-uint8 trackline[MT9V03X_H];//¸ú×ÙÏß
 
-//extern uint8 l_border[image_h];//×óÏßÊı×é
-//extern uint8 r_border[image_h];//ÓÒÏßÊı×é
-//extern uint8 center_line[image_h];//ÖĞÏßÊı×é
+uint8 trackline[MT9V03X_H];
+float road_half_width[MT9V03X_H];
 
-float average_point;
-float moveMidLine = 0;
-enum track_type_e track_type = TRACK_MID;//Ä¬ÈÏÑ­ÖĞÏß
+float average_point = 80.0f;
+float moveMidLine = 0.0f;
+enum track_type_e track_type = TRACK_MID;
 
+static uint8 s_road_width_inited = 0;
 
-//½«±ßÏß¸³Öµ¸øÑ­¼£¸ú×ÙÏß
-
-//³µÔÚÖĞĞÄÊ±£¬×óÏßÎª25£¬È¡ÖµÎªH/2
-void switch_trackline(void){
-    if(track_type == TRACK_MID){
-        for(int i = 0; i < MT9V03X_H;i++){
-            //trackline[i] = centerline[i];//Ñ­ÖĞÏß
-            trackline[i] = center_line[i]-moveMidLine;//Ñ­ÖĞÏß
-        }
-    }
-    if(track_type == TRACK_LEFT){
-        for(int i = 0; i < MT9V03X_H;i++){
-            //trackline[i] = (leftside[i] + pix_per_meter) > 187 ? 187 : (int16)(leftside[i] + 0.2 * pix_per_meter);//Ñ­×óÏß£¬×óÏßÓ¦ÏòÓÒ²àÆ«ÒÆµÀÂ·¿í¶ÈÒ»°ë£¬¼´0.2Ã×¶ÔÓ¦µÄÏñËØÊı
-            trackline[i] = (l_border[i] + 1.96*pix_per_meter) > 160 ? 160 : (int16)(l_border[i] + 1.96 * pix_per_meter);
-        }
-    }
-    if(track_type == TRACK_RIGHT){
-        for(int i = 0; i < MT9V03X_H;i++){
-            //trackline[i] = ((rightside[i]) - pix_per_meter) < 0 ? 0 : (int16)(rightside[i] - 0.2 * pix_per_meter);//Ñ­×óÏß£¬ÓÒÏßÓ¦Ïò×ó²àÆ«ÒÆ
-            trackline[i] = ((r_border[i]) - 2.25*pix_per_meter) < 0 ? 0 : (int16)(r_border[i] - 2.25 * pix_per_meter);//Ñ­×óÏß£¬ÓÒÏßÓ¦Ïò×ó²àÆ«ÒÆ
-
-        }
-    }
-}
-
-void get_average_point(void){
-    for(int i = 69;i>=59;i--){
-        average_point +=center_line[i] ;
-    }
-    average_point = average_point/10;
-}
-
-//-------------------------------------------------------------------------------------------------------------------
-//  º¯Êı¹¦ÄÜ£ºÑ¡ÔñÑ­Ïß·½Ê½£¨Ñ°×óÏß£¬Ñ°ÓÒÏß£¬Ñ°ÖĞÏß£©
-//  ²ÎÊı£ºTRACK_LEFT £ºÑ°×óÏß¡ªTRACK_LEFT £¬Ñ°ÖĞÏß-TRACK_MID £¬ Ñ°ÓÒÏß-TRACK_RIGHT, ²»Ñ²Ïß£¬¶æ»ú°ÚÕı¡¢²îËÙ°ÚÕı¡¢×ßÖ±Ïß-TRACK_FORWARD
-//  ·µ»ØÖµ£ºvoid
-//-------------------------------------------------------------------------------------------------------------------
-void choose_tracktype (enum track_type_e TRACK_TYPE)
+// åˆå§‹åŒ–é€è§†åŠè·¯å®½ç»éªŒæ›²çº¿ï¼ˆé¡¶éƒ¨çª„ã€åº•éƒ¨å®½ï¼Œå¹¶åœ¨ç›´é“è¿è¡Œä¸­è‡ªåŠ¨æ…¢é€Ÿè‡ªæ ¡å‡†ï¼‰
+void track_init_road_width(void)
 {
+    for(int i = 0; i < MT9V03X_H; i++)
+    {
+        // è¡Œ 0 -> çº¦ 14 pxï¼Œè¡Œ 127 -> çº¦ 62 px
+        road_half_width[i] = 14.0f + (48.0f * (float)i) / (float)(MT9V03X_H - 1);
+    }
+    s_road_width_inited = 1;
+}
 
+// åœ¨æ­£å¸¸åŒè¾¹çº¿å‡æœ‰æ•ˆä¸”æ— ç‰¹æ®Šå…ƒç´ æ—¶ï¼Œæ…¢é€Ÿè‡ªé€‚åº”æ›´æ–°æ¯ä¸€è¡Œçš„çœŸå®é€è§†åŠè·¯å®½
+void track_update_road_width(void)
+{
+    if(!s_road_width_inited)
+    {
+        track_init_road_width();
+    }
+
+    if(CIRCLE_FLAG_L != FLAG_0 || CIRCLE_FLAG_R != FLAG_0 ||
+       CIRCLE_FLAG_CROSS != FLAG_0 || BIZHANG_FLAG != 0)
+    {
+        return;
+    }
+
+    int start_y = (int)hightest + 6;
+    if(start_y < 15) start_y = 15;
+
+    for(int i = start_y; i < MT9V03X_H - 2; i++)
+    {
+        if(ImageSide[i][0] > border_min + 3 && ImageSide[i][1] < border_max - 3 &&
+           ImageSide[i][1] > ImageSide[i][0] + 10)
+        {
+            float meas_half = 0.5f * (float)(ImageSide[i][1] - ImageSide[i][0]);
+            // ä»…æ¥å—ä¸å½“å‰ä¼°è®¡åå·®åˆç†çš„æµ‹é‡å€¼ï¼Œé¿å…å¶å‘å¹²æ‰°æ±¡æŸ“åŠå®½è¡¨
+            if(meas_half >= 8.0f && meas_half <= 74.0f &&
+               fabsf(meas_half - road_half_width[i]) < 14.0f)
+            {
+                road_half_width[i] = 0.96f * road_half_width[i] + 0.04f * meas_half;
+            }
+        }
+    }
+}
+
+static uint8 clamp_col(float x)
+{
+    if(x < 0.0f) return 0;
+    if(x > (float)(MT9V03X_W - 1)) return (uint8)(MT9V03X_W - 1);
+    return (uint8)(x + 0.5f);
+}
+
+// å°†æœ¬å¸§æœ€æ–°è¾¹çº¿/ä¸­çº¿è½¬æ¢ä¸ºå¾ªè¿¹è·Ÿè¸ªçº¿ï¼ˆä¿®å¤åŸç‰ˆå®šå¸¸æ•°åç§»ä¸ >160 è¶Šç•Œ Bugï¼‰
+void switch_trackline(void)
+{
+    if(!s_road_width_inited)
+    {
+        track_init_road_width();
+    }
+
+    if(track_type == TRACK_MID)
+    {
+        for(int i = 0; i < MT9V03X_H; i++)
+        {
+            trackline[i] = clamp_col((float)center_line[i] - moveMidLine);
+        }
+    }
+    else if(track_type == TRACK_LEFT)
+    {
+        for(int i = 0; i < MT9V03X_H; i++)
+        {
+            trackline[i] = clamp_col((float)ImageSide[i][0] + road_half_width[i] - moveMidLine);
+        }
+    }
+    else if(track_type == TRACK_RIGHT)
+    {
+        for(int i = 0; i < MT9V03X_H; i++)
+        {
+            trackline[i] = clamp_col((float)ImageSide[i][1] - road_half_width[i] - moveMidLine);
+        }
+    }
+}
+
+void get_average_point(void)
+{
+    float sum = 0.0f;
+    for(int i = 69; i >= 60; i--)
+    {
+        sum += (float)center_line[i];
+    }
+    average_point = sum * 0.1f;
+}
+
+void choose_tracktype(enum track_type_e TRACK_TYPE)
+{
     track_type = TRACK_TYPE;
-
 }

@@ -1,305 +1,211 @@
-/*
- * PID.c
- *
- *  Created on: 2024Äê4ÔÂ6ÈÕ
- *      Author: Lenovo
- */
 #include "zf_common_headfile.h"
-//typedef unsigned char uint8;
 
-float kp_m = 1.15;//2.65  13.4
-float kd_m = 13;
-float E,EC;
-//¶æ»úpid¿ØÖÆº¯Êı
-float getServoOutput(float Target, float Measure)
- {
-    float error;
-     E=0,EC=0;
-    static float err_last;
-    error = Target-Measure;
-    E  = error;
-    //tft180_show_float(0, 0, E, 2, 3);
-    EC = error - err_last;
-    float Kp,Kd,output;
+// æ¨¡ç³Š PD èˆµæœºå‚æ•°ï¼ˆæ”¯æŒ UI å®æ—¶è°ƒèŠ‚ï¼‰
+float kp_m = 1.65f;     // åŠ¨æ€æœ€å¤§ Kp
+float kd_m = 6.50f;     // åŠ¨æ€æœ€å¤§ Kdï¼ˆé€‚é… 20ms èˆµæœºå‘¨æœŸï¼‰
+float E = 0.0f;
+float EC = 0.0f;
 
+static float s_err_last = 0.0f;
+static float s_ec_filtered = 0.0f;
+static uint8 s_pid_inited = 0;
 
-    //kp_mÎª¶¯Ì¬µÄKp×î´óÖµ£¬kd_mÎª¶¯Ì¬µÄ×î´óKdÖµ
-//    kp_m = 11.8;   //11.8
-//    kd_m = 0  ; //13
-
-    Kp = KP_Fuzzy(E,EC);
-    Kd = Kd_Fuzzy(EC) ;
-
-    output = -( Kp*E+Kd*(EC) );
-    err_last = error;
-    if(output>50) output = 50;
-    if(output<-50) output = -50;
-
-    return -output;
-
-
- }
-
-//ÕâÊÇÄ£ºıKPµÄ³ÌĞò£¬ÊäÈëµÄ²ÎÊıÎªE£¨Îó²îerr£©ºÍEC£¨errµÄ²åÖµ£¬¼°Î¢·Ö£¬err-last_err£©£¬·µ»ØµÄ²ÎÊıÎª¶¯Ì¬µÄKP£¬È»ºó´øÈëÆÕÍ¨µÄPID¼ÆËã³ÌĞòÊ¹ÓÃ
-
-//Ê¹ÓÃµÄÄ£ºıPID³ÌĞò£¬ÓĞ¼¸¸öÌØÊâ²½Öè£¬ÊäÈëµÄ²ÎÊıEÎªerr£¬ECÎªerrµÄÎ¢·Ö£¬¼´Õâ´ÎµÄerr¼õÈ¥ÉÏ´ÎµÄerr
-float KP_Fuzzy(float E,float EC)
+void servo_pid_reset(void)
 {
-
-    int rule_p[7][7]=
-    {
-        { 6 , 5 , 4 , 4 , 3 , 0 , 0},//-36
-        { 6 , 4 , 3 , 3 , 2 , 0 , 0},//-24
-        { 4 , 3 , 2 , 1 , 0 , 1 , 2},//-12
-        { 2 , 1 , 1 , 0 , 1 , 1 , 2},//0
-        { 2 , 1 , 0 , 1 , 2 , 3 , 4},//12
-        { 0 , 0 , 2 , 3 , 3 , 4 , 6},//24
-        { 0 , 1 , 3 , 4 , 4 , 5 , 6},//36
-    };//Ä£ºı¹æÔò±í P
-
-
-
-    uint8 i2;
-    /*ÊäÈëÁ¿PÓïÑÔÖµÌØÕ÷µã*/
-    float EFF[7]={-50,-30,-12,0,12,30,50};//-20 -12 -3 0
-    /*ÊäÈëÁ¿DÓïÑÔÖµÌØÕ÷µã*/
-    float DFF[7]={-25,-15,-6,0,6,15,25};
-    /*Êä³öÁ¿UÓïÑÔÖµÌØÕ÷µã(¸ù¾İÈüµÀÀàĞÍÑ¡Ôñ²»Í¬µÄÊä³öÖµ)*/
-    float UFF[7];
-
-    for(i2=0;i2<7;i2++)
-        UFF[i2]=kp_m/6*i2;
-
-
-    float U=0;  /*Æ«²î,Æ«²îÎ¢·ÖÒÔ¼°Êä³öÖµµÄ¾«È·Á¿*/
-    float PF[2]={0},DF[2]={0},UF[4]={0};
-    /*Æ«²î,Æ«²îÎ¢·ÖÒÔ¼°Êä³öÖµµÄÁ¥Êô¶È*/
-    int Pn=0,Dn=0,Un[4]={0};
-    float t1=0,t2=0,t3=0,t4=0,temp1=0,temp2=0;
-    /*Á¥Êô¶ÈµÄÈ·¶¨*/
-    /*¸ù¾İPDµÄÖ¸¶¨ÓïÑÔÖµ»ñµÃÓĞĞ§Á¥Êô¶È*/
-    if(E>EFF[0] && E<EFF[6])
-    {
-        if(E<=EFF[1])
-        {
-            Pn=-2;
-            PF[0]=(EFF[1]-E)/(EFF[1]-EFF[0]);
-        }
-        else if(E<=EFF[2])
-        {
-            Pn=-1;
-            PF[0]=(EFF[2]-E)/(EFF[2]-EFF[1]);
-        }
-        else if(E<=EFF[3])
-        {
-            Pn=0;
-            PF[0]=(EFF[3]-E)/(EFF[3]-EFF[2]);
-        }
-        else if(E<=EFF[4])
-        {
-            Pn=1;
-            PF[0]=(EFF[4]-E)/(EFF[4]-EFF[3]);
-        }
-        else if(E<=EFF[5])
-        {
-            Pn=2;
-            PF[0]=(EFF[5]-E)/(EFF[5]-EFF[4]);
-        }
-        else if(E<=EFF[6])
-        {
-            Pn=3;
-            PF[0]=(EFF[6]-E)/(EFF[6]-EFF[5]);
-        }
-    }
-
-    else if(E<=EFF[0])
-    {
-        Pn=-2;/*  ??? */
-        PF[0]=1;
-    }
-    else if(E>=EFF[6])
-    {
-        Pn=3;
-        PF[0]=0;
-    }
-
-    PF[1]=1-PF[0];
-
-
-    //ÅĞ¶ÏDµÄÁ¥Êô¶È
-    if(EC>DFF[0]&&EC<DFF[6])
-    {
-        if(EC<=DFF[1])
-        {
-            Dn=-2;
-            DF[0]=(DFF[1]-EC)/(DFF[1]-DFF[0]);
-        }
-        else if(EC<=DFF[2])
-        {
-            Dn=-1;
-            DF[0]=(DFF[2]-EC)/(DFF[2]-DFF[1]);
-        }
-        else if(EC<=DFF[3])
-        {
-            Dn=0;
-            DF[0]=(DFF[3]-EC)/(DFF[3]-DFF[2]);
-        }
-        else if(EC<=DFF[4])
-        {
-            Dn=1;
-            DF[0]=(DFF[4]-EC)/(DFF[4]-DFF[3]);
-        }
-        else if(EC<=DFF[5])
-        {
-            Dn=2;
-            DF[0]=(DFF[5]-EC)/(DFF[5]-DFF[4]);
-        }
-        else if(EC<=DFF[6])
-        {
-            Dn=3;
-            DF[0]=(DFF[6]-EC)/(DFF[6]-DFF[5]);
-        }
-    }
-    //²»ÔÚ¸ø¶¨µÄÇø¼äÄÚ
-    else if (EC<=DFF[0])
-    {
-        Dn=-2;
-        DF[0]=1;
-    }
-    else if(EC>=DFF[6])
-    {
-        Dn=3;
-        DF[0]=0;
-    }
-
-    DF[1]=1-DF[0];
-
-    /*Ê¹ÓÃÎó²î·¶Î§ÓÅ»¯ºóµÄ¹æÔò±írule[7][7]*/
-    /*Êä³öÖµÊ¹ÓÃ13¸öÁ¥Êôº¯Êı,ÖĞĞÄÖµÓÉUFF[7]Ö¸¶¨*/
-    /*Ò»°ã¶¼ÊÇËÄ¸ö¹æÔòÓĞĞ§*/
-    Un[0]=rule_p[Pn+2][Dn+2];
-    Un[1]=rule_p[Pn+3][Dn+2];
-    Un[2]=rule_p[Pn+2][Dn+3];
-    Un[3]=rule_p[Pn+3][Dn+3];
-
-    if(PF[0]<=DF[0])    //ÇóĞ¡
-        UF[0]=PF[0];
-    else
-        UF[0]=DF[0];
-    if(PF[1]<=DF[0])
-        UF[1]=PF[1];
-    else
-        UF[1]=DF[0];
-    if(PF[0]<=DF[1])
-        UF[2]=PF[0];
-    else
-        UF[2]=DF[1];
-    if(PF[1]<=DF[1])
-        UF[3]=PF[1];
-    else
-        UF[3]=DF[1];
-    /*Í¬Á¥Êôº¯ÊıÊä³öÓïÑÔÖµÇó´ó*/
-    if(Un[0]==Un[1])
-    {
-        if(UF[0]>UF[1])
-            UF[1]=0;
-        else
-            UF[0]=0;
-    }
-    if(Un[0]==Un[2])
-    {
-        if(UF[0]>UF[2])
-            UF[2]=0;
-        else
-            UF[0]=0;
-    }
-    if(Un[0]==Un[3])
-    {
-        if(UF[0]>UF[3])
-            UF[3]=0;
-        else
-            UF[0]=0;
-    }
-    if(Un[1]==Un[2])
-    {
-        if(UF[1]>UF[2])
-            UF[2]=0;
-        else
-            UF[1]=0;
-    }
-    if(Un[1]==Un[3])
-    {
-        if(UF[1]>UF[3])
-            UF[3]=0;
-        else
-            UF[1]=0;
-    }
-    if(Un[2]==Un[3])
-    {
-        if(UF[2]>UF[3])
-            UF[3]=0;
-        else
-            UF[2]=0;
-    }
-    t1=UF[0]*UFF[Un[0]];
-    t2=UF[1]*UFF[Un[1]];
-    t3=UF[2]*UFF[Un[2]];
-    t4=UF[3]*UFF[Un[3]];
-    temp1=t1+t2+t3+t4;
-    temp2=UF[0]+UF[1]+UF[2]+UF[3];//Ä£ºıÁ¿Êä³ö
-    if(temp2!=0)
-        U=temp1/temp2;
-    else {
-        U=0;
-    }
-//    temp1=PF[0]*UFF[Un[0]]+PF[1]*UFF[Un[1]]+PF[0]*UFF[Un[2]]+PF[1]*UFF[Un[3]]+DF[0]*UFF[Un[0]]+DF[0]*UFF[Un[1]]+DF[1]*UFF[Un[2]]+DF[0]*UFF[Un[3]];
-//    U=temp1;
-    return U;
+    s_err_last = 0.0f;
+    s_ec_filtered = 0.0f;
+    s_pid_inited = 0;
+    E = 0.0f;
+    EC = 0.0f;
 }
 
-
-//ÏÂÃæÊÇÄ£ºıKDµÄ³ÌĞò£¬Ê¹ÓÃµÄÎªÒ»½×µÄ£¬ÊäÈëµÄ²ÎÊıÎªEC£¨err-last_err£©£¬·µ»ØµÄÎª¶¯Ì¬µÄKD
-
-int rule_d[7] = { 6 , 5 , 3 , 2 , 3 , 5 , 6};//Ä£ºı¹æÔò±í D
-float Kd_Fuzzy(float EC)
+// èˆµæœºæ¨¡ç³Š PD æ§åˆ¶å‡½æ•°
+// ç¬¦å·çº¦å®šï¼šTarget â‰ˆ 80, Measure = åŠ æƒä¸­çº¿ X (0=å·¦, 160=å³)
+//   ä¸­çº¿åå·¦ (Measure < Target) -> error > 0 -> è¿”å›æ­£å€¼ -> duty_servo_init + pwm_servo (å·¦è½¬)
+//   ä¸­çº¿åå³ (Measure > Target) -> error < 0 -> è¿”å›è´Ÿå€¼ -> duty_servo_init + pwm_servo (å³è½¬)
+float getServoOutput(float Target, float Measure)
 {
-    float out=0;
-    uint8 i=0;
-    float degree_left = 0,degree_right = 0;
-    uint8 degree_left_index = 0,degree_right_index = 0;
-    float DFF[7]={-25,-15,-6,0,6,15,25};
-    float UFF[7];
+    float error = Target - Measure;
+    float raw_ec = 0.0f;
 
-    for(i=0;i<7;i++)
-            UFF[i]=kd_m/6*i;
-
-    if(EC<DFF[0])
+    if(!s_pid_inited)
     {
-        degree_left = 1;
-        degree_right = 0;
-        degree_left_index = 0;
+        s_err_last = error;
+        s_ec_filtered = 0.0f;
+        s_pid_inited = 1;
     }
-    else if (EC>DFF[6]) {
-        degree_left = 1;
-        degree_right = 0;
-        degree_left_index = 6;
+    else
+    {
+        raw_ec = error - s_err_last;
+        // è½»åº¦ä¸€é˜¶ä½é€šæ»¤é™¤å•åƒç´ é‡åŒ–æŠ–åŠ¨ï¼Œé˜²æ­¢é«˜é€Ÿç›´é“èˆµæœºé«˜é¢‘æŠ½åŠ¨
+        s_ec_filtered = 0.70f * raw_ec + 0.30f * s_ec_filtered;
     }
-    else {
-        for(i=0;i<6;i++)
+
+    E  = error;
+    EC = s_ec_filtered;
+
+    float Kp = KP_Fuzzy(E, EC);
+    float Kd = Kd_Fuzzy(EC);
+
+    // é€Ÿåº¦è‡ªé€‚åº”é˜»å°¼è¡¥å¿ï¼šè½¦é€Ÿè¶Šé«˜é€‚å½“æé«˜é˜»å°¼ï¼ŒæŠ‘åˆ¶é«˜é€Ÿç›´é“ç”»é¾™ä¸å…¥å¼¯è¶…è°ƒ
+    float avg_spd = 0.5f * (speed_left + speed_right);
+    float spd_damping = 1.0f;
+    if(avg_spd > 18.0f)
+    {
+        spd_damping = 1.0f + 0.03f * (avg_spd - 18.0f);
+        if(spd_damping > 1.45f) spd_damping = 1.45f;
+    }
+
+    float output = Kp * E + (Kd * spd_damping) * EC;
+    s_err_last = error;
+
+    if(output > 50.0f)  output = 50.0f;
+    if(output < -50.0f) output = -50.0f;
+
+    return output;
+}
+
+// æ¨¡ç³Š KPï¼šä¿®å¤åŸç‰ˆä¸­å¿ƒåŒºé—´ rule_p[3][3]=0 å¯¼è‡´ç›´é“é›¶æ¢å¤åŠ›"ç”»é¾™"çš„ç¼ºé™·
+float KP_Fuzzy(float err, float ec)
+{
+    static const int rule_p[7][7] =
+    {
+        { 6 , 6 , 5 , 5 , 4 , 3 , 3 }, // -45
+        { 6 , 5 , 4 , 4 , 3 , 2 , 2 }, // -25
+        { 5 , 4 , 3 , 3 , 2 , 2 , 3 }, // -10
+        { 3 , 2 , 2 , 2 , 2 , 2 , 3 }, //   0 (ä¸­å¿ƒä¿åº• Kp = 2/6 * kp_mï¼Œæœç»ç›´é“æ¼‚ç§»)
+        { 3 , 2 , 2 , 3 , 3 , 4 , 5 }, // +10
+        { 2 , 2 , 3 , 4 , 4 , 5 , 6 }, // +25
+        { 3 , 3 , 4 , 5 , 5 , 6 , 6 }, // +45
+    };
+
+    static const float EFF[7] = {-45.0f, -25.0f, -10.0f, 0.0f, 10.0f, 25.0f, 45.0f};
+    static const float DFF[7] = {-20.0f, -12.0f,  -5.0f, 0.0f,  5.0f, 12.0f, 20.0f};
+    float UFF[7];
+    uint8 i2;
+
+    for(i2 = 0; i2 < 7; i2++)
+    {
+        UFF[i2] = (kp_m / 6.0f) * (float)i2;
+    }
+
+    float PF[2] = {0.0f, 0.0f};
+    float DF[2] = {0.0f, 0.0f};
+    float UF[4] = {0.0f, 0.0f, 0.0f, 0.0f};
+    int Pn = 0, Dn = 0;
+    int Un[4] = {0, 0, 0, 0};
+
+    // E éš¶å±åº¦åŒºé—´æ˜ å°„ï¼ˆç¡®ä¿ Pn+2 ä¸ Pn+3 å§‹ç»ˆåœ¨ [0, 6] åˆæ³•èŒƒå›´å†…ï¼‰
+    if(err <= EFF[0])
+    {
+        Pn = -2;
+        PF[0] = 1.0f;
+    }
+    else if(err >= EFF[6])
+    {
+        Pn = 3;
+        PF[0] = 0.0f;
+    }
+    else if(err <= EFF[1]) { Pn = -2; PF[0] = (EFF[1] - err) / (EFF[1] - EFF[0]); }
+    else if(err <= EFF[2]) { Pn = -1; PF[0] = (EFF[2] - err) / (EFF[2] - EFF[1]); }
+    else if(err <= EFF[3]) { Pn =  0; PF[0] = (EFF[3] - err) / (EFF[3] - EFF[2]); }
+    else if(err <= EFF[4]) { Pn =  1; PF[0] = (EFF[4] - err) / (EFF[4] - EFF[3]); }
+    else if(err <= EFF[5]) { Pn =  2; PF[0] = (EFF[5] - err) / (EFF[5] - EFF[4]); }
+    else                   { Pn =  3; PF[0] = (EFF[6] - err) / (EFF[6] - EFF[5]); }
+    PF[1] = 1.0f - PF[0];
+
+    // EC éš¶å±åº¦åŒºé—´æ˜ å°„
+    if(ec <= DFF[0])
+    {
+        Dn = -2;
+        DF[0] = 1.0f;
+    }
+    else if(ec >= DFF[6])
+    {
+        Dn = 3;
+        DF[0] = 0.0f;
+    }
+    else if(ec <= DFF[1]) { Dn = -2; DF[0] = (DFF[1] - ec) / (DFF[1] - DFF[0]); }
+    else if(ec <= DFF[2]) { Dn = -1; DF[0] = (DFF[2] - ec) / (DFF[2] - DFF[1]); }
+    else if(ec <= DFF[3]) { Dn =  0; DF[0] = (DFF[3] - ec) / (DFF[3] - DFF[2]); }
+    else if(ec <= DFF[4]) { Dn =  1; DF[0] = (DFF[4] - ec) / (DFF[4] - DFF[3]); }
+    else if(ec <= DFF[5]) { Dn =  2; DF[0] = (DFF[5] - ec) / (DFF[5] - DFF[4]); }
+    else                  { Dn =  3; DF[0] = (DFF[6] - ec) / (DFF[6] - DFF[5]); }
+    DF[1] = 1.0f - DF[0];
+
+    Un[0] = rule_p[Pn + 2][Dn + 2];
+    Un[1] = rule_p[Pn + 3][Dn + 2];
+    Un[2] = rule_p[Pn + 2][Dn + 3];
+    Un[3] = rule_p[Pn + 3][Dn + 3];
+
+    UF[0] = (PF[0] <= DF[0]) ? PF[0] : DF[0];
+    UF[1] = (PF[1] <= DF[0]) ? PF[1] : DF[0];
+    UF[2] = (PF[0] <= DF[1]) ? PF[0] : DF[1];
+    UF[3] = (PF[1] <= DF[1]) ? PF[1] : DF[1];
+
+    // åŒè¾“å‡ºè¯­è¨€å€¼å–å¤§
+    for(int a = 0; a < 4; a++)
+    {
+        for(int b = a + 1; b < 4; b++)
         {
-            if(EC>=DFF[i]&&EC<DFF[i+1])
+            if(Un[a] == Un[b])
             {
-                degree_left = (float)(DFF[i+1] - EC)/(DFF[i+1] - DFF[i]);
-                degree_right = 1 - degree_left;
-                degree_left_index = i;
-                degree_right_index = i+1;
+                if(UF[a] > UF[b]) UF[b] = 0.0f;
+                else              UF[a] = 0.0f;
+            }
+        }
+    }
+
+    float num = UF[0] * UFF[Un[0]] + UF[1] * UFF[Un[1]]
+              + UF[2] * UFF[Un[2]] + UF[3] * UFF[Un[3]];
+    float den = UF[0] + UF[1] + UF[2] + UF[3];
+
+    return (den > 1e-6f) ? (num / den) : UFF[2];
+}
+
+// ä¸€é˜¶æ¨¡ç³Š KD
+int rule_d[7] = { 6, 5, 3, 2, 3, 5, 6 };
+
+float Kd_Fuzzy(float ec)
+{
+    static const float DFF[7] = {-20.0f, -12.0f, -5.0f, 0.0f, 5.0f, 12.0f, 20.0f};
+    float UFF[7];
+    uint8 i;
+
+    for(i = 0; i < 7; i++)
+    {
+        UFF[i] = (kd_m / 6.0f) * (float)i;
+    }
+
+    float degree_left = 0.0f, degree_right = 0.0f;
+    uint8 idx_l = 0, idx_r = 0;
+
+    if(ec <= DFF[0])
+    {
+        degree_left = 1.0f;
+        idx_l = 0;
+        idx_r = 0;
+    }
+    else if(ec >= DFF[6])
+    {
+        degree_left = 1.0f;
+        idx_l = 6;
+        idx_r = 6;
+    }
+    else
+    {
+        for(i = 0; i < 6; i++)
+        {
+            if(ec >= DFF[i] && ec < DFF[i + 1])
+            {
+                degree_left  = (DFF[i + 1] - ec) / (DFF[i + 1] - DFF[i]);
+                degree_right = 1.0f - degree_left;
+                idx_l = i;
+                idx_r = i + 1;
                 break;
             }
         }
     }
 
-    out = UFF[rule_d[degree_left_index]]*degree_left+UFF[rule_d[degree_right_index]]*degree_right;
-
-    return out;
+    return UFF[rule_d[idx_l]] * degree_left + UFF[rule_d[idx_r]] * degree_right;
 }
-

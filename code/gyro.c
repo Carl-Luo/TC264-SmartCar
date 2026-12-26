@@ -1,249 +1,220 @@
 #include "gyro.h"
 #include "math.h"
-//ËÄÔªËØ·¨ÍÓÂÝÒÇ×ËÌ¬½âËã
-extern int16 imu660ra_gyro_x, imu660ra_gyro_y, imu660ra_gyro_z;                                // ÈýÖáÍÓÂÝÒÇÊý¾Ý
+
+// IMU660RA é»˜è®¤é‡ç¨‹ï¼ˆå‚è§ zf_device_imu660ra.hï¼‰ï¼š
+//   é™€èžºä»ª Â±2000 dps -> 16.4 LSB/(Â°/s)
+//   åŠ é€Ÿåº¦ Â±8g       -> 4096.0 LSB/g
+#define IMU_GYRO_SENSITIVITY    (16.4f)
+#define IMU_ACC_SENSITIVITY     (4096.0f)
+#define IMU_GYRO_Z_DEADZONE_DPS (0.35f)     // é™æ­¢é›¶æ¼‚æ­»åŒºï¼ˆÂ°/sï¼‰
+#define IMU_DELTA_T             (0.005f)    // 5ms å›ºå®šç§¯åˆ†æ­¥é•¿ï¼ˆ200Hzï¼Œç”± CPU1 5ms å®šæ—¶ä¸­æ–­é©±åŠ¨ï¼‰
+
+#define new_weight              (0.35f)
+#define old_weight              (0.65f)
+
+#ifndef PI
+#define PI                      (3.14159265358979f)
+#endif
+
+extern int16 imu660ra_gyro_x, imu660ra_gyro_y, imu660ra_gyro_z;
 extern int16 imu660ra_acc_x,  imu660ra_acc_y,  imu660ra_acc_z;
-#define new_weight           0.35f
-#define old_weight           0.65f
 
-float X_Zero = 0.7 ;
-float Y_Zero = 2.6 ;
+float X_Zero = 0.7f;
+float Y_Zero = 2.6f;
 
-double  Attitude_Angel_X = 0.0000;  //¿¨¶ûÂüÂË²¨£¬zÖá»ý·ÖÖµ
+double Attitude_Angel_X = 0.0;
 
-float yaw_math[500];
-int FLAG = 0;
+float values[6] = {0};
+float GyroOffset_Xgyro = 0.0f;
+float GyroOffset_Ygyro = 0.0f;
+float GyroOffset_Zgyro = 0.0f;
+float GyroOffset_Xacc  = 0.0f;
+float GyroOffset_Yacc  = 0.0f;
+float GyroOffset_Zacc  = 0.0f;
 
-//ÈýÖáÁãµãX=-1.1 Y=4.6
-#define mpu_acc_x imu_acc_x
-#define mpu_acc_y imu_acc_y
-#define mpu_acc_z imu_acc_z
-#define mpu_gyro_x imu_gyro_x
-#define mpu_gyro_y imu_gyro_y
-#define mpu_gyro_z imu_gyro_z
-float values[6];
-float GyroOffset_Xgyro = 0;
-float GyroOffset_Ygyro = 0;
-float GyroOffset_Zgyro = 0;
-float GyroOffset_Xacc = 0;
-float GyroOffset_Yacc = 0;
-float GyroOffset_Zacc = 0;
-float yaw1;
-int ring=0;
-float yaw_last;
-float yaw1_obstacle;//Óöµ½ÕÏ°­µÚÒ»´ÎÏÔÊ¾µÄyawÖµ
+float yaw = 0.0f, pitch = 0.0f, roll = 0.0f;
+float yaw1 = 0.0f;              // è¿žç»­æ— è·³å˜ç§¯åˆ†åèˆªè§’ï¼ˆå•ä½ï¼šÂ°ï¼‰
+float gyro_z_dps = 0.0f;        // Zè½´è§’é€Ÿåº¦ï¼ˆå•ä½ï¼šÂ°/sï¼‰
+float yaw1_obstacle = 0.0f;
+uint8 gyro_is_active = 0;
+
+int ring = 0;
+float yaw_last = 0.0f;
+
+static float I_ex = 0.0f, I_ey = 0.0f, I_ez = 0.0f;
+static float Q_info_q0 = 1.0f, Q_info_q1 = 0.0f, Q_info_q2 = 0.0f, Q_info_q3 = 0.0f;
+static float param_Kp = 2.0f;   // åŠ é€Ÿåº¦è®¡ä¿®æ­£æ¯”ä¾‹å¢žç›Šï¼ˆMahonyæ ‡å‡†é‡çº§ï¼‰
+static float param_Ki = 0.005f; // åŠ é€Ÿåº¦è®¡ä¿®æ­£ç§¯åˆ†å¢žç›Š
 
 float My_sqrt(float number)
 {
-    long i;
-    float x, y;
-    const float f = 1.5F;
-    float my_sqrt_reciprocal;
-
-    x = number * 0.5F;
-    y = number;
-    i = * ( long * ) &y;
-    i = 0x5f3759df - ( i >> 1 );
-
-    y = * ( float * ) &i;
-    y = y * ( f - ( x * y * y ) );
-    y = y * ( f - ( x * y * y ) );
-
-    my_sqrt_reciprocal = y;
-
-    return number * my_sqrt_reciprocal;
+    if(number <= 0.0f) return 0.0f;
+    return sqrtf(number);
 }
 
-//Å£¶Ùµü´ú·¨¿ìËÙ¼ÆËã 1.0/sqrt(x)ÄæÆ½·½¸ù
 float InvSqrt(float x)
 {
-    float xhalf = 0.5f * x;
-    int i = * (int* ) & x;  // get bits for floating VALUE
-    i = 0x5f375a86- (i>>1); // gives initial guess y0
-    x = * (float* )&i;      // convert bits BACK to float
-    x = x * (1.5f - xhalf * x * x); // Newton step, repeating increases accuracy
-    return x;
+    if(x <= 1e-12f) return 0.0f;
+    return 1.0f / sqrtf(x);
 }
+
 void gyroOffsetInit(void)
 {
+    float sum_gx = 0.0f, sum_gy = 0.0f, sum_gz = 0.0f;
+    const uint16_t samples = 200;
 
-    for (uint16_t i = 0; i < 100; ++i)
+    for(uint16_t i = 0; i < samples; ++i)
     {
-        imu660ra_get_gyro();    // »ñÈ¡ÍÓÂÝÒÇ½ÇËÙ¶È
-        imu660ra_get_acc();     //»ñÈ¡ÍÓÂÝÒÇ¼ÓËÙ¶È
-        GyroOffset_Xgyro += imu660ra_gyro_x;
-        GyroOffset_Ygyro += imu660ra_gyro_y;
-        GyroOffset_Zgyro += imu660ra_gyro_z;
-//        GyroOffset_Xacc += imu660ra_acc_x;
-//        GyroOffset_Yacc += imu660ra_acc_y;
-//        GyroOffset_Zacc += imu660ra_acc_z;
-//        systick_delay_ms(5);    // ×î´ó 1Khz
+        imu660ra_get_gyro();
+        imu660ra_get_acc();
+        sum_gx += (float)imu660ra_gyro_x;
+        sum_gy += (float)imu660ra_gyro_y;
+        sum_gz += (float)imu660ra_gyro_z;
+        system_delay_ms(2);
     }
 
-    GyroOffset_Xgyro /= 100;
-    GyroOffset_Ygyro /= 100;
-    GyroOffset_Zgyro /= 100;
-//    GyroOffset_Xacc /= 100;
-//    GyroOffset_Yacc /= 100;
-//    GyroOffset_Zacc /= 100;
+    GyroOffset_Xgyro = sum_gx / (float)samples;
+    GyroOffset_Ygyro = sum_gy / (float)samples;
+    GyroOffset_Zgyro = sum_gz / (float)samples;
 
+    // å¤ä½å§¿æ€ä¸Žç§¯åˆ†åèˆªçŠ¶æ€
+    Q_info_q0 = 1.0f;
+    Q_info_q1 = 0.0f;
+    Q_info_q2 = 0.0f;
+    Q_info_q3 = 0.0f;
+    I_ex = I_ey = I_ez = 0.0f;
+    yaw = pitch = roll = 0.0f;
+    yaw1 = 0.0f;
+    yaw_last = 0.0f;
+    gyro_z_dps = 0.0f;
+    ring = 0;
+    gyro_is_active = 0;
 }
 
 void IMU_getValues(void)
 {
+    static float lastaccel[3] = {0.0f, 0.0f, 1.0f};
+    const float deg2rad = PI / 180.0f;
 
+    imu660ra_get_gyro();
+    imu660ra_get_acc();
 
-    imu660ra_get_gyro();    // »ñÈ¡ÍÓÂÝÒÇ½ÇËÙ¶È
-    imu660ra_get_acc();     //»ñÈ¡ÍÓÂÝÒÇ¼ÓËÙ¶È
-    static float lastaccel[3]= {0,0,0};
-    int i;
-//    values[0] = ((float)icm20602_acc_x/2048) * new_weight + lastaccel[0] * old_weight;       //Á¿³Ì16g
-//    values[1] = ((float)icm20602_acc_y/2048) * new_weight + lastaccel[1] * old_weight;
-//    values[2] = ((float)icm20602_acc_z/2048) * new_weight + lastaccel[2] * old_weight;
-//    values[0] = ((float)icm20602_acc_x - GyroOffset_Xacc) * new_weight + lastaccel[0] * old_weight;
-//    values[1] = ((float)icm20602_acc_y - GyroOffset_Yacc) * new_weight + lastaccel[1] * old_weight;
-//    values[2] = ((float)icm20602_acc_z - GyroOffset_Zacc) * new_weight + lastaccel[2] * old_weight;
-        values[0] = ((float)imu660ra_acc_x) * new_weight + lastaccel[0] * old_weight;
-        values[1] = ((float)imu660ra_acc_y) * new_weight + lastaccel[1] * old_weight;
-        values[2] = ((float)imu660ra_acc_z) * new_weight + lastaccel[2] * old_weight;
-    for(i=0; i<3; i++)
+    // åŠ é€Ÿåº¦è®¡è½¬æ¢ä¸º g å¹¶åšä¸€é˜¶ä½Žé€š
+    values[0] = ((float)imu660ra_acc_x / IMU_ACC_SENSITIVITY) * new_weight + lastaccel[0] * old_weight;
+    values[1] = ((float)imu660ra_acc_y / IMU_ACC_SENSITIVITY) * new_weight + lastaccel[1] * old_weight;
+    values[2] = ((float)imu660ra_acc_z / IMU_ACC_SENSITIVITY) * new_weight + lastaccel[2] * old_weight;
+    lastaccel[0] = values[0];
+    lastaccel[1] = values[1];
+    lastaccel[2] = values[2];
+
+    // é™€èžºä»ªæ‰£é™¤é›¶åå¹¶é™¤ä»¥çµæ•åº¦ 16.4 LSB/(Â°/s)
+    float gx_dps = ((float)imu660ra_gyro_x - GyroOffset_Xgyro) / IMU_GYRO_SENSITIVITY;
+    float gy_dps = ((float)imu660ra_gyro_y - GyroOffset_Ygyro) / IMU_GYRO_SENSITIVITY;
+    float gz_dps = ((float)imu660ra_gyro_z - GyroOffset_Zgyro) / IMU_GYRO_SENSITIVITY;
+
+    if(fabsf(gz_dps) < IMU_GYRO_Z_DEADZONE_DPS)
     {
-        lastaccel[i] = values[i];
+        gz_dps = 0.0f;
+    }
+    else if(fabsf(gz_dps) > 3.0f)
+    {
+        gyro_is_active = 1;
     }
 
-//    values[3] = ((float)icm20602_gyro_x - GyroOffset_Xdata) * PI / 180 / 16.4f;            //Á¿³Ì2000dps
-//    values[4] = ((float)icm20602_gyro_y - GyroOffset_Ydata) * PI / 180 / 16.4f;
-//    values[5] = ((float)icm20602_gyro_z - GyroOffset_Zdata) * PI / 180 / 16.4f;
-    values[3] = ((float)imu660ra_gyro_x - GyroOffset_Xgyro) * PI / 180;
-    values[4] = ((float)imu660ra_gyro_y - GyroOffset_Ygyro) * PI / 180;
-    values[5] = ((float)imu660ra_gyro_z - GyroOffset_Zgyro) * PI / 180;
+    gyro_z_dps = gz_dps;
 
-    //
+    // è½¬ä¸º rad/s ä¾›å››å…ƒæ•°è§£ç®—
+    values[3] = gx_dps * deg2rad;
+    values[4] = gy_dps * deg2rad;
+    values[5] = gz_dps * deg2rad;
 }
 
-#define delta_T      0.005f  //5ms¼ÆËãÒ»´Î
-
-float I_ex, I_ey, I_ez;  // Îó²î»ý·Ö
-float Q_info_q0=1,Q_info_q1=0,Q_info_q2=0,Q_info_q3=0;  // È«¾ÖËÄÔªÊý
-float yaw,pitch,roll; //Å·À­½Ç
-float param_Kp = 50.0;//50.0;   // ¼ÓËÙ¶È¼Æ(´ÅÁ¦¼Æ)µÄÊÕÁ²ËÙÂÊ±ÈÀýÔöÒæ50
-float param_Ki = 0.20;   //ÍÓÂÝÒÇÊÕÁ²ËÙÂÊµÄ»ý·ÖÔöÒæ 0.2
 void my_get_gyro(void)
 {
     imu660ra_get_gyro();
-    roll=imu660ra_gyro_x;
-    pitch=imu660ra_gyro_y ;
-    yaw  =imu660ra_gyro_z ;
+    roll  = (float)imu660ra_gyro_x / IMU_GYRO_SENSITIVITY;
+    pitch = (float)imu660ra_gyro_y / IMU_GYRO_SENSITIVITY;
+    yaw   = (float)imu660ra_gyro_z / IMU_GYRO_SENSITIVITY;
 }
 
-//ÀûÓÃËÄÔªÊý·¨¶ÔÍÓÂÝÒÇÊý¾Ý½øÐÐ×ËÌ¬½âËã
- void IMU_AHRSupdate_noMagnetic(float gx, float gy, float gz, float ax, float ay, float az)
+// Mahony æ— ç£åŠ›è®¡å››å…ƒæ•°å§¿æ€è§£ç®—ï¼ˆä¿®å¤åŽŸç‰ˆé‡å¤äºŒæ¬¡ç§¯åˆ†åŠé¡ºåºè¦†ç›– Bugï¼‰
+void IMU_AHRSupdate_noMagnetic(float gx, float gy, float gz, float ax, float ay, float az)
 {
-    float halfT = 0.5 * delta_T;
-    float vx, vy, vz;    //µ±Ç°µÄ»úÌå×ø±êÏµÉÏµÄÖØÁ¦µ¥Î»ÏòÁ¿
-    float ex, ey, ez;    //ËÄÔªÊý¼ÆËãÖµÓë¼ÓËÙ¶È¼Æ²âÁ¿ÖµµÄÎó²î
+    float halfT = 0.5f * IMU_DELTA_T;
     float q0 = Q_info_q0;
     float q1 = Q_info_q1;
     float q2 = Q_info_q2;
     float q3 = Q_info_q3;
-    float q0q0 = q0 * q0;
-    float q0q1 = q0 * q1;
-    float q0q2 = q0 * q2;
 
-    float q1q1 = q1 * q1;
+    float acc_sq = ax * ax + ay * ay + az * az;
+    if(acc_sq > 1e-6f)
+    {
+        float inv_norm = InvSqrt(acc_sq);
+        ax *= inv_norm;
+        ay *= inv_norm;
+        az *= inv_norm;
 
-    float q1q3 = q1 * q3;
-    float q2q2 = q2 * q2;
-    float q2q3 = q2 * q3;
-    float q3q3 = q3 * q3;
+        float vx = 2.0f * (q1 * q3 - q0 * q2);
+        float vy = 2.0f * (q0 * q1 + q2 * q3);
+        float vz = q0 * q0 - q1 * q1 - q2 * q2 + q3 * q3;
 
+        float ex = ay * vz - az * vy;
+        float ey = az * vx - ax * vz;
+        float ez = ax * vy - ay * vx;
 
-    //¶Ô¼ÓËÙ¶ÈÊý¾Ý½øÐÐ¹éÒ»»¯ µÃµ½µ¥Î»¼ÓËÙ¶È
-     float norm = InvSqrt(ax*ax + ay*ay + az*az);
-     ax = ax * norm;
-     ay = ay * norm;
-     az = az * norm;
-     vx = 2*(q1q3 - q0q2);
-     vy = 2*(q0q1 + q2q3);
-     vz = q0q0 - q1q1 - q2q2 + q3q3;
-     ex = ay * vz - az * vy;
-     ey = az * vx - ax * vz;
-     ez = ax * vy - ay * vx;
-     //ÓÃ²æ³ËÎó²îÀ´×öPIÐÞÕýÍÓÂÝÁãÆ«£¬
-     //Í¨¹ýµ÷½Ú param_Kp£¬param_Ki Á½¸ö²ÎÊý£¬
-     //¿ÉÒÔ¿ØÖÆ¼ÓËÙ¶È¼ÆÐÞÕýÍÓÂÝÒÇ»ý·Ö×ËÌ¬µÄËÙ¶È¡£
-   I_ex += delta_T * ex;   // integral error scaled by Ki
-   I_ey += delta_T * ey;
-   I_ez += delta_T * ez;
+        I_ex += IMU_DELTA_T * ex;
+        I_ey += IMU_DELTA_T * ey;
+        I_ez += IMU_DELTA_T * ez;
 
-   gx = gx+ param_Kp*ex + param_Ki*I_ex;
-   gy = gy+ param_Kp*ey + param_Ki*I_ey;
-   gz = gz+ param_Kp*ez + param_Ki*I_ez;
-           //ËÄÔªÊýÎ¢·Ö·½³Ì£¬ÆäÖÐhalfTÎª²âÁ¿ÖÜÆÚµÄ1/2£¬gx gy gzÎªÍÓÂÝÒÇ½ÇËÙ¶È£¬ÒÔÏÂ¶¼ÊÇÒÑÖªÁ¿£¬ÕâÀïÊ¹ÓÃÁËÒ»½×Áú¸ç¿âËþÇó½âËÄÔªÊýÎ¢·Ö·½³Ì
-               q0 = q0 + (-q1*gx - q2*gy - q3*gz)*halfT;
-               q1 = q1 + ( q0*gx + q2*gz - q3*gy)*halfT;
-               q2 = q2 + ( q0*gy - q1*gz + q3*gx)*halfT;
-               q3 = q3 + ( q0*gz + q1*gy - q2*gx)*halfT;
-               float delta_2=(2*halfT*gx)*(2*halfT*gx)+(2*halfT*gy)*(2*halfT*gy)+(2*halfT*gz)*(2*halfT*gz);
-//               // ÕûºÏËÄÔªÊýÂÊ    ËÄÔªÊýÎ¢·Ö·½³Ì  ËÄÔªÊý¸üÐÂËã·¨£¬¶þ½×±Ï¿¨·¨
-               q0 = (1-delta_2/8)*q0 + (-q1*gx - q2*gy - q3*gz)*halfT;
-               q1 = (1-delta_2/8)*q1 + (q0*gx + q2*gz - q3*gy)*halfT;
-               q2 = (1-delta_2/8)*q2 + (q0*gy - q1*gz + q3*gx)*halfT;
-               q3 = (1-delta_2/8)*q3 + (q0*gz + q1*gy - q2*gx)*halfT;
-               // normalise quaternion
-               norm = InvSqrt(q0*q0 + q1*q1 + q2*q2 + q3*q3);
-               Q_info_q0 = q0 * norm;
-               Q_info_q1 = q1 * norm;
-               Q_info_q2 = q2 * norm;
-               Q_info_q3 = q3 * norm;
+        gx += param_Kp * ex + param_Ki * I_ex;
+        gy += param_Kp * ey + param_Ki * I_ey;
+        gz += param_Kp * ez + param_Ki * I_ez;
+    }
 
+    // å•æ¬¡äºŒé˜¶æ¯•å¡æ³•åŒæ­¥æ›´æ–°å››å…ƒæ•°ï¼ˆä½¿ç”¨æ—§ q0..q3 è®¡ç®—ï¼Œç»ä¸é‡å¤å åŠ ï¼‰
+    float delta_2 = (2.0f * halfT * gx) * (2.0f * halfT * gx)
+                  + (2.0f * halfT * gy) * (2.0f * halfT * gy)
+                  + (2.0f * halfT * gz) * (2.0f * halfT * gz);
+    float scale = 1.0f - delta_2 * 0.125f;
+
+    float q0_new = scale * q0 + (-q1 * gx - q2 * gy - q3 * gz) * halfT;
+    float q1_new = scale * q1 + ( q0 * gx + q2 * gz - q3 * gy) * halfT;
+    float q2_new = scale * q2 + ( q0 * gy - q1 * gz + q3 * gx) * halfT;
+    float q3_new = scale * q3 + ( q0 * gz + q1 * gy - q2 * gx) * halfT;
+
+    float q_sq = q0_new * q0_new + q1_new * q1_new + q2_new * q2_new + q3_new * q3_new;
+    if(q_sq > 1e-12f)
+    {
+        float q_inv = InvSqrt(q_sq);
+        Q_info_q0 = q0_new * q_inv;
+        Q_info_q1 = q1_new * q_inv;
+        Q_info_q2 = q2_new * q_inv;
+        Q_info_q3 = q3_new * q_inv;
+    }
 }
- void IMU_quaterToEulerianAngles(void)
- {
-     IMU_getValues();
-     IMU_AHRSupdate_noMagnetic( values[3],  values[4],  values[5],  values[0], values[1],  values[2]);
 
-     float q0 = Q_info_q0;
-     float q1 = Q_info_q1;
-     float q2 = Q_info_q2;
-     float q3 = Q_info_q3;
+void IMU_quaterToEulerianAngles(void)
+{
+    IMU_getValues();
+    IMU_AHRSupdate_noMagnetic(values[3], values[4], values[5], values[0], values[1], values[2]);
 
-     //ÍÓÂÝÒÇ°²×°ÎÊÌâ£¬½«XÖáÓëYÖáËù¶ÁÊý¾Ý»¥»»
-    roll = atan2(2*q2*q3 + 2*q0*q1, -2*q1*q1 - 2*q2*q2 + 1) * 180/PI; // ÍÓÂÝÒÇ¼ÆËãµÄrollÖµ,XÖá
-    pitch = asin(-2*q1*q3 + 2*q0*q2) * 180/PI; // ÍÓÂÝÒÇ¼ÆËãµÄpitchÖµ£¬YÖá
-    yaw = atan2(2*q1*q2 + 2*q0*q3, -2*q2*q2 - 2*q3*q3 + 1) * 180/PI; // yaw£¬ZÖá
-//                  roll = atan2(2*q2*q3 + 2*q0*q1, q0*q0-q1*q1-q2*q2+q3*q3) * 180/PI; // ÍÓÂÝÒÇ¼ÆËãµÄrollÖµ,XÖá
-//                  pitch = asin(-2*q1*q3 -4*q0*q2) * 180/PI; // ÍÓÂÝÒÇ¼ÆËãµÄpitchÖµ£¬YÖá
-//                  yaw = atan2(2*q1*q2 + 4*q0*q3, q0*q0+q1*q1-q2*q2-q3*q3) * 180/PI; // yaw£¬ZÖá
-//                  yaw_math[FLAG] = yaw;
-//                  FLAG++;
+    float q0 = Q_info_q0;
+    float q1 = Q_info_q1;
+    float q2 = Q_info_q2;
+    float q3 = Q_info_q3;
 
-    if(roll > 0)
-    {
-        roll = 180-roll;
-    }
-    else if(roll <0)
-    {
-        roll = -(180+roll);
-    }
-     if(yaw > 0)
-     {
-         yaw = 180-yaw;
-     }
-     else if(yaw <0)
-     {
-         yaw = -(180+yaw);
-     }
+    float sin_p = -2.0f * (q1 * q3 - q0 * q2);
+    if(sin_p > 1.0f) sin_p = 1.0f;
+    if(sin_p < -1.0f) sin_p = -1.0f;
 
-      if(yaw_last>=120&&yaw<=-120)ring++;
-      if(yaw_last<=-120&&yaw>=120)ring--;
-      yaw_last=yaw;
-      yaw1=(yaw+360*ring)/24.6; //zangleµÄ·¶Î§Îª -180 µ½180¶È   zangle1ÎÞ·¶Î§ÏÞÖÆ
+    roll  = atan2f(2.0f * (q2 * q3 + q0 * q1), 1.0f - 2.0f * (q1 * q1 + q2 * q2)) * (180.0f / PI);
+    pitch = asinf(sin_p) * (180.0f / PI);
+    yaw   = atan2f(2.0f * (q1 * q2 + q0 * q3), 1.0f - 2.0f * (q2 * q2 + q3 * q3)) * (180.0f / PI);
 
-///                  printf("%f,%f,%f\n",roll,pitch,yaw1);
-//                   tft180_show_int(0,78,roll,4);
-//                   tft180_show_int(0,93,pitch,4);
-//                   tft180_show_int(0,108,yaw,4);
-//                   printf("%f,%f,%f,%f,%f,%f\n", values[0],values[1],values[2],values[3],values[4],values[5]);
+    // çœŸå®žç‰©ç†å•ä½çš„è¿žç»­ç§¯åˆ†åèˆªè§’ï¼ˆå•ä½ï¼šÂ°ï¼Œæ¯ 5ms ç²¾ç¡®ç§¯åˆ†ä¸€æ¬¡ï¼Œç§»é™¤åŽŸç‰ˆ /24.6 ç»éªŒå‡‘æ•°ï¼‰
+    yaw1 += gyro_z_dps * IMU_DELTA_T;
 
- }
+    if(yaw_last >= 120.0f && yaw <= -120.0f) ring++;
+    if(yaw_last <= -120.0f && yaw >= 120.0f) ring--;
+    yaw_last = yaw;
+}

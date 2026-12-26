@@ -1,9 +1,9 @@
 
 #include "cycle.h"
 //-------------------------------------------------------------------------------------------------------------------
-//  º¯Êı¹¦ÄÜ£ºÊ¶±ğÓÒ»·µº¹ÕµãÏÂÓÒÏßĞ±ÂÊ
-//  ²ÎÊı£ºvoid
-//  ·µ»ØÖµ£ºuint8 slope(Ğ±ÂÊ)
+//  å‡½æ•°åŠŸèƒ½ï¼šè¯†åˆ«å³ç¯å²›æ‹ç‚¹ä¸‹å³çº¿æ–œç‡
+//  å‚æ•°ï¼švoid
+//  è¿”å›å€¼ï¼šuint8 slope(æ–œç‡)
 //-------------------------------------------------------------------------------------------------------------------
 //int huandao_slope(void){
 //  static int error_flag=0;
@@ -17,10 +17,10 @@
 //    else{
 //        error_flag=0;
 //    }
-//    if(error_flag>=error_time){//Á¬Ğø5´ÎÅĞ¶Ï¹Õµã´æÔÚ
+//    if(error_flag>=error_time){//è¿ç»­5æ¬¡åˆ¤æ–­æ‹ç‚¹å­˜åœ¨
 //
 //           int point_y=(corner_y+MT9V03X_H-1)/2;
-//           if(abs(abs(rightline[corner_y]-rightline[point_y])-abs(rightline[MT9V03X_H-1]-rightline[point_y]))<5){//ºá×ø±ê²îÖ®²îĞ¡ÓÚãÚÖµ5£¨¿Éµ÷£©
+//           if(abs(abs(rightline[corner_y]-rightline[point_y])-abs(rightline[MT9V03X_H-1]-rightline[point_y]))<5){//æ¨ªåæ ‡å·®ä¹‹å·®å°äºé˜™å€¼5ï¼ˆå¯è°ƒï¼‰
 //               int piont_x=rightline[point_y];
 //               return slope=(point_y-corner_y)/(piont_x-corner_x);
 //           }
@@ -32,687 +32,513 @@
 //        return slope;
 //    }
 //}
-//ÔªËØ½øĞĞ±êÖ¾Î»
+// å…ƒç´ è¿›è¡Œæ ‡å¿—ä½
 boolean some_is_on = 0;
 boolean l_cycle_is_on = 0;
 boolean r_cycle_is_on = 0;
 boolean ramp_is_on = 0;
 boolean cross_is_on = 0;
 
-
-float cycle_speed = 14;
+float cycle_speed = 15.0f;
 int po_speed = 20;
 
-void judge_some_on(){
-    if(l_cycle_is_on||r_cycle_is_on||ramp_is_on||cross_is_on){
-        some_is_on=1;
+void judge_some_on(void)
+{
+    if(l_cycle_is_on || r_cycle_is_on || ramp_is_on || cross_is_on)
+    {
+        some_is_on = 1;
     }
-    else{
-        some_is_on=0;
+    else
+    {
+        some_is_on = 0;
     }
 }
+
 int time = 0;
-int judgeRight;
-int judgeLeft;
-int continuityLeft;
-int lostLineR;
-int lostLineL;
-int judgeRarc;
-int judgeLarc;
+int judgeRight = 0;
+int judgeLeft = 0;
+int continuityLeft = 0;
+int lostLineR = 0;
+int lostLineL = 0;
+int judgeRarc = 0;
+int judgeLarc = 0;
 int num = 0;
-int alreadysao=0;
+int alreadysao = 0;
 int servo_flag = 1;
 int sum_speed_flag = 0;
 int sum_po_flag = 0;
 
-enum Flag_e CIRCLE_FLAG_R=FLAG_0;//ÓÒ»·µº±êÖ¾Î»
+enum Flag_e CIRCLE_FLAG_R = FLAG_0; // å³ç¯å²›æ ‡å¿—ä½
+enum Flag_e CIRCLE_FLAG_L = FLAG_0; // å·¦ç¯å²›æ ‡å¿—ä½
 
-float abs_float_lai(float x){
-    if(x<0)x=-x;
-    return x;
-}
-/*-------------------------------------------------------------------------------------------------------------------
-  @brief     Ê¶±ğÓÒ»·µº±êÖ¾Î»
-  @param     void
-  @return    void
-  Sample     circleFlagCheckR();
-  @note      flag2 :»·µº×´Ì¬2(1 :±êÖ¾Î»¼¤»î£¬Ñ°×óÏß£¨×¼±¸Èë»·£©; 0£º±êÖ¾Î»Î´¼¤»î)
-             flag3 :»·µº×´Ì¬3(1 :±êÖ¾Î»¼¤»î£¬Ñ°ÓÒÏß£¨¿ªÊ¼Èë»·£©; 0£º±êÖ¾Î»Î´¼¤»î)
-             flag4 :»·µº×´Ì¬4(1 :±êÖ¾Î»¼¤»î£¬Ñ°ÖĞÏß£¨Èë»·£©; 0£º±êÖ¾Î»Î´¼¤»î)
-             flag5 :»·µº×´Ì¬5(1 :±êÖ¾Î»¼¤»î£¬Ñ°ÓÒÏß£¨×¼±¸³ö»·£©; 0£º±êÖ¾Î»Î´¼¤»î)
-             flag6 :»·µº×´Ì¬6(1 :±êÖ¾Î»¼¤»î£¬Ñ°×óÏß£¨³ö»·£© ;0£º±êÖ¾Î»Î´¼¤»î)
-             flag7 :»·µº×´Ì¬7(1 :±êÖ¾Î»¼¤»î£¬Ñ°ÖĞÏß£¨Àë¿ª»·µºÔªËØ£¬»·µº½áÊø£©; 0£º±êÖ¾Î»Î´¼¤»î)£¨ĞèÔÚÍâ²¿½«flag1-7ÇåÁã£©
--------------------------------------------------------------------------------------------------------------------*/
-void circleFlagCheckR (uint8 highest,uint8 data_stastics_l)
+// ç¯å²›é™€èºä»ªåèˆªè§’é”šç‚¹ï¼ˆä¿è¯è§’åº¦é”ä¸é‡Œç¨‹åŒæºååŒï¼‰
+static float s_circle_r_entry_yaw = 0.0f;
+static float s_circle_l_entry_yaw = 0.0f;
+
+float abs_float_lai(float x)
 {
+    return (x < 0.0f) ? -x : x;
+}
+
+// ç»Ÿä¸€ç¯å²›çŠ¶æ€æœºè¾…åŠ©é€»è¾‘ï¼šå•æºé‡Œç¨‹ + é™€èºä»ªåèˆªè§’åŒé” + å…¨ç¨‹è§†è§‰é—­ç¯ï¼ˆæ— ç›²æ‰“èˆµæœºï¼‰
+static float circle_odom_avg(void)
+{
+    return 0.5f * (sum_left + sum_right);
+}
+
+/*-------------------------------------------------------------------------------------------------------------------
+  @brief     è¯†åˆ«å³ç¯å²›æ ‡å¿—ä½ï¼ˆé™€èºä»ªåèˆªè§’ + å•æºç¼–ç å™¨é‡Œç¨‹åŒé”ï¼Œå…¨ç¨‹ä¿ç•™è§†è§‰é—­ç¯ï¼‰
+-------------------------------------------------------------------------------------------------------------------*/
+void circleFlagCheckR(uint8 highest, uint16 data_stastics_l)
+{
+    static int r_detect_cnt = 0;
+    static int r_exit_cnt = 0;
     uint8 guaiyou = 0;
-    int shang_dian = ImageSide[3][0];
-    judgeRight= Monotonicity_Change_Right(120, 60);//ÅĞ¶ÏÓÒ±ß½ç·¶Î§ÄÚÊÇ·ñÓĞµ¥µ÷Í»±äµã£¬ÓĞÔòjudgeRight != 0
-    judgeLeft=Monotonicity_Change_Left(120,20);
-    lostLineL=lostLeftLine(58, 68);
-    lostLineR=lostRightLine(40,60);
-    judgeLarc =RoundaboutGetArc(ImageSide,1,3,&guaiyou);
-//    tft180_show_int(0, 42, judgeLeft, 3);
-//    tft180_show_int(0, 60, judgeRight, 3);
-//    tft180_show_int(0, 80, lostLineL, 3);
-//    tft180_show_int(0, 100, lostLineR, 3);
-    if (CIRCLE_FLAG_L==FLAG_0&&CIRCLE_FLAG_R==FLAG_0&&CIRCLE_FLAG_CROSS==FLAG_0&&BIZHANG_FLAG==0)
+
+    int shang_dian = ImageSide[15][0];
+    judgeRight = Monotonicity_Change_Right(118, 55);
+    judgeLeft  = Monotonicity_Change_Left(118, 25);
+    lostLineL  = lostLeftLine(58, 72);
+    lostLineR  = lostRightLine(40, 62);
+    judgeLarc  = RoundaboutGetArc(ImageSide, 1, 3, &guaiyou);
+
+    if(CIRCLE_FLAG_L == FLAG_0 && CIRCLE_FLAG_R == FLAG_0 &&
+       CIRCLE_FLAG_CROSS == FLAG_0 && BIZHANG_FLAG == 0)
     {
-
-        if (judgeRight != 0&&lostLineL==0&&judgeLeft==0&&highest<=1&& shang_dian<=70&&data_stastics_l>=120&&judgeLarc ==0)
+        // å·¦è¾¹çº¿å®Œæ•´è¿ç»­ï¼Œå³è¾¹çº¿å­˜åœ¨ä¸‹æ‹ç‚¹ä¸”å…¶å‰æ–¹ä¸¢çº¿ï¼Œè§†é‡å……è¶³
+        if(judgeRight != 0 && lostLineL == 0 && judgeLeft == 0 &&
+           highest <= 28 && shang_dian <= 75 && data_stastics_l >= 80 && judgeLarc == 0)
         {
-            if(lostLineR=lostRightLine(judgeRight-15,judgeRight-5)==1)time++;
-
+            if(lostRightLine(judgeRight - 15, judgeRight - 5) == 1)
+            {
+                r_detect_cnt++;
+            }
+            else
+            {
+                r_detect_cnt = 0;
+            }
         }
         else
         {
-            time = 0;
+            r_detect_cnt = 0;
         }
-        if (time == 1)
+
+        if(r_detect_cnt >= 2)
         {
-            CIRCLE_FLAG_R=FLAG_2; //Èç¹ûÅĞ¶Ï×óÁ¬Ğø£¬ÓÒ±ßÏÂ½ÇÓĞµ¥µ÷ĞÔ±ä»»Á¬ĞøÎå¸öµã£¬½øÈë»·µº×´Ì¬2Ñ°×óÏß
+            CIRCLE_FLAG_R = FLAG_2;
+            r_cycle_is_on = 1;
+            r_detect_cnt = 0;
+            r_exit_cnt = 0;
+            s_circle_r_entry_yaw = yaw1;
+            odometry_reset();
+            sum_speed_flag = 1;
+            servo_flag = 1;
+            servo_steer_bias = 0.0f;
             pix_per_meter = 20;
-            time = 0;
+        }
+        return;
+    }
+
+    float odom = circle_odom_avg();
+    float dyaw = abs_float_lai(yaw1 - s_circle_r_entry_yaw);
+
+    if(CIRCLE_FLAG_R == FLAG_2)
+    {
+        // å‡†å¤‡å…¥ç¯ï¼šå…ˆå¾ªå¹²å‡€å·¦ä¾§ç›´å¢™ï¼Œå¾…å³å²›è§’å‡ºç°ä¸”é‡Œç¨‹èµ°è¿‡å…¥å£ç›´æ®µååˆ‡å…¥å…¥ç¯
+        sum_speed_flag = 1;
+        servo_flag = 1;
+        servo_steer_bias = 0.0f;
+        lostLineR  = lostRightLine(54, 78);
+        judgeRight = Monotonicity_Change_Right(75, 15);
+
+        if((lostLineR == 1 && judgeRight != 0 && odom >= 650.0f) || odom >= 1800.0f)
+        {
+            CIRCLE_FLAG_R = FLAG_3;
+            odometry_reset();
+            s_circle_r_entry_yaw = yaw1;
+            pix_per_meter = 24;
         }
     }
-    if (CIRCLE_FLAG_R==FLAG_1)
+    else if(CIRCLE_FLAG_R == FLAG_3)
     {
+        // å¼€å§‹å…¥ç¯ï¼šä¿æŒè§†è§‰é—­ç¯ï¼ˆå¾ªå³çº¿ï¼‰ï¼Œä»…åœ¨å³ä¾§å°šå¤„äºå¤§å¼€å£æ—¶å åŠ æ¸©å’Œå³åè¾…åŠ©ï¼Œé¿å…ç›²æ‰“ç”©é£
+        sum_speed_flag = 1;
+        servo_flag = 1;
+        lostLineR = lostRightLine(45, 75);
+        servo_steer_bias = (lostLineR == 1) ? -12.0f : -4.0f;
 
-        //½øÈë×´Ì¬1£¬ÅĞ¶ÏÊÇ·ñ½øÈë×´Ì¬2£¨Èë»·Ç°×¼±¸½×¶Î£©±£³ÖÑ°×óÏß
-
-        lostLineR = lostRightLine(20, 10);
-        //tft180_show_int(0, 32, lostLineR, 3);
-        judgeRight = Monotonicity_Change_Right(100, 20);
-        if (lostLineR == 1 && judgeRight != 0)
+        uint8 entered = 0;
+        if(gyro_is_active)
         {
-            time++;
+            if((dyaw >= 42.0f && odom >= 500.0f) || odom >= 3500.0f) entered = 1;
         }
         else
         {
-          time=0;
+            if(odom >= 1400.0f) entered = 1;
         }
-        if (time == 1)
+
+        if(entered)
         {
-            CIRCLE_FLAG_R=FLAG_2;//½øÈë×´Ì¬2Ñ°×óÏß£¨×¼±¸Èë»·£©
-            pix_per_meter = 35;
-            time = 0;
+            CIRCLE_FLAG_R = FLAG_4;
+            odometry_reset();
+            servo_steer_bias = 0.0f;
+            r_exit_cnt = 0;
+            pix_per_meter = 20;
         }
     }
-    if (CIRCLE_FLAG_R==FLAG_2)
+    else if(CIRCLE_FLAG_R == FLAG_4)
     {
+        // ç¯å†…å·¡èˆªï¼šç”¨é™€èºä»ªåèˆªè§’ï¼ˆ>= 215Â° æ‰è§£é”å‡ºå£æ£€æµ‹ï¼‰+ é‡Œç¨‹é”æ­»ï¼Œé˜²æ­¢æå‰å‡ºç¯
+        sum_speed_flag = 1;
+        servo_flag = 1;
+        servo_steer_bias = 0.0f;
 
-//        Target_L = 0;
-//        Target_R = 0;
-        lostLineR=lostRightLine(78,54);
-        judgeRight= Monotonicity_Change_Right(70, 10);//ÅĞ¶ÏÓÒ±ß½ç·¶Î§ÄÚÊÇ·ñÓĞµ¥µ÷Í»±äµã£¬ÓĞÔòjudgeRight != 0
- //       lostLineR = lostRightLine(20, 3);
- //       int lostLineR2 =lostRightLine(30,21);
-//        if (lostLineR == 1&&lostLineR2==0)
-//        {
-//            time++;
-//        }
-//        else
-//        {
-//          time=0;
-//        }
-     //   tft180_show_int(60,0,judgeRight,5);
-     //   if(judgeRight!=0&&alreadysao==0){
-//            servo_flag=0;
-            sum_speed_flag=1;
-//            pwm_set_duty(S_MOTOR_PIN,duty_servo_init);
-    //        alreadysao=1;
-    //    }
-    //    if(alreadysao==1){
-    //        pwm_set_duty(S_MOTOR_PIN,duty_servo_init-50);
-    //        caculate_right();
-    //    }
-//        tft180_show_int(78,0,servo_flag,5);
-//        tft180_show_int(96,0,sum_speed_flag,5);
-//        tft180_show_int(96,30,alreadysao,5);
-       // tft180_show_int(96,60,sum_right,5);
-        if (lostLineR==1&&judgeRight!=0&&sum_right>=400)
+        uint8 exit_armed = gyro_is_active ? (dyaw >= 215.0f && odom >= 1000.0f) : (odom >= 3500.0f);
+        uint8 force_exit = gyro_is_active ? (dyaw >= 300.0f || odom >= 25000.0f) : (odom >= 7000.0f);
+
+        if(exit_armed)
         {
-            CIRCLE_FLAG_R=FLAG_3; //½øÈë×´Ì¬3£¨¿ªÊ¼Èë»·£©¿ªÊ¼Ñ°ÓÒÏß
-            sum_right=0;
-            sum_left=0;
-            servo_flag=1;
-            sum_speed_flag=0;
+            ROAD_END_ROW = 65;
+            judgeLeft = RoundaboutGetArc(ImageSide, 1, 3, &guaiyou);
+            ROAD_END_ROW = 10;
+            if(judgeLeft != 0) r_exit_cnt++;
+            else               r_exit_cnt = 0;
+        }
+        else
+        {
+            r_exit_cnt = 0;
+        }
 
-
-            pix_per_meter =27;
-            time = 0;
+        if(r_exit_cnt >= 1 || force_exit)
+        {
+            CIRCLE_FLAG_R = FLAG_5;
+            odometry_reset();
+            servo_steer_bias = 0.0f;
+            r_exit_cnt = 0;
+            pix_per_meter = 22;
         }
     }
-    if(CIRCLE_FLAG_R==FLAG_3){
-        //judgeLeft= Find_Left_Up_Point(80, 50);//ÅĞ¶Ï×óÉÏ½ÇÄÚÊÇ·ñÓĞµ¥µ÷Í»±äµã£¬ÓĞÔòjudgeRight != 0
+    else if(CIRCLE_FLAG_R == FLAG_5)
+    {
+        // å‡†å¤‡å‡ºç¯ï¼šä¿æŒè§†è§‰é—­ç¯ï¼ˆå¾ªå³çº¿åˆ‡å‘å‡ºç¯ï¼‰ï¼Œè¾…ä»¥è½»å¾®å³è½¬å€¾å‘é˜²æ­¢å›ç»•å…¥ç¯
+        sum_speed_flag = 1;
+        servo_flag = 1;
+        lostLineR = lostRightLine(45, 75);
+        servo_steer_bias = (lostLineR == 1) ? -10.0f : -3.0f;
 
-//        lostLineL = lostLeftLine(110,10);
-//        lostLineR =lostRightLine(30, 5);
-//        int lostLineR2 =lostRightLine(120, 110);
-        //judgeLeft != 0
-        servo_flag=0;
-        sum_speed_flag=1;
-
-      //  caculate_right();
-//        if ( (l_border[3]-l_border[125])>80&&lostLineL==0&&lostLineR==1&&lostLineR2==0)
-//                {
-//                    time++;
-//                }
-//                else
-//                {
-//                    time = 0;
-//                }
-//                if (time == 2)
-//                {
-//                    CIRCLE_FLAG_R=FLAG_4; //Èç¹ûÅĞ¶Ï×ó±ßÓĞµ¥µ÷ĞÔ±ä»»Á¬ĞøÎå¸öµã£¬½øÈë»·µº×´Ì¬4Ñ°ÖĞÏß
-//                    time = 0;
-//                    pix_per_meter=20;
-//                }
-            //  tft180_show_int(96,60,sum_right,5);
-              if (sum_right>=100)        pwm_set_duty(S_MOTOR_PIN,duty_servo_init-30);
-        if (sum_right>=670)
+        uint8 exited = gyro_is_active ? (odom >= 850.0f || dyaw >= 340.0f) : (odom >= 950.0f);
+        if(exited)
         {
-            CIRCLE_FLAG_R=FLAG_4;
-            sum_right=0;
-            sum_left=0;
-            servo_flag=1;
-            sum_speed_flag=0;
-            Mid = 155;
-            alreadysao=0;
-            pix_per_meter =20;
-            time = 0;
+            CIRCLE_FLAG_R = FLAG_6;
+            odometry_reset();
+            servo_steer_bias = 0.0f;
+            pix_per_meter = 22;
         }
     }
-    if(CIRCLE_FLAG_R==FLAG_4){
-        //lostLineL=lostLeftLine(30, 40);
+    else if(CIRCLE_FLAG_R == FLAG_6)
+    {
+        // å‡ºç¯ç›´é“è¿‡æ¸¡ï¼šå¾ªå·¦ä¾§ç›´å¢™ç›´è‡³é€šè¿‡å‡ºå£ç¼ºå£
+        sum_speed_flag = 1;
+        servo_flag = 1;
+        servo_steer_bias = 0.0f;
 
-      ROAD_END_ROW = 70;
-        judgeLeft = RoundaboutGetArc(ImageSide,1,3,&guaiyou);
-
-       // judgeLeft=Monotonicity_Change_Left(90, 50);
-      //  judgeLeft= Find_Left_Down_Point(70, 40);//ÅĞ¶Ï×óÏÂ½ÇÄÚÊÇ·ñÓĞµ¥µ÷Í»±äµã£¬ÓĞÔòjudgeRight != 0
-           if (judgeLeft!=0)
-                   {
-                       time++;
-                   }
-                   else
-                   {
-                       time = 0;
-                   }
-                   if (time == 1)
-                   {
-                       CIRCLE_FLAG_R=FLAG_5; //Èç¹ûÅĞ¶Ï×ó±ßÓĞµ¥µ÷ĞÔ±ä»»Á¬ĞøÎå¸öµã£¬½øÈë»·µº×´Ì¬5Ñ°ÓÒÏß
-                       pix_per_meter=24;
-                       time = 0;
-                       ROAD_END_ROW = 10;
-                   }
-    }
-    if(CIRCLE_FLAG_R==FLAG_5){
-//            judgeRight= Find_Right_Up_Point(60, 40);//ÅĞ¶ÏÓÒÉÏ½ÇÄÚÊÇ·ñÓĞµ¥µ÷Í»±äµã£¬ÓĞÔòjudgeRight != 0
-            //lostLineL = lostLeftLine(15, 25);
-            //lostLineR = lostRightLine(40, 20);
-//              if (lostLineL==0 && l_border[2]>75 && l_border[2]<95)
-//                      {
-//                          time++;
-//                      }
-//                      else
-//                      {
-//                          time = 0;
-//                      }
-//                      if (time == 4)
-//                      {
-//                          CIRCLE_FLAG_R=FLAG_6;
-//                          time = 0;
-//                      }
-        servo_flag=0;
-        sum_speed_flag=1;
-        pwm_set_duty(S_MOTOR_PIN,duty_servo_init-30);
-    //    caculate_right();
-        if (sum_right>=400)
+        if(odom >= 1000.0f)
         {
-            CIRCLE_FLAG_R=FLAG_6;
-            sum_right=0;
-            sum_left=0;
-            servo_flag=1;
-            sum_speed_flag=0;
-
-            alreadysao=0;
-            pix_per_meter =25;
-            time = 0;
-        }
-           }
-    if(CIRCLE_FLAG_R==FLAG_6){
-//               judgeRight= Find_Right_Up_Point(110, 80);//ÅĞ¶ÏÓÒÉÏ½ÇÄÚÊÇ·ñÓĞµ¥µ÷Í»±äµã£¬ÓĞÔòjudgeRight != 0
-//                 if (judgeRight != 0 )
-//                         {
-//                             time++;
-//                         }
-//                         else
-//                         {
-//                             time = 0;
-//                         }
-//                         if (time == 1)
-//                         {
-//                             CIRCLE_FLAG_R=FLAG_7;
-//                             time = 0;
-//                         }
-
-        sum_speed_flag=1;
-    //    pwm_set_duty(S_MOTOR_PIN,duty_servo_init-30);
-    //    caculate_right();
-        if (sum_right>=550)
-        {
-            CIRCLE_FLAG_R=FLAG_7;
-            sum_right=0;
-            sum_left=0;
-            servo_flag=1;
-            sum_speed_flag=0;
-
+            CIRCLE_FLAG_R = FLAG_7;
+            odometry_reset();
+            sum_speed_flag = 0;
             r_cycle_is_on = 0;
-            pix_per_meter =20;
-            time = 0;
+            pix_per_meter = 20;
         }
-             }
-}
-
-
-/*-------------------------------------------------------------------------------------------------------------------
-  @brief     ÓÒ»·µº²Ù×÷º¯Êı
-  @param     void
-  @return    void
-  Sample     circleR();
-  @note      flag7×´Ì¬½áÊøºó½«flag1-7ÇåÁã
--------------------------------------------------------------------------------------------------------------------*/
-void circleR(uint8 highest,uint8 data_stastics_r){
-    circleFlagCheckR( highest,data_stastics_r);
-    tft180_show_int(0, 16, CIRCLE_FLAG_R, 3);
-    if(CIRCLE_FLAG_R==FLAG_2){
-        choose_tracktype(TRACK_LEFT);                   //Ñ°×óÏß
-    }
-    else if(CIRCLE_FLAG_R==FLAG_3){
-        choose_tracktype(TRACK_RIGHT);                  //Ñ°ÓÒÏß
-    }
-    else if(CIRCLE_FLAG_R==FLAG_4){
-        choose_tracktype(TRACK_MID);                   //Ñ°ÖĞÏß
-    }
-    else if(CIRCLE_FLAG_R==FLAG_5){
-        choose_tracktype(TRACK_RIGHT);                    //Ñ°ÓÒÏß
-    }
-    else if(CIRCLE_FLAG_R==FLAG_6){
-           choose_tracktype(TRACK_LEFT);                    //Ñ°×óÏß
-    }
-    else if(CIRCLE_FLAG_R==FLAG_7){
-           choose_tracktype(TRACK_MID);                    //Ñ°ÖĞÏß
-           CIRCLE_FLAG_R=FLAG_0;
     }
 }
 
-
-enum Flag_e CIRCLE_FLAG_L=FLAG_0;//×ó»·µº±êÖ¾Î»
-/*-------------------------------------------------------------------------------------------------------------------
-  @brief     Ê¶±ğ×ó»·µº±êÖ¾Î»
-  @param     void
-  @return    void
-  Sample     circleFlagCheckL();
-  @note      flag2 :»·µº×´Ì¬2(1 :±êÖ¾Î»¼¤»î£¬Ñ°×óÏß£¨×¼±¸Èë»·£©; 0£º±êÖ¾Î»Î´¼¤»î)
-             flag3 :»·µº×´Ì¬3(1 :±êÖ¾Î»¼¤»î£¬Ñ°ÓÒÏß£¨¿ªÊ¼Èë»·£©; 0£º±êÖ¾Î»Î´¼¤»î)
-             flag4 :»·µº×´Ì¬4(1 :±êÖ¾Î»¼¤»î£¬Ñ°ÖĞÏß£¨Èë»·£©; 0£º±êÖ¾Î»Î´¼¤»î)
-             flag5 :»·µº×´Ì¬5(1 :±êÖ¾Î»¼¤»î£¬Ñ°ÓÒÏß£¨×¼±¸³ö»·£©; 0£º±êÖ¾Î»Î´¼¤»î)
-             flag6 :»·µº×´Ì¬6(1 :±êÖ¾Î»¼¤»î£¬Ñ°×óÏß£¨³ö»·£© ;0£º±êÖ¾Î»Î´¼¤»î)
-             flag7 :»·µº×´Ì¬7(1 :±êÖ¾Î»¼¤»î£¬Ñ°ÖĞÏß£¨Àë¿ª»·µºÔªËØ£¬»·µº½áÊø£©; 0£º±êÖ¾Î»Î´¼¤»î)£¨ĞèÔÚÍâ²¿½«flag1-7ÇåÁã£©
--------------------------------------------------------------------------------------------------------------------*/
-void circleFlagCheckL (uint8 highest,uint8 data_stastics_r)
+void circleR(uint8 highest, uint16 data_stastics_l)
 {
+    circleFlagCheckR(highest, data_stastics_l);
+
+    if(CIRCLE_FLAG_R == FLAG_2)      choose_tracktype(TRACK_LEFT);
+    else if(CIRCLE_FLAG_R == FLAG_3) choose_tracktype(TRACK_RIGHT);
+    else if(CIRCLE_FLAG_R == FLAG_4) choose_tracktype(TRACK_MID);
+    else if(CIRCLE_FLAG_R == FLAG_5) choose_tracktype(TRACK_RIGHT);
+    else if(CIRCLE_FLAG_R == FLAG_6) choose_tracktype(TRACK_LEFT);
+    else if(CIRCLE_FLAG_R == FLAG_7)
+    {
+        choose_tracktype(TRACK_MID);
+        servo_steer_bias = 0.0f;
+        CIRCLE_FLAG_R = FLAG_0;
+    }
+}
+
+/*-------------------------------------------------------------------------------------------------------------------
+  @brief     è¯†åˆ«å·¦ç¯å²›æ ‡å¿—ä½ï¼ˆé™€èºä»ªåèˆªè§’ + å•æºç¼–ç å™¨é‡Œç¨‹åŒé”ï¼Œå…¨ç¨‹ä¿ç•™è§†è§‰é—­ç¯ï¼‰
+-------------------------------------------------------------------------------------------------------------------*/
+void circleFlagCheckL(uint8 highest, uint16 data_stastics_r)
+{
+    static int l_detect_cnt = 0;
+    static int l_exit_cnt = 0;
     uint8 guaiyou = 0;
-    int shang_dian = ImageSide[3][1];
-    judgeLeft= Monotonicity_Change_Left(120, 60);//ÅĞ¶ÏÓÒ±ß½ç·¶Î§ÄÚÊÇ·ñÓĞµ¥µ÷Í»±äµã£¬ÓĞÔòjudgeRight != 0
-    judgeRight=Monotonicity_Change_Right(120,20);
-    lostLineR=lostRightLine(58, 68);
-    lostLineL=lostLeftLine(40,60);
-    judgeRarc = RoundaboutGetArc(ImageSide,2,3,&guaiyou);
-//    tft180_show_int(100, 42, judgeRight, 3);
-//    tft180_show_int(100, 60, judgeLeft, 3);
-//    tft180_show_int(100, 80, lostLineR, 3);
-//    tft180_show_int(100, 100, lostLineL, 3);
-    if (CIRCLE_FLAG_L==FLAG_0&&CIRCLE_FLAG_R==FLAG_0&&CIRCLE_FLAG_CROSS==FLAG_0&&BIZHANG_FLAG==0)
+
+    int shang_dian = ImageSide[15][1];
+    judgeLeft  = Monotonicity_Change_Left(118, 55);
+    judgeRight = Monotonicity_Change_Right(118, 25);
+    lostLineR  = lostRightLine(58, 72);
+    lostLineL  = lostLeftLine(40, 62);
+    judgeRarc  = RoundaboutGetArc(ImageSide, 2, 3, &guaiyou);
+
+    if(CIRCLE_FLAG_L == FLAG_0 && CIRCLE_FLAG_R == FLAG_0 &&
+       CIRCLE_FLAG_CROSS == FLAG_0 && BIZHANG_FLAG == 0)
     {
-
-        if (judgeLeft != 0&&lostLineR==0&&judgeRight==0&& highest<=1 && shang_dian>=90 &&data_stastics_r>=120&&judgeRarc ==0)
+        if(judgeLeft != 0 && lostLineR == 0 && judgeRight == 0 &&
+           highest <= 28 && shang_dian >= 85 && data_stastics_r >= 80 && judgeRarc == 0)
         {
-            if(lostLineL=lostLeftLine(judgeLeft-15,judgeLeft-5)==1)time++;
-
+            if(lostLeftLine(judgeLeft - 15, judgeLeft - 5) == 1)
+            {
+                l_detect_cnt++;
+            }
+            else
+            {
+                l_detect_cnt = 0;
+            }
         }
         else
         {
-            time = 0;
+            l_detect_cnt = 0;
         }
-        if (time == 1)
+
+        if(l_detect_cnt >= 2)
         {
-            CIRCLE_FLAG_L=FLAG_2; //Èç¹ûÅĞ¶Ï×óÁ¬Ğø£¬ÓÒ±ßÏÂ½ÇÓĞµ¥µ÷ĞÔ±ä»»Á¬ĞøÎå¸öµã£¬½øÈë»·µº×´Ì¬2Ñ°×óÏß
-            pix_per_meter = 25;
-            time = 0;
+            CIRCLE_FLAG_L = FLAG_2;
+            l_cycle_is_on = 1;
+            l_detect_cnt = 0;
+            l_exit_cnt = 0;
+            s_circle_l_entry_yaw = yaw1;
+            odometry_reset();
+            sum_speed_flag = 1;
+            servo_flag = 1;
+            servo_steer_bias = 0.0f;
+            pix_per_meter = 22;
+        }
+        return;
+    }
+
+    float odom = circle_odom_avg();
+    float dyaw = abs_float_lai(yaw1 - s_circle_l_entry_yaw);
+
+    if(CIRCLE_FLAG_L == FLAG_2)
+    {
+        sum_speed_flag = 1;
+        servo_flag = 1;
+        servo_steer_bias = 0.0f;
+        lostLineL = lostLeftLine(54, 78);
+        judgeLeft = Monotonicity_Change_Left(75, 15);
+
+        if((lostLineL == 1 && judgeLeft != 0 && odom >= 650.0f) || odom >= 1800.0f)
+        {
+            CIRCLE_FLAG_L = FLAG_3;
+            odometry_reset();
+            s_circle_l_entry_yaw = yaw1;
+            pix_per_meter = 24;
         }
     }
-    if (CIRCLE_FLAG_L==FLAG_1)
+    else if(CIRCLE_FLAG_L == FLAG_3)
     {
+        sum_speed_flag = 1;
+        servo_flag = 1;
+        lostLineL = lostLeftLine(45, 75);
+        servo_steer_bias = (lostLineL == 1) ? 12.0f : 4.0f;
 
-        //½øÈë×´Ì¬1£¬ÅĞ¶ÏÊÇ·ñ½øÈë×´Ì¬2£¨Èë»·Ç°×¼±¸½×¶Î£©±£³ÖÑ°×óÏß
-
-        lostLineR = lostRightLine(20, 10);
-        //tft180_show_int(0, 32, lostLineR, 3);
-        judgeRight = Monotonicity_Change_Right(100, 20);
-        if (lostLineR == 1 && judgeRight != 0)
+        uint8 entered = 0;
+        if(gyro_is_active)
         {
-            time++;
+            if((dyaw >= 42.0f && odom >= 500.0f) || odom >= 3500.0f) entered = 1;
         }
         else
         {
-          time=0;
+            if(odom >= 1400.0f) entered = 1;
         }
-        if (time == 1)
+
+        if(entered)
         {
-            CIRCLE_FLAG_L=FLAG_2;//½øÈë×´Ì¬2Ñ°×óÏß£¨×¼±¸Èë»·£©
-            pix_per_meter = 35;
-            time = 0;
+            CIRCLE_FLAG_L = FLAG_4;
+            odometry_reset();
+            servo_steer_bias = 0.0f;
+            l_exit_cnt = 0;
+            pix_per_meter = 22;
         }
     }
-    if (CIRCLE_FLAG_L==FLAG_2)
+    else if(CIRCLE_FLAG_L == FLAG_4)
     {
-//        Target_L = 0;
-//        Target_R = 0;
-        lostLineL=lostLeftLine(78,64);
-        judgeLeft= Monotonicity_Change_Left(70, 20);//ÅĞ¶ÏÓÒ±ß½ç·¶Î§ÄÚÊÇ·ñÓĞµ¥µ÷Í»±äµã£¬ÓĞÔòjudgeRight != 0
- //       lostLineR = lostRightLine(20, 3);
- //       int lostLineR2 =lostRightLine(30,21);
-//        if (lostLineR == 1&&lostLineR2==0)
-//        {
-//            time++;
-//        }
-//        else
-//        {
-//          time=0;
-//        }
-     //   tft180_show_int(60,0,judgeRight,5);
-     //   if(judgeRight!=0&&alreadysao==0){
-//            servo_flag=0;
-            sum_speed_flag=1;
-//            pwm_set_duty(S_MOTOR_PIN,duty_servo_init);
-    //        alreadysao=1;
-    //    }
-    //    if(alreadysao==1){
-    //        pwm_set_duty(S_MOTOR_PIN,duty_servo_init-50);
-    //        caculate_right();
-    //    }
-//        tft180_show_int(78,0,servo_flag,5);
-//        tft180_show_int(96,0,sum_speed_flag,5);
-//        tft180_show_int(96,30,alreadysao,5);
-       // tft180_show_int(96,60,sum_right,5);
-        if (lostLineL==1&&judgeLeft!=0&&sum_left>=400)
+        sum_speed_flag = 1;
+        servo_flag = 1;
+        servo_steer_bias = 0.0f;
+
+        uint8 exit_armed = gyro_is_active ? (dyaw >= 215.0f && odom >= 1000.0f) : (odom >= 3500.0f);
+        uint8 force_exit = gyro_is_active ? (dyaw >= 300.0f || odom >= 25000.0f) : (odom >= 7000.0f);
+
+        if(exit_armed)
         {
-            CIRCLE_FLAG_L=FLAG_3; //½øÈë×´Ì¬3£¨¿ªÊ¼Èë»·£©¿ªÊ¼Ñ°ÓÒÏß
-            sum_right=0;
-            sum_left=0;
-            servo_flag=1;
-            sum_speed_flag=0;
+            ROAD_END_ROW = 65;
+            judgeRight = RoundaboutGetArc(ImageSide, 2, 3, &guaiyou);
+            ROAD_END_ROW = 10;
+            if(judgeRight != 0) l_exit_cnt++;
+            else                l_exit_cnt = 0;
+        }
+        else
+        {
+            l_exit_cnt = 0;
+        }
 
-
-            pix_per_meter =25;
-            time = 0;
+        if(l_exit_cnt >= 1 || force_exit)
+        {
+            CIRCLE_FLAG_L = FLAG_5;
+            odometry_reset();
+            servo_steer_bias = 0.0f;
+            l_exit_cnt = 0;
+            pix_per_meter = 22;
         }
     }
-    if(CIRCLE_FLAG_L==FLAG_3){
-        //judgeLeft= Find_Left_Up_Point(80, 50);//ÅĞ¶Ï×óÉÏ½ÇÄÚÊÇ·ñÓĞµ¥µ÷Í»±äµã£¬ÓĞÔòjudgeRight != 0
+    else if(CIRCLE_FLAG_L == FLAG_5)
+    {
+        sum_speed_flag = 1;
+        servo_flag = 1;
+        lostLineL = lostLeftLine(45, 75);
+        servo_steer_bias = (lostLineL == 1) ? 10.0f : 3.0f;
 
-//        lostLineL = lostLeftLine(110,10);
-//        lostLineR =lostRightLine(30, 5);
-//        int lostLineR2 =lostRightLine(120, 110);
-        //judgeLeft != 0
-        servo_flag=0;
-        sum_speed_flag=1;
-
-      //  caculate_right();
-//        if ( (l_border[3]-l_border[125])>80&&lostLineL==0&&lostLineR==1&&lostLineR2==0)
-//                {
-//                    time++;
-//                }
-//                else
-//                {
-//                    time = 0;
-//                }
-//                if (time == 2)
-//                {
-//                    CIRCLE_FLAG_R=FLAG_4; //Èç¹ûÅĞ¶Ï×ó±ßÓĞµ¥µ÷ĞÔ±ä»»Á¬ĞøÎå¸öµã£¬½øÈë»·µº×´Ì¬4Ñ°ÖĞÏß
-//                    time = 0;
-//                    pix_per_meter=20;
-//                }
-              //tft180_show_int(96,60,sum_left,5);
-              if (sum_left>=50)        pwm_set_duty(S_MOTOR_PIN,duty_servo_init+33);
-        if (sum_left>=600)
+        uint8 exited = gyro_is_active ? (odom >= 850.0f || dyaw >= 340.0f) : (odom >= 950.0f);
+        if(exited)
         {
-            CIRCLE_FLAG_L=FLAG_4;
-            sum_right=0;
-            sum_left=0;
-            servo_flag=1;
-            sum_speed_flag=0;
-            Mid = 5;
-            alreadysao=0;
-            pix_per_meter =30;
-            time = 0;
+            CIRCLE_FLAG_L = FLAG_6;
+            odometry_reset();
+            servo_steer_bias = 0.0f;
+            pix_per_meter = 22;
         }
     }
-    if(CIRCLE_FLAG_L==FLAG_4){
-        //lostLineL=lostLeftLine(30, 40);
+    else if(CIRCLE_FLAG_L == FLAG_6)
+    {
+        sum_speed_flag = 1;
+        servo_flag = 1;
+        servo_steer_bias = 0.0f;
 
-     ROAD_END_ROW = 70;
-        judgeRight = RoundaboutGetArc(ImageSide,2,3,&guaiyou);
-        //judgeRight=Monotonicity_Change_Right(110, 50);
-      //  judgeLeft= Find_Left_Down_Point(70, 40);//ÅĞ¶Ï×óÏÂ½ÇÄÚÊÇ·ñÓĞµ¥µ÷Í»±äµã£¬ÓĞÔòjudgeRight != 0
-           if (judgeRight!=0)
-                   {
-                       time++;
-                   }
-                   else
-                   {
-                       time = 0;
-                   }
-                   if (time == 1)
-                   {
-                       CIRCLE_FLAG_L=FLAG_5; //Èç¹ûÅĞ¶Ï×ó±ßÓĞµ¥µ÷ĞÔ±ä»»Á¬ĞøÎå¸öµã£¬½øÈë»·µº×´Ì¬5Ñ°ÓÒÏß
-                       pix_per_meter=24;
-                       time = 0;
-                       ROAD_END_ROW = 10;
-                   }
-    }
-    if(CIRCLE_FLAG_L==FLAG_5){
-//            judgeRight= Find_Right_Up_Point(60, 40);//ÅĞ¶ÏÓÒÉÏ½ÇÄÚÊÇ·ñÓĞµ¥µ÷Í»±äµã£¬ÓĞÔòjudgeRight != 0
-            //lostLineL = lostLeftLine(15, 25);
-            //lostLineR = lostRightLine(40, 20);
-//              if (lostLineL==0 && l_border[2]>75 && l_border[2]<95)
-//                      {
-//                          time++;
-//                      }
-//                      else
-//                      {
-//                          time = 0;
-//                      }
-//                      if (time == 4)
-//                      {
-//                          CIRCLE_FLAG_R=FLAG_6;
-//                          time = 0;
-//                      }
-        servo_flag=0;
-        sum_speed_flag=1;
-        pwm_set_duty(S_MOTOR_PIN,duty_servo_init+33);
-    //    caculate_right();
-        if (sum_left>=500)
+        if(odom >= 1000.0f)
         {
-            CIRCLE_FLAG_L=FLAG_6;
-            sum_right=0;
-            sum_left=0;
-            servo_flag=1;
-            sum_speed_flag=0;
-
-            alreadysao=0;
-            pix_per_meter =25;
-            time = 0;
+            CIRCLE_FLAG_L = FLAG_7;
+            odometry_reset();
+            sum_speed_flag = 0;
+            l_cycle_is_on = 0;
+            pix_per_meter = 20;
         }
-           }
-    if(CIRCLE_FLAG_L==FLAG_6){
-//               judgeRight= Find_Right_Up_Point(110, 80);//ÅĞ¶ÏÓÒÉÏ½ÇÄÚÊÇ·ñÓĞµ¥µ÷Í»±äµã£¬ÓĞÔòjudgeRight != 0
-//                 if (judgeRight != 0 )
-//                         {
-//                             time++;
-//                         }
-//                         else
-//                         {
-//                             time = 0;
-//                         }
-//                         if (time == 1)
-//                         {
-//                             CIRCLE_FLAG_R=FLAG_7;
-//                             time = 0;
-//                         }
-
-        sum_speed_flag=1;
-    //    pwm_set_duty(S_MOTOR_PIN,duty_servo_init-30);
-    //    caculate_right();
-        if (sum_left>=550)
-        {
-            CIRCLE_FLAG_L=FLAG_7;
-            sum_right=0;
-            sum_left=0;
-            servo_flag=1;
-            sum_speed_flag=0;
-
-            r_cycle_is_on = 0;
-            pix_per_meter =20;
-            time = 0;
-        }
-             }
-}
-
-
-
-/*-------------------------------------------------------------------------------------------------------------------
-  @brief     ×ó»·µº²Ù×÷º¯Êı
-  @param     void
-  @return    void
-  Sample     circleL();
-  @note      flag7×´Ì¬½áÊøºó½«flag1-7ÇåÁã
--------------------------------------------------------------------------------------------------------------------*/
-void circleL(uint8 highest,uint8 data_stastics_r){
-    circleFlagCheckL(highest,data_stastics_r);
-   // tft180_show_int(50, 32, CIRCLE_FLAG_L, 3);
-    if(CIRCLE_FLAG_L==FLAG_2){
-        choose_tracktype(TRACK_RIGHT);                   //Ñ°ÓÒÏß
-    }
-    else if(CIRCLE_FLAG_L==FLAG_3){
-        choose_tracktype(TRACK_LEFT);                  //Ñ°×óÏß
-    }
-    else if(CIRCLE_FLAG_L==FLAG_4){
-        choose_tracktype(TRACK_RIGHT);                   //Ñ°ÖĞÏß
-    }
-    else if(CIRCLE_FLAG_L==FLAG_5){
-        choose_tracktype(TRACK_LEFT);                    //Ñ°×óÏß
-    }
-    else if(CIRCLE_FLAG_L==FLAG_6){
-        choose_tracktype(TRACK_RIGHT);                    //Ñ°ÓÒÏß
-    }
-    else if(CIRCLE_FLAG_L==FLAG_7){
-        choose_tracktype(TRACK_MID);                    //Ñ°ÖĞÏß
-           CIRCLE_FLAG_L=FLAG_0;
     }
 }
 
+void circleL(uint8 highest, uint16 data_stastics_r)
+{
+    circleFlagCheckL(highest, data_stastics_r);
 
-enum Flag_e CIRCLE_FLAG_CROSS=FLAG_0;//Ê®×Ö±êÖ¾Î»
-/*-------------------------------------------------------------------------------------------------------------------
-  @brief     Ê¶±ğÕıÊ®×Ö±êÖ¾Î»
-  @param     void
-  @return    void
-  Sample     crossFlagCheck();
-  @note
--------------------------------------------------------------------------------------------------------------------*/
-int RDp,LDp,RUp,LUp;
-void crossFlagCheck(uint8 hightest){
-    if(CIRCLE_FLAG_L==FLAG_0&&CIRCLE_FLAG_R==FLAG_0&&CIRCLE_FLAG_CROSS==FLAG_0&&BIZHANG_FLAG==0){
-        //ĞèÒª¿¼ÂÇÄÜ²»ÄÜ¿´µ½ËÄ¸ö¹Õµã£¬Èç¹û²»ÄÜ£¬Ëõ¼õÌõ¼ş
-        //½¨ÒéÊ¹ÓÃ²¹Ïß
-//        &&!=0&&Find_Right_Down_Point(100,70)!=0&&lostLeftLine(80,40)==1&&lostRightLine(80,40)==1
+    if(CIRCLE_FLAG_L == FLAG_2)      choose_tracktype(TRACK_RIGHT);
+    else if(CIRCLE_FLAG_L == FLAG_3) choose_tracktype(TRACK_LEFT);
+    else if(CIRCLE_FLAG_L == FLAG_4) choose_tracktype(TRACK_MID);
+    else if(CIRCLE_FLAG_L == FLAG_5) choose_tracktype(TRACK_LEFT);
+    else if(CIRCLE_FLAG_L == FLAG_6) choose_tracktype(TRACK_RIGHT);
+    else if(CIRCLE_FLAG_L == FLAG_7)
+    {
+        choose_tracktype(TRACK_MID);
+        servo_steer_bias = 0.0f;
+        CIRCLE_FLAG_L = FLAG_0;
+    }
+}
 
+enum Flag_e CIRCLE_FLAG_CROSS = FLAG_0; // åå­—æ ‡å¿—ä½
+int RDp, LDp, RUp, LUp;
 
-        RDp = Monotonicity_Change_Right(100,30);
-        LDp = Monotonicity_Change_Left(100,40);
-       // if(RDp!=0&& ldd==1) time++;
-        if(RDp!=0&& LDp!=0 && ImageSide[3][1]>20 && ImageSide[3][0]<130 && ImageSide[3][0]>30 && ImageSide[3][1]<130  && hightest<=1) {
-            int ldd = lostLeftLine(LDp-15,LDp-5);
-            int rdd = lostRightLine(RDp-30,RDp-20);
-            tft180_show_int(120,54,ldd,3);
-            tft180_show_int(120,72,rdd,3);
-            if(ldd==1&&rdd==1)time++;
+void crossFlagCheck(uint8 hightest_row)
+{
+    static int cross_cnt = 0;
+    if(CIRCLE_FLAG_L == FLAG_0 && CIRCLE_FLAG_R == FLAG_0 &&
+       CIRCLE_FLAG_CROSS == FLAG_0 && BIZHANG_FLAG == 0)
+    {
+        RDp = Monotonicity_Change_Right(100, 30);
+        LDp = Monotonicity_Change_Left(100, 40);
+        if(RDp != 0 && LDp != 0 && ImageSide[3][1] > 20 && ImageSide[3][0] < 130 &&
+           ImageSide[3][0] > 30 && ImageSide[3][1] < 130 && hightest_row <= 25)
+        {
+            int ldd = lostLeftLine(LDp - 15, LDp - 5);
+            int rdd = lostRightLine(RDp - 30, RDp - 20);
+            if(ldd == 1 && rdd == 1) cross_cnt++;
         }
-        else if(RDp!=0&& LDp==0 && ImageSide[RDp][1]>80 && ImageSide[LDp][0]<80&&ImageSide[3][1]>50 && ImageSide[3][0]<130  &&lostLeftLine(78,64)==1 && abs(ImageSide[3][0]-ImageSide[3][1])>=20 && hightest<=1) {
-            if( lostRightLine(RDp-30,RDp-20))time++;
+        else if(RDp != 0 && LDp == 0 && ImageSide[RDp][1] > 80 && ImageSide[LDp][0] < 80 &&
+                ImageSide[3][1] > 50 && ImageSide[3][0] < 130 && lostLeftLine(78, 64) == 1 &&
+                abs(ImageSide[3][0] - ImageSide[3][1]) >= 20 && hightest_row <= 25)
+        {
+            if(lostRightLine(RDp - 30, RDp - 20)) cross_cnt++;
         }
-            if(time==1){
-                CIRCLE_FLAG_CROSS=FLAG_1;
-                time=0;
-            }
+        if(cross_cnt >= 1)
+        {
+            CIRCLE_FLAG_CROSS = FLAG_1;
+            cross_is_on = 1;
+            cross_cnt = 0;
+            odometry_reset();
         }
+    }
 
-        if(CIRCLE_FLAG_CROSS==FLAG_1){
-
-            RDp = Monotonicity_Change_Right(100,30);    //yÖµ Òª²¹0¡ªy
-            LDp = Monotonicity_Change_Left(100,30);
-            if(RDp!=0){
-                ImageAddingLine(ImageSide, 2, ImageSide[RDp][1], 0, ImageSide[RDp][1], RDp);
-            }
-            if(RDp!=0&&LDp!=0){
-                ImageAddingLine(ImageSide, 2, ImageSide[RDp][1], 0, ImageSide[RDp][1], RDp);
-                ImageAddingLine(ImageSide, 1, ImageSide[LDp][0], 0, ImageSide[LDp][0], LDp);
-
-            }
-            sum_speed_flag=1;
-
-            if(sum_right>=600){
-              CIRCLE_FLAG_CROSS=0;
-              sum_right=0;
-              sum_speed_flag=0;
-            }
-            if(lostLeftLine(90,120)==1&&lostRightLine(90,120)==1) time++;
-            if(time==3){
-                        CIRCLE_FLAG_CROSS=FLAG_2;
-                        sum_right=0;
-                            sum_speed_flag=0;
-                        time=0;
-             }
+    if(CIRCLE_FLAG_CROSS == FLAG_1)
+    {
+        RDp = Monotonicity_Change_Right(100, 30);
+        LDp = Monotonicity_Change_Left(100, 30);
+        if(RDp != 0)
+        {
+            ImageAddingLine(ImageSide, 2, ImageSide[RDp][1], 0, ImageSide[RDp][1], RDp);
         }
-
-        if(CIRCLE_FLAG_CROSS==FLAG_2){
-            Target_L=0;
-            Target_R=0;
-            RUp = Find_Right_Up_Point(110,10);
-            LUp = Find_Left_Up_Point(110,10);
-            if(RUp!=0&&LUp!=0){
-                ImageAddingLine(ImageSide, 2, ImageSide[RUp][1], RUp, ImageSide[RUp][1], 126);
-                ImageAddingLine(ImageSide, 1, ImageSide[LUp][0], LUp, ImageSide[LUp][0], 126);
-            }
-            if(RUp!=0) ImageAddingLine(ImageSide, 2, ImageSide[RUp][1], RUp, ImageSide[RUp][1], 126);
-            if(LUp!=0) ImageAddingLine(ImageSide, 1, ImageSide[LUp][0], LUp, ImageSide[LUp][0], 126);
-
-            sum_speed_flag=1;
-
-            if(sum_right>=600){
-              CIRCLE_FLAG_CROSS=0;
-              sum_right=0;
-              sum_speed_flag=0;
-            }
+        if(RDp != 0 && LDp != 0)
+        {
+            ImageAddingLine(ImageSide, 2, ImageSide[RDp][1], 0, ImageSide[RDp][1], RDp);
+            ImageAddingLine(ImageSide, 1, ImageSide[LDp][0], 0, ImageSide[LDp][0], LDp);
         }
+        sum_speed_flag = 1;
 
+        if(sum_right >= 600.0f)
+        {
+            CIRCLE_FLAG_CROSS = FLAG_0;
+            cross_is_on = 0;
+            odometry_reset();
+            sum_speed_flag = 0;
+        }
+        if(lostLeftLine(90, 120) == 1 && lostRightLine(90, 120) == 1) cross_cnt++;
+        if(cross_cnt >= 3)
+        {
+            CIRCLE_FLAG_CROSS = FLAG_2;
+            odometry_reset();
+            sum_speed_flag = 0;
+            cross_cnt = 0;
+        }
+    }
+
+    if(CIRCLE_FLAG_CROSS == FLAG_2)
+    {
+        RUp = Find_Right_Up_Point(110, 10);
+        LUp = Find_Left_Up_Point(110, 10);
+        if(RUp != 0 && LUp != 0)
+        {
+            ImageAddingLine(ImageSide, 2, ImageSide[RUp][1], RUp, ImageSide[RUp][1], 126);
+            ImageAddingLine(ImageSide, 1, ImageSide[LUp][0], LUp, ImageSide[LUp][0], 126);
+        }
+        if(RUp != 0) ImageAddingLine(ImageSide, 2, ImageSide[RUp][1], RUp, ImageSide[RUp][1], 126);
+        if(LUp != 0) ImageAddingLine(ImageSide, 1, ImageSide[LUp][0], LUp, ImageSide[LUp][0], 126);
+
+        sum_speed_flag = 1;
+
+        if(sum_right >= 600.0f)
+        {
+            CIRCLE_FLAG_CROSS = FLAG_0;
+            cross_is_on = 0;
+            odometry_reset();
+            sum_speed_flag = 0;
+        }
+    }
 }
 
 /*-------------------------------------------------------------------------------------------------------------------
-  @brief     ÕıÊ®×Ö²Ù×÷º¯Êı
+  @brief     æ­£åå­—æ“ä½œå‡½æ•°
   @param     void
   @return    void
   Sample     cross();
@@ -727,17 +553,17 @@ void cross(void){
 
 
 /*-------------------------------------------------------------------------------------------------------------------
- @brief     ×óÏÂ½Çµã¼ì²â
- @param     ÆğÊ¼µã£¬ÖÕÖ¹µã£¨ÆÁÄ»Í¼Ïñ×îÏÂÃæ¿ªÊ¼´¦ÊÇMT9V03X_HĞĞ£©
- @return    ·µ»Ø½ÇµãËùÔÚµÄĞĞÊı£¬ÕÒ²»µ½·µ»Ø0
+ @brief     å·¦ä¸‹è§’ç‚¹æ£€æµ‹
+ @param     èµ·å§‹ç‚¹ï¼Œç»ˆæ­¢ç‚¹ï¼ˆå±å¹•å›¾åƒæœ€ä¸‹é¢å¼€å§‹å¤„æ˜¯MT9V03X_Hè¡Œï¼‰
+ @return    è¿”å›è§’ç‚¹æ‰€åœ¨çš„è¡Œæ•°ï¼Œæ‰¾ä¸åˆ°è¿”å›0
  Sample     Find_Right_Down_Point(int start,int end);
- @note      ½Çµã¼ì²âãĞÖµ¿É¸ù¾İÊµ¼ÊÖµ¸ü¸Ä
+ @note      è§’ç‚¹æ£€æµ‹é˜ˆå€¼å¯æ ¹æ®å®é™…å€¼æ›´æ”¹
  -------------------------------------------------------------------------------------------------------------------*/
-int Find_Left_Down_Point (int start, int end)    //ÕÒ×óÏÂ½Çµã£¬·µ»ØÖµÊÇ½ÇµãËùÔÚµÄĞĞÊı
+int Find_Left_Down_Point (int start, int end)    //æ‰¾å·¦ä¸‹è§’ç‚¹ï¼Œè¿”å›å€¼æ˜¯è§’ç‚¹æ‰€åœ¨çš„è¡Œæ•°
 {
     int i, t;
         int left_down_line = 0;
-//        if (MT9V03X_H - leftline_num >= 0.9 * MT9V03X_H)    //´ó²¿·Ö¶¼¶ªÏß£¬Ã»ÓĞ¹ÕµãÅĞ¶ÏµÄÒâÒå    °ËÁÚÓòÖĞ²»ĞèÒªÕâ¸ö
+//        if (MT9V03X_H - leftline_num >= 0.9 * MT9V03X_H)    //å¤§éƒ¨åˆ†éƒ½ä¸¢çº¿ï¼Œæ²¡æœ‰æ‹ç‚¹åˆ¤æ–­çš„æ„ä¹‰    å…«é‚»åŸŸä¸­ä¸éœ€è¦è¿™ä¸ª
 //            return left_down_line;
         if (start < end)
         {
@@ -745,19 +571,19 @@ int Find_Left_Down_Point (int start, int end)    //ÕÒ×óÏÂ½Çµã£¬·µ»ØÖµÊÇ½ÇµãËùÔÚµ
             start = end;
             end = t;
         }
-        if (start >= MT9V03X_H - 1 - 5)    //ÏÂÃæ5ĞĞÊı¾İ²»ÎÈ¶¨£¬²»ÄÜ×÷Îª±ß½çµãÀ´ÅĞ¶Ï£¬ÉáÆú
+        if (start >= MT9V03X_H - 1 - 5)    //ä¸‹é¢5è¡Œæ•°æ®ä¸ç¨³å®šï¼Œä¸èƒ½ä½œä¸ºè¾¹ç•Œç‚¹æ¥åˆ¤æ–­ï¼Œèˆå¼ƒ
             start = MT9V03X_H - 1 - 5;
-        if (end <= 5)                      //ÉÏÃæ5ĞĞÊı¾İ²»ÎÈ¶¨£¬²»ÄÜ×÷Îª±ß½çµãÀ´ÅĞ¶Ï£¬ÉáÆú
+        if (end <= 5)                      //ä¸Šé¢5è¡Œæ•°æ®ä¸ç¨³å®šï¼Œä¸èƒ½ä½œä¸ºè¾¹ç•Œç‚¹æ¥åˆ¤æ–­ï¼Œèˆå¼ƒ
             end = 5;
         for (i = start; i >= end; i--)
         {
-            if (left_down_line == 0&&    //Ö»ÕÒµÚÒ»¸ö·ûºÏÌõ¼şµÄµã
-                    abs(ImageSide[i][0] - ImageSide[i + 1][0]) <= 5&&    //½ÇµãµÄãĞÖµ¿ÉÒÔ¸ü¸Ä
+            if (left_down_line == 0&&    //åªæ‰¾ç¬¬ä¸€ä¸ªç¬¦åˆæ¡ä»¶çš„ç‚¹
+                    abs(ImageSide[i][0] - ImageSide[i + 1][0]) <= 5&&    //è§’ç‚¹çš„é˜ˆå€¼å¯ä»¥æ›´æ”¹
                     abs(ImageSide[i + 1][0] - ImageSide[i + 2][0]) <= 5 &&
                     abs(ImageSide[i + 2][0] - ImageSide[i + 3][0]) <= 5 && (ImageSide[i][0] - ImageSide[i - 2][0]) >= 5
                     && (ImageSide[i][0] - ImageSide[i - 3][0]) >= 10 && (ImageSide[i][0] - ImageSide[i - 4][0]) >= 10)
             {
-                left_down_line = i;    //»ñÈ¡ĞĞÊı¼´¿É
+                left_down_line = i;    //è·å–è¡Œæ•°å³å¯
                 break;
             }
         }
@@ -765,17 +591,17 @@ int Find_Left_Down_Point (int start, int end)    //ÕÒ×óÏÂ½Çµã£¬·µ»ØÖµÊÇ½ÇµãËùÔÚµ
 }
 
 /*-------------------------------------------------------------------------------------------------------------------
- @brief     ÓÒÏÂ½Çµã¼ì²â
- @param     ÆğÊ¼µã£¬ÖÕÖ¹µã£¨ÆÁÄ»Í¼Ïñ×îÏÂÃæ¿ªÊ¼´¦ÊÇMT9V03X_HĞĞ£©
- @return    ·µ»Ø½ÇµãËùÔÚµÄĞĞÊı£¬ÕÒ²»µ½·µ»Ø0
+ @brief     å³ä¸‹è§’ç‚¹æ£€æµ‹
+ @param     èµ·å§‹ç‚¹ï¼Œç»ˆæ­¢ç‚¹ï¼ˆå±å¹•å›¾åƒæœ€ä¸‹é¢å¼€å§‹å¤„æ˜¯MT9V03X_Hè¡Œï¼‰
+ @return    è¿”å›è§’ç‚¹æ‰€åœ¨çš„è¡Œæ•°ï¼Œæ‰¾ä¸åˆ°è¿”å›0
  Sample     Find_Right_Down_Point(int start,int end);
- @note      ½Çµã¼ì²âãĞÖµ¿É¸ù¾İÊµ¼ÊÖµ¸ü¸Ä
+ @note      è§’ç‚¹æ£€æµ‹é˜ˆå€¼å¯æ ¹æ®å®é™…å€¼æ›´æ”¹
  -------------------------------------------------------------------------------------------------------------------*/
-int Find_Right_Down_Point (int start, int end)    //ÕÒÓÒÏÂ½Çµã£¬·µ»ØÖµÊÇ½ÇµãËùÔÚµÄĞĞÊı
+int Find_Right_Down_Point (int start, int end)    //æ‰¾å³ä¸‹è§’ç‚¹ï¼Œè¿”å›å€¼æ˜¯è§’ç‚¹æ‰€åœ¨çš„è¡Œæ•°
 {
     int i, t;
     int right_down_line = 0;
-//    if (MT9V03X_H - rightline_num >= 0.9 * MT9V03X_H)    //´ó²¿·Ö¶¼¶ªÏß£¬Ã»ÓĞ¹ÕµãÅĞ¶ÏµÄÒâÒå
+//    if (MT9V03X_H - rightline_num >= 0.9 * MT9V03X_H)    //å¤§éƒ¨åˆ†éƒ½ä¸¢çº¿ï¼Œæ²¡æœ‰æ‹ç‚¹åˆ¤æ–­çš„æ„ä¹‰
 //        return right_down_line;
     if (start < end)
     {
@@ -783,19 +609,19 @@ int Find_Right_Down_Point (int start, int end)    //ÕÒÓÒÏÂ½Çµã£¬·µ»ØÖµÊÇ½ÇµãËùÔÚ
         start = end;
         end = t;
     }
-    if (start >= MT9V03X_H - 1 - 5)    //ÏÂÃæ5ĞĞÊı¾İ²»ÎÈ¶¨£¬²»ÄÜ×÷Îª±ß½çµãÀ´ÅĞ¶Ï£¬ÉáÆú
+    if (start >= MT9V03X_H - 1 - 5)    //ä¸‹é¢5è¡Œæ•°æ®ä¸ç¨³å®šï¼Œä¸èƒ½ä½œä¸ºè¾¹ç•Œç‚¹æ¥åˆ¤æ–­ï¼Œèˆå¼ƒ
         start = MT9V03X_H - 1 - 5;
     if (end <= 5)
         end = 5;
     for (i = start; i >= end; i--)
     {
-        if (right_down_line == 0&&    //Ö»ÕÒµÚÒ»¸ö·ûºÏÌõ¼şµÄµã
-                abs(ImageSide[i][1] - ImageSide[i + 1][1]) <= 5&&    //½ÇµãµÄãĞÖµ¿ÉÒÔ¸ü¸Ä
+        if (right_down_line == 0&&    //åªæ‰¾ç¬¬ä¸€ä¸ªç¬¦åˆæ¡ä»¶çš„ç‚¹
+                abs(ImageSide[i][1] - ImageSide[i + 1][1]) <= 5&&    //è§’ç‚¹çš„é˜ˆå€¼å¯ä»¥æ›´æ”¹
                 abs(ImageSide[i + 1][1] - ImageSide[i + 2][1]) <= 5 &&
                 abs(ImageSide[i + 2][1] - ImageSide[i + 3][1]) <= 5 && (ImageSide[i][1] - ImageSide[i - 2][1]) <= -5
                 && (ImageSide[i][1] - ImageSide[i - 3][1]) <= -10 && (ImageSide[i][1] - ImageSide[i - 4][1]) <= -10)
         {
-            right_down_line = i;    //»ñÈ¡ĞĞÊı¼´¿É
+            right_down_line = i;    //è·å–è¡Œæ•°å³å¯
             break;
         }
     }
@@ -803,17 +629,17 @@ int Find_Right_Down_Point (int start, int end)    //ÕÒÓÒÏÂ½Çµã£¬·µ»ØÖµÊÇ½ÇµãËùÔÚ
 }
 
 /*-------------------------------------------------------------------------------------------------------------------
- @brief     ×óÉÏ½Çµã¼ì²â
- @param     ÆğÊ¼µã£¬ÖÕÖ¹µã£¨ÆÁÄ»Í¼Ïñ×îÏÂÃæ¿ªÊ¼´¦ÊÇMT9V03X_HĞĞ£©
- @return    ·µ»Ø½ÇµãËùÔÚµÄĞĞÊı£¬ÕÒ²»µ½·µ»Ø0
+ @brief     å·¦ä¸Šè§’ç‚¹æ£€æµ‹
+ @param     èµ·å§‹ç‚¹ï¼Œç»ˆæ­¢ç‚¹ï¼ˆå±å¹•å›¾åƒæœ€ä¸‹é¢å¼€å§‹å¤„æ˜¯MT9V03X_Hè¡Œï¼‰
+ @return    è¿”å›è§’ç‚¹æ‰€åœ¨çš„è¡Œæ•°ï¼Œæ‰¾ä¸åˆ°è¿”å›0
  Sample     Find_Left_Down_Point(int start,int end);
- @note      ½Çµã¼ì²âãĞÖµ¿É¸ù¾İÊµ¼ÊÖµ¸ü¸Ä
+ @note      è§’ç‚¹æ£€æµ‹é˜ˆå€¼å¯æ ¹æ®å®é™…å€¼æ›´æ”¹
  -------------------------------------------------------------------------------------------------------------------*/
-int Find_Left_Up_Point (int start, int end)    //ÕÒ×óÉÏ½Çµã£¬·µ»ØÖµÊÇ½ÇµãËùÔÚµÄĞĞÊı
+int Find_Left_Up_Point (int start, int end)    //æ‰¾å·¦ä¸Šè§’ç‚¹ï¼Œè¿”å›å€¼æ˜¯è§’ç‚¹æ‰€åœ¨çš„è¡Œæ•°
 {
     int i, t;
     int left_down_line = 0;
-//    if (MT9V03X_H - leftline_num >= 0.9 * MT9V03X_H)    //´ó²¿·Ö¶¼¶ªÏß£¬Ã»ÓĞ¹ÕµãÅĞ¶ÏµÄÒâÒå
+//    if (MT9V03X_H - leftline_num >= 0.9 * MT9V03X_H)    //å¤§éƒ¨åˆ†éƒ½ä¸¢çº¿ï¼Œæ²¡æœ‰æ‹ç‚¹åˆ¤æ–­çš„æ„ä¹‰
 //        return left_down_line;
     if (start < end)
     {
@@ -821,19 +647,19 @@ int Find_Left_Up_Point (int start, int end)    //ÕÒ×óÉÏ½Çµã£¬·µ»ØÖµÊÇ½ÇµãËùÔÚµÄĞ
         start = end;
         end = t;
     }
-    if (start >= MT9V03X_H - 1 - 5)    //ÏÂÃæ5ĞĞÊı¾İ²»ÎÈ¶¨£¬²»ÄÜ×÷Îª±ß½çµãÀ´ÅĞ¶Ï£¬ÉáÆú
+    if (start >= MT9V03X_H - 1 - 5)    //ä¸‹é¢5è¡Œæ•°æ®ä¸ç¨³å®šï¼Œä¸èƒ½ä½œä¸ºè¾¹ç•Œç‚¹æ¥åˆ¤æ–­ï¼Œèˆå¼ƒ
         start = MT9V03X_H - 1 - 5;
     if (end <= 5)
         end = 5;
     for (i = start; i >= end; i--)
     {
-        if (left_down_line == 0&&    //Ö»ÕÒµÚÒ»¸ö·ûºÏÌõ¼şµÄµã
-                abs(ImageSide[i][0] - ImageSide[i - 1][0]) <= 5&&    //½ÇµãµÄãĞÖµ¿ÉÒÔ¸ü¸Ä
+        if (left_down_line == 0&&    //åªæ‰¾ç¬¬ä¸€ä¸ªç¬¦åˆæ¡ä»¶çš„ç‚¹
+                abs(ImageSide[i][0] - ImageSide[i - 1][0]) <= 5&&    //è§’ç‚¹çš„é˜ˆå€¼å¯ä»¥æ›´æ”¹
                 abs(ImageSide[i - 1][0] - ImageSide[i - 2][0]) <= 5 &&
                 abs(ImageSide[i - 2][0] - ImageSide[i - 3][0]) <= 5 && (ImageSide[i][0] - ImageSide[i + 2][0]) >= 5
                 && (ImageSide[i][0] - ImageSide[i + 3][0]) >= 10 && (ImageSide[i][0] - ImageSide[i + 4][0]) >= 10)
         {
-            left_down_line = i;    //»ñÈ¡ĞĞÊı¼´¿É
+            left_down_line = i;    //è·å–è¡Œæ•°å³å¯
             break;
         }
     }
@@ -841,17 +667,17 @@ int Find_Left_Up_Point (int start, int end)    //ÕÒ×óÉÏ½Çµã£¬·µ»ØÖµÊÇ½ÇµãËùÔÚµÄĞ
 }
 
 /*-------------------------------------------------------------------------------------------------------------------
- @brief     ÓÒÉÏ½Çµã¼ì²â
- @param     ÆğÊ¼µã£¬ÖÕÖ¹µã£¨ÆÁÄ»Í¼Ïñ×îÏÂÃæ¿ªÊ¼´¦ÊÇMT9V03X_HĞĞ£©
- @return    ·µ»Ø½ÇµãËùÔÚµÄĞĞÊı£¬ÕÒ²»µ½·µ»Ø0
+ @brief     å³ä¸Šè§’ç‚¹æ£€æµ‹
+ @param     èµ·å§‹ç‚¹ï¼Œç»ˆæ­¢ç‚¹ï¼ˆå±å¹•å›¾åƒæœ€ä¸‹é¢å¼€å§‹å¤„æ˜¯MT9V03X_Hè¡Œï¼‰
+ @return    è¿”å›è§’ç‚¹æ‰€åœ¨çš„è¡Œæ•°ï¼Œæ‰¾ä¸åˆ°è¿”å›0
  Sample     Find_Right_Up_Point(int start,int end);
- @note      ½Çµã¼ì²âãĞÖµ¿É¸ù¾İÊµ¼ÊÖµ¸ü¸Ä
+ @note      è§’ç‚¹æ£€æµ‹é˜ˆå€¼å¯æ ¹æ®å®é™…å€¼æ›´æ”¹
  -------------------------------------------------------------------------------------------------------------------*/
-int Find_Right_Up_Point (int start, int end)    //ÕÒÓÒÉÏ½Çµã£¬·µ»ØÖµÊÇ½ÇµãËùÔÚµÄĞĞÊı
+int Find_Right_Up_Point (int start, int end)    //æ‰¾å³ä¸Šè§’ç‚¹ï¼Œè¿”å›å€¼æ˜¯è§’ç‚¹æ‰€åœ¨çš„è¡Œæ•°
 {
     int i, t;
     int right_up_line = 0;
-//    if (MT9V03X_H - rightline_num >= 0.9 * MT9V03X_H)    //´ó²¿·Ö¶¼¶ªÏß£¬Ã»ÓĞ¹ÕµãÅĞ¶ÏµÄÒâÒå
+//    if (MT9V03X_H - rightline_num >= 0.9 * MT9V03X_H)    //å¤§éƒ¨åˆ†éƒ½ä¸¢çº¿ï¼Œæ²¡æœ‰æ‹ç‚¹åˆ¤æ–­çš„æ„ä¹‰
 //        return right_up_line;
     if (start < end)
     {
@@ -859,20 +685,20 @@ int Find_Right_Up_Point (int start, int end)    //ÕÒÓÒÉÏ½Çµã£¬·µ»ØÖµÊÇ½ÇµãËùÔÚµÄ
         start = end;
         end = t;
     }
-    if (start >= MT9V03X_H - 1 - 5)    //ÏÂÃæ5ĞĞÊı¾İ²»ÎÈ¶¨£¬²»ÄÜ×÷Îª±ß½çµãÀ´ÅĞ¶Ï£¬ÉáÆú
+    if (start >= MT9V03X_H - 1 - 5)    //ä¸‹é¢5è¡Œæ•°æ®ä¸ç¨³å®šï¼Œä¸èƒ½ä½œä¸ºè¾¹ç•Œç‚¹æ¥åˆ¤æ–­ï¼Œèˆå¼ƒ
         start = MT9V03X_H - 1 - 5;
     if (end <= 5)
         end = 5;
     for (i = end; i <= start; i++)
     {
-        if (right_up_line == 0 &&    //Ö»ÕÒµÚÒ»¸ö·ûºÏÌõ¼şµÄµã
-                (ImageSide[i][1] - ImageSide[i + 2][1]) <= -5 &&    //½ÇµãµÄãĞÖµ¿ÉÒÔ¸ü¸Ä
+        if (right_up_line == 0 &&    //åªæ‰¾ç¬¬ä¸€ä¸ªç¬¦åˆæ¡ä»¶çš„ç‚¹
+                (ImageSide[i][1] - ImageSide[i + 2][1]) <= -5 &&    //è§’ç‚¹çš„é˜ˆå€¼å¯ä»¥æ›´æ”¹
                 (ImageSide[i][1] - ImageSide[i + 3][1]) <= -10 && (ImageSide[i][1] - ImageSide[i + 4][1]) <= -10 &&
                 abs(ImageSide[i][1] - ImageSide[i - 1][1]) <= 5 &&
                 abs(ImageSide[i-1][1] - ImageSide[i - 2][1]) <= 5 &&
                 abs(ImageSide[i-2][1] - ImageSide[i - 3][1]) <= 5)
         {
-            right_up_line = i;    //»ñÈ¡ĞĞÊı¼´¿É
+            right_up_line = i;    //è·å–è¡Œæ•°å³å¯
             break;
         }
     }
@@ -880,28 +706,28 @@ int Find_Right_Up_Point (int start, int end)    //ÕÒÓÒÉÏ½Çµã£¬·µ»ØÖµÊÇ½ÇµãËùÔÚµÄ
 }
 
 /*-------------------------------------------------------------------------------------------------------------------
- @brief     ÓÒ±ßµ¥µ÷ĞÔÍ»±ä¼ì²â
- @param     ÆğÊ¼µã£¬ÖÕÖ¹ĞĞ
- @return    µãËùÔÚµÄĞĞÊı£¬ÕÒ²»µ½·µ»Ø0
+ @brief     å³è¾¹å•è°ƒæ€§çªå˜æ£€æµ‹
+ @param     èµ·å§‹ç‚¹ï¼Œç»ˆæ­¢è¡Œ
+ @return    ç‚¹æ‰€åœ¨çš„è¡Œæ•°ï¼Œæ‰¾ä¸åˆ°è¿”å›0
  Sample     Monotonicity_Change_Right (int start, int end) ;
- @note      Ç°5ºó5Ëü×î´ó£¨×îĞ¡£©£¬ÄÇËû¾ÍÊÇ½Çµã
+ @note      å‰5å5å®ƒæœ€å¤§ï¼ˆæœ€å°ï¼‰ï¼Œé‚£ä»–å°±æ˜¯è§’ç‚¹
  -------------------------------------------------------------------------------------------------------------------*/
-int Monotonicity_Change_Right (int start, int end)    //µ¥µ÷ĞÔ¸Ä±ä£¬·µ»ØÖµÊÇµ¥µ÷ĞÔ¸Ä±äµãËùÔÚµÄĞĞÊı
+int Monotonicity_Change_Right (int start, int end)    //å•è°ƒæ€§æ”¹å˜ï¼Œè¿”å›å€¼æ˜¯å•è°ƒæ€§æ”¹å˜ç‚¹æ‰€åœ¨çš„è¡Œæ•°
 {
     int i;
     int thred1 = 4;
     int thred2 = 1;
     int monotonicity_change_line = 0;
 
-//    if (MT9V03X_H - rightline_num >= 0.9 * MT9V03X_H)    //´ó²¿·Ö¶¼¶ªÏß£¬Ã»ÓĞµ¥µ÷ĞÔÅĞ¶ÏµÄÒâÒå
+//    if (MT9V03X_H - rightline_num >= 0.9 * MT9V03X_H)    //å¤§éƒ¨åˆ†éƒ½ä¸¢çº¿ï¼Œæ²¡æœ‰å•è°ƒæ€§åˆ¤æ–­çš„æ„ä¹‰
 //        return monotonicity_change_line;
-    if (start >= MT9V03X_H - 1 - 5)    //Êı×éÔ½½ç±£»¤
+    if (start >= MT9V03X_H - 1 - 5)    //æ•°ç»„è¶Šç•Œä¿æŠ¤
         start = MT9V03X_H - 1 - 5;
     if (end <= 5)
         end = 5;
     if (start <= end)
         return monotonicity_change_line;
-    for (i = start; i >= end; i--)    //»á¶ÁÈ¡Ç°5ºó5Êı¾İ£¬ËùÒÔÇ°Ãæ¶ÔÊäÈë·¶Î§ÓĞÒªÇó
+    for (i = start; i >= end; i--)    //ä¼šè¯»å–å‰5å5æ•°æ®ï¼Œæ‰€ä»¥å‰é¢å¯¹è¾“å…¥èŒƒå›´æœ‰è¦æ±‚
     {
         if (abs_float_lai(ImageSide[i][1]-ImageSide[i-1][1])>=thred1||
                 abs_float_lai(ImageSide[i-1][1]-ImageSide[i-2][1])>=thred1||
@@ -938,7 +764,7 @@ int Monotonicity_Change_Right (int start, int end)    //µ¥µ÷ĞÔ¸Ä±ä£¬·µ»ØÖµÊÇµ¥µ÷
                 && ImageSide[i][1] == ImageSide[i - 3][1] && ImageSide[i][1] == ImageSide[i + 2][1]
                 && ImageSide[i][1] == ImageSide[i - 2][1] && ImageSide[i][1] == ImageSide[i + 1][1]
                 && ImageSide[i][1] == ImageSide[i - 1][1])
-        {    //Ò»¶ÑÊı¾İÒ»Ñù£¬ÏÔÈ»²»ÄÜ×÷Îªµ¥µ÷×ªÕÛµã
+        {    //ä¸€å †æ•°æ®ä¸€æ ·ï¼Œæ˜¾ç„¶ä¸èƒ½ä½œä¸ºå•è°ƒè½¬æŠ˜ç‚¹
             continue;
         }
 //        else if (ImageSide[i][1] < ImageSide[i + 5][1] && ImageSide[i][1] < ImageSide[i - 5][1] && ImageSide[i][1] < ImageSide[i + 4][1]
@@ -946,7 +772,7 @@ int Monotonicity_Change_Right (int start, int end)    //µ¥µ÷ĞÔ¸Ä±ä£¬·µ»ØÖµÊÇµ¥µ÷
 //                && ImageSide[i][1] <= ImageSide[i - 3][1] && ImageSide[i][1] <= ImageSide[i + 2][1]
 //                && ImageSide[i][1] <= ImageSide[i - 2][1] && ImageSide[i][1] <= ImageSide[i + 1][1]
 //                && ImageSide[i][1] <= ImageSide[i - 1][1])
-//        {    //¾ÍºÜ±©Á¦£¬Õâ¸öÊı¾İÊÇÔÚÇ°5£¬ºó5ÖĞ×î´óµÄ£¬ÄÇ¾ÍÊÇµ¥µ÷Í»±äµã
+//        {    //å°±å¾ˆæš´åŠ›ï¼Œè¿™ä¸ªæ•°æ®æ˜¯åœ¨å‰5ï¼Œå5ä¸­æœ€å¤§çš„ï¼Œé‚£å°±æ˜¯å•è°ƒçªå˜ç‚¹
 //            monotonicity_change_line = i;
 //            break;
 //        }
@@ -954,22 +780,22 @@ int Monotonicity_Change_Right (int start, int end)    //µ¥µ÷ĞÔ¸Ä±ä£¬·µ»ØÖµÊÇµ¥µ÷
     return monotonicity_change_line;
 }
 
-int Monotonicity_Change_Right_early (int start, int end)    //µ¥µ÷ĞÔ¸Ä±ä£¬·µ»ØÖµÊÇµ¥µ÷ĞÔ¸Ä±äµãËùÔÚµÄĞĞÊı
+int Monotonicity_Change_Right_early (int start, int end)    //å•è°ƒæ€§æ”¹å˜ï¼Œè¿”å›å€¼æ˜¯å•è°ƒæ€§æ”¹å˜ç‚¹æ‰€åœ¨çš„è¡Œæ•°
 {
     int i;
     int thred1 = 4;
     int thred2 = 2;
     int monotonicity_change_line = 0;
 
-//    if (MT9V03X_H - rightline_num >= 0.9 * MT9V03X_H)    //´ó²¿·Ö¶¼¶ªÏß£¬Ã»ÓĞµ¥µ÷ĞÔÅĞ¶ÏµÄÒâÒå
+//    if (MT9V03X_H - rightline_num >= 0.9 * MT9V03X_H)    //å¤§éƒ¨åˆ†éƒ½ä¸¢çº¿ï¼Œæ²¡æœ‰å•è°ƒæ€§åˆ¤æ–­çš„æ„ä¹‰
 //        return monotonicity_change_line;
-    if (start >= MT9V03X_H - 1 - 5)    //Êı×éÔ½½ç±£»¤
+    if (start >= MT9V03X_H - 1 - 5)    //æ•°ç»„è¶Šç•Œä¿æŠ¤
         start = MT9V03X_H - 1 - 5;
     if (end <= 5)
         end = 5;
     if (start <= end)
         return monotonicity_change_line;
-    for (i = start; i >= end; i--)    //»á¶ÁÈ¡Ç°5ºó5Êı¾İ£¬ËùÒÔÇ°Ãæ¶ÔÊäÈë·¶Î§ÓĞÒªÇó
+    for (i = start; i >= end; i--)    //ä¼šè¯»å–å‰5å5æ•°æ®ï¼Œæ‰€ä»¥å‰é¢å¯¹è¾“å…¥èŒƒå›´æœ‰è¦æ±‚
     {
         if (abs_float_lai(ImageSide[i][1]-ImageSide[i-1][1])>=thred1||
                 abs_float_lai(ImageSide[i-1][1]-ImageSide[i-2][1])>=thred1||
@@ -998,7 +824,7 @@ int Monotonicity_Change_Right_early (int start, int end)    //µ¥µ÷ĞÔ¸Ä±ä£¬·µ»ØÖµ
                 && ImageSide[i][1] == ImageSide[i - 3][1] && ImageSide[i][1] == ImageSide[i + 2][1]
                 && ImageSide[i][1] == ImageSide[i - 2][1] && ImageSide[i][1] == ImageSide[i + 1][1]
                 && ImageSide[i][1] == ImageSide[i - 1][1])
-        {    //Ò»¶ÑÊı¾İÒ»Ñù£¬ÏÔÈ»²»ÄÜ×÷Îªµ¥µ÷×ªÕÛµã
+        {    //ä¸€å †æ•°æ®ä¸€æ ·ï¼Œæ˜¾ç„¶ä¸èƒ½ä½œä¸ºå•è°ƒè½¬æŠ˜ç‚¹
             continue;
         }
 //        else if (ImageSide[i][1] < ImageSide[i + 5][1] && ImageSide[i][1] < ImageSide[i - 5][1] && ImageSide[i][1] < ImageSide[i + 4][1]
@@ -1006,7 +832,7 @@ int Monotonicity_Change_Right_early (int start, int end)    //µ¥µ÷ĞÔ¸Ä±ä£¬·µ»ØÖµ
 //                && ImageSide[i][1] <= ImageSide[i - 3][1] && ImageSide[i][1] <= ImageSide[i + 2][1]
 //                && ImageSide[i][1] <= ImageSide[i - 2][1] && ImageSide[i][1] <= ImageSide[i + 1][1]
 //                && ImageSide[i][1] <= ImageSide[i - 1][1])
-//        {    //¾ÍºÜ±©Á¦£¬Õâ¸öÊı¾İÊÇÔÚÇ°5£¬ºó5ÖĞ×î´óµÄ£¬ÄÇ¾ÍÊÇµ¥µ÷Í»±äµã
+//        {    //å°±å¾ˆæš´åŠ›ï¼Œè¿™ä¸ªæ•°æ®æ˜¯åœ¨å‰5ï¼Œå5ä¸­æœ€å¤§çš„ï¼Œé‚£å°±æ˜¯å•è°ƒçªå˜ç‚¹
 //            monotonicity_change_line = i;
 //            break;
 //        }
@@ -1015,27 +841,27 @@ int Monotonicity_Change_Right_early (int start, int end)    //µ¥µ÷ĞÔ¸Ä±ä£¬·µ»ØÖµ
 }
 
 /*-------------------------------------------------------------------------------------------------------------------
- @brief     ×ó±ßµ¥µ÷ĞÔÍ»±ä¼ì²â
- @param     ÆğÊ¼µã£¬ÖÕÖ¹ĞĞ
- @return    µãËùÔÚµÄĞĞÊı£¬ÕÒ²»µ½·µ»Ø0
+ @brief     å·¦è¾¹å•è°ƒæ€§çªå˜æ£€æµ‹
+ @param     èµ·å§‹ç‚¹ï¼Œç»ˆæ­¢è¡Œ
+ @return    ç‚¹æ‰€åœ¨çš„è¡Œæ•°ï¼Œæ‰¾ä¸åˆ°è¿”å›0
  Sample     Monotonicity_Change_Left (int start, int end);
- @note      Ç°5ºó5Ëü×î´ó£¨×îĞ¡£©£¬ÄÇËû¾ÍÊÇ½Çµã
+ @note      å‰5å5å®ƒæœ€å¤§ï¼ˆæœ€å°ï¼‰ï¼Œé‚£ä»–å°±æ˜¯è§’ç‚¹
  -------------------------------------------------------------------------------------------------------------------*/
-int Monotonicity_Change_Left (int start, int end)    //µ¥µ÷ĞÔ¸Ä±ä£¬·µ»ØÖµÊÇµ¥µ÷ĞÔ¸Ä±äµãËùÔÚµÄĞĞÊı
+int Monotonicity_Change_Left (int start, int end)    //å•è°ƒæ€§æ”¹å˜ï¼Œè¿”å›å€¼æ˜¯å•è°ƒæ€§æ”¹å˜ç‚¹æ‰€åœ¨çš„è¡Œæ•°
 {
     int i;
     int monotonicity_change_line = 0;
     int thred1 = 4;
     int thred2 = 2;
-//    if (MT9V03X_H - rightline_num >= 0.9 * MT9V03X_H)    //´ó²¿·Ö¶¼¶ªÏß£¬Ã»ÓĞµ¥µ÷ĞÔÅĞ¶ÏµÄÒâÒå
+//    if (MT9V03X_H - rightline_num >= 0.9 * MT9V03X_H)    //å¤§éƒ¨åˆ†éƒ½ä¸¢çº¿ï¼Œæ²¡æœ‰å•è°ƒæ€§åˆ¤æ–­çš„æ„ä¹‰
 //        return monotonicity_change_line;
-    if (start >= MT9V03X_H - 1 - 5)    //Êı×éÔ½½ç±£»¤
+    if (start >= MT9V03X_H - 1 - 5)    //æ•°ç»„è¶Šç•Œä¿æŠ¤
         start = MT9V03X_H - 1 - 5;
     if (end <= 5)
         end = 5;
     if (start <= end)
         return monotonicity_change_line;
-    for (i = start; i >= end; i--)    //»á¶ÁÈ¡Ç°5ºó5Êı¾İ£¬ËùÒÔÇ°Ãæ¶ÔÊäÈë·¶Î§ÓĞÒªÇó
+    for (i = start; i >= end; i--)    //ä¼šè¯»å–å‰5å5æ•°æ®ï¼Œæ‰€ä»¥å‰é¢å¯¹è¾“å…¥èŒƒå›´æœ‰è¦æ±‚
     {
         if (abs_float_lai(ImageSide[i][0]-ImageSide[i-1][0])>=thred1||
                 abs_float_lai(ImageSide[i-1][0]-ImageSide[i-2][0])>=thred1||
@@ -1071,14 +897,14 @@ int Monotonicity_Change_Left (int start, int end)    //µ¥µ÷ĞÔ¸Ä±ä£¬·µ»ØÖµÊÇµ¥µ÷Ğ
                 && ImageSide[i][0] == ImageSide[i - 4][0] && ImageSide[i][0] == ImageSide[i + 3][0] && ImageSide[i][0] == ImageSide[i - 3][0]
                 && ImageSide[i][0] == ImageSide[i + 2][0] && ImageSide[i][0] == ImageSide[i - 2][0] && ImageSide[i][0] == ImageSide[i + 1][0]
                 && ImageSide[i][0] == ImageSide[i - 1][0])
-        {    //Ò»¶ÑÊı¾İÒ»Ñù£¬ÏÔÈ»²»ÄÜ×÷Îªµ¥µ÷×ªÕÛµã
+        {    //ä¸€å †æ•°æ®ä¸€æ ·ï¼Œæ˜¾ç„¶ä¸èƒ½ä½œä¸ºå•è°ƒè½¬æŠ˜ç‚¹
             continue;
         }
 //        else if (ImageSide[i][0] > ImageSide[i + 5][0] && ImageSide[i][0] > ImageSide[i - 5][0] && ImageSide[i][0] > ImageSide[i + 4][0]
 //                && ImageSide[i][0] > ImageSide[i - 4][0] && ImageSide[i][0] >= ImageSide[i + 3][0] && ImageSide[i][0] >= ImageSide[i - 3][0]
 //                && ImageSide[i][0] >= ImageSide[i + 2][0] && ImageSide[i][0] >= ImageSide[i - 2][0] && ImageSide[i][0] >= ImageSide[i + 1][0]
 //                && ImageSide[i][0] >= ImageSide[i - 1][0])
-//        {    //¾ÍºÜ±©Á¦£¬Õâ¸öÊı¾İÊÇÔÚÇ°5£¬ºó5ÖĞ×î´óµÄ£¬ÄÇ¾ÍÊÇµ¥µ÷Í»±äµã
+//        {    //å°±å¾ˆæš´åŠ›ï¼Œè¿™ä¸ªæ•°æ®æ˜¯åœ¨å‰5ï¼Œå5ä¸­æœ€å¤§çš„ï¼Œé‚£å°±æ˜¯å•è°ƒçªå˜ç‚¹
 //            monotonicity_change_line = i;
 //            break;
 //        }
@@ -1086,21 +912,21 @@ int Monotonicity_Change_Left (int start, int end)    //µ¥µ÷ĞÔ¸Ä±ä£¬·µ»ØÖµÊÇµ¥µ÷Ğ
     return monotonicity_change_line;
 }
 
-int Monotonicity_Change_Left_early (int start, int end)    //µ¥µ÷ĞÔ¸Ä±ä£¬·µ»ØÖµÊÇµ¥µ÷ĞÔ¸Ä±äµãËùÔÚµÄĞĞÊı
+int Monotonicity_Change_Left_early (int start, int end)    //å•è°ƒæ€§æ”¹å˜ï¼Œè¿”å›å€¼æ˜¯å•è°ƒæ€§æ”¹å˜ç‚¹æ‰€åœ¨çš„è¡Œæ•°
 {
     int i;
     int monotonicity_change_line = 0;
     int thred1 = 4;
     int thred2 = 1;
-//    if (MT9V03X_H - rightline_num >= 0.9 * MT9V03X_H)    //´ó²¿·Ö¶¼¶ªÏß£¬Ã»ÓĞµ¥µ÷ĞÔÅĞ¶ÏµÄÒâÒå
+//    if (MT9V03X_H - rightline_num >= 0.9 * MT9V03X_H)    //å¤§éƒ¨åˆ†éƒ½ä¸¢çº¿ï¼Œæ²¡æœ‰å•è°ƒæ€§åˆ¤æ–­çš„æ„ä¹‰
 //        return monotonicity_change_line;
-    if (start >= MT9V03X_H - 1 - 5)    //Êı×éÔ½½ç±£»¤
+    if (start >= MT9V03X_H - 1 - 5)    //æ•°ç»„è¶Šç•Œä¿æŠ¤
         start = MT9V03X_H - 1 - 5;
     if (end <= 5)
         end = 5;
     if (start <= end)
         return monotonicity_change_line;
-    for (i = start; i >= end; i--)    //»á¶ÁÈ¡Ç°5ºó5Êı¾İ£¬ËùÒÔÇ°Ãæ¶ÔÊäÈë·¶Î§ÓĞÒªÇó
+    for (i = start; i >= end; i--)    //ä¼šè¯»å–å‰5å5æ•°æ®ï¼Œæ‰€ä»¥å‰é¢å¯¹è¾“å…¥èŒƒå›´æœ‰è¦æ±‚
     {
         if (abs_float_lai(ImageSide[i][0]-ImageSide[i-1][0])>=thred1||
                 abs_float_lai(ImageSide[i-1][0]-ImageSide[i-2][0])>=thred1||
@@ -1129,14 +955,14 @@ int Monotonicity_Change_Left_early (int start, int end)    //µ¥µ÷ĞÔ¸Ä±ä£¬·µ»ØÖµÊ
                 && ImageSide[i][0] == ImageSide[i - 4][0] && ImageSide[i][0] == ImageSide[i + 3][0] && ImageSide[i][0] == ImageSide[i - 3][0]
                 && ImageSide[i][0] == ImageSide[i + 2][0] && ImageSide[i][0] == ImageSide[i - 2][0] && ImageSide[i][0] == ImageSide[i + 1][0]
                 && ImageSide[i][0] == ImageSide[i - 1][0])
-        {    //Ò»¶ÑÊı¾İÒ»Ñù£¬ÏÔÈ»²»ÄÜ×÷Îªµ¥µ÷×ªÕÛµã
+        {    //ä¸€å †æ•°æ®ä¸€æ ·ï¼Œæ˜¾ç„¶ä¸èƒ½ä½œä¸ºå•è°ƒè½¬æŠ˜ç‚¹
             continue;
         }
 //        else if (ImageSide[i][0] > ImageSide[i + 5][0] && ImageSide[i][0] > ImageSide[i - 5][0] && ImageSide[i][0] > ImageSide[i + 4][0]
 //                && ImageSide[i][0] > ImageSide[i - 4][0] && ImageSide[i][0] >= ImageSide[i + 3][0] && ImageSide[i][0] >= ImageSide[i - 3][0]
 //                && ImageSide[i][0] >= ImageSide[i + 2][0] && ImageSide[i][0] >= ImageSide[i - 2][0] && ImageSide[i][0] >= ImageSide[i + 1][0]
 //                && ImageSide[i][0] >= ImageSide[i - 1][0])
-//        {    //¾ÍºÜ±©Á¦£¬Õâ¸öÊı¾İÊÇÔÚÇ°5£¬ºó5ÖĞ×î´óµÄ£¬ÄÇ¾ÍÊÇµ¥µ÷Í»±äµã
+//        {    //å°±å¾ˆæš´åŠ›ï¼Œè¿™ä¸ªæ•°æ®æ˜¯åœ¨å‰5ï¼Œå5ä¸­æœ€å¤§çš„ï¼Œé‚£å°±æ˜¯å•è°ƒçªå˜ç‚¹
 //            monotonicity_change_line = i;
 //            break;
 //        }
@@ -1144,21 +970,21 @@ int Monotonicity_Change_Left_early (int start, int end)    //µ¥µ÷ĞÔ¸Ä±ä£¬·µ»ØÖµÊ
     return monotonicity_change_line;
 }
 /*-------------------------------------------------------------------------------------------------------------------
-  @brief     ÓÒÈüµÀ¶ªÏß¼ì²â
-  @param     ÆğÊ¼µã£¬ÖÕÖ¹µã
-  @return    ¶ªÏß·µ»Ø1£¬²»¶ªÏß·µ»Ø0
-  Sample     lostRightLine (int end, int start)£»
-  @note      ¶ªÏßµÄ´æÔÚÎó²îãĞÖµÉèÖÃÎª5£¬¿É¸ü¸Ä
+  @brief     å³èµ›é“ä¸¢çº¿æ£€æµ‹
+  @param     èµ·å§‹ç‚¹ï¼Œç»ˆæ­¢ç‚¹
+  @return    ä¸¢çº¿è¿”å›1ï¼Œä¸ä¸¢çº¿è¿”å›0
+  Sample     lostRightLine (int end, int start)ï¼›
+  @note      ä¸¢çº¿çš„å­˜åœ¨è¯¯å·®é˜ˆå€¼è®¾ç½®ä¸º5ï¼Œå¯æ›´æ”¹
 -------------------------------------------------------------------------------------------------------------------*/
 int lostRightLine (int end, int start)
 {
     int t;
-    int num = 0;//²»Á¬ĞøµãÊı
-    if(start>=MT9V03X_H)//Êı×éÔ½½ç±£»¤
+    int num = 0;//ä¸è¿ç»­ç‚¹æ•°
+    if(start>=MT9V03X_H)//æ•°ç»„è¶Šç•Œä¿æŠ¤
             start=MT9V03X_H;
         if(end<=0)
            end=0;
-        if(start<end)//¶¼ÊÇ´ÓÏÂÍùÉÏ¼ÆËãµÄ£¬·´ÁË¾Í»¥»»Ò»ÏÂ
+        if(start<end)//éƒ½æ˜¯ä»ä¸‹å¾€ä¸Šè®¡ç®—çš„ï¼Œåäº†å°±äº’æ¢ä¸€ä¸‹
         {
            t=start;
            start=end;
@@ -1171,7 +997,7 @@ int lostRightLine (int end, int start)
             num++;
         }
     }
-    if (num > (start - end) - 5)//5ÎªÔÊĞíµÄ¶¯Ì¬´æÔÚÎó²î£¬·¶Î§¿Éµ÷
+    if (num > (start - end) - 5)//5ä¸ºå…è®¸çš„åŠ¨æ€å­˜åœ¨è¯¯å·®ï¼ŒèŒƒå›´å¯è°ƒ
     {
         return 1;
     }
@@ -1182,21 +1008,21 @@ int lostRightLine (int end, int start)
 }
 
 /*-------------------------------------------------------------------------------------------------------------------
-  @brief     ×óÈüµÀ¶ªÏß¼ì²â
-  @param     ÆğÊ¼µã£¬ÖÕÖ¹µã
-  @return    ¶ªÏß·µ»Ø1£¬²»¶ªÏß·µ»Ø0
-  Sample     losttLine (int end, int start)£»
-  @note      ¶ªÏßµÄ´æÔÚÎó²îãĞÖµÉèÖÃÎª5£¬¿É¸ü¸Ä
+  @brief     å·¦èµ›é“ä¸¢çº¿æ£€æµ‹
+  @param     èµ·å§‹ç‚¹ï¼Œç»ˆæ­¢ç‚¹
+  @return    ä¸¢çº¿è¿”å›1ï¼Œä¸ä¸¢çº¿è¿”å›0
+  Sample     losttLine (int end, int start)ï¼›
+  @note      ä¸¢çº¿çš„å­˜åœ¨è¯¯å·®é˜ˆå€¼è®¾ç½®ä¸º5ï¼Œå¯æ›´æ”¹
 -------------------------------------------------------------------------------------------------------------------*/
 int lostLeftLine (int end, int start)
 {
     int t;
-    int num = 0;//²»Á¬ĞøµãÊı
-    if(start>=MT9V03X_H)//Êı×éÔ½½ç±£»¤
+    int num = 0;//ä¸è¿ç»­ç‚¹æ•°
+    if(start>=MT9V03X_H)//æ•°ç»„è¶Šç•Œä¿æŠ¤
             start=MT9V03X_H;
         if(end<=0)
            end=0;
-        if(start<end)//¶¼ÊÇ´ÓÏÂÍùÉÏ¼ÆËãµÄ£¬·´ÁË¾Í»¥»»Ò»ÏÂ
+        if(start<end)//éƒ½æ˜¯ä»ä¸‹å¾€ä¸Šè®¡ç®—çš„ï¼Œåäº†å°±äº’æ¢ä¸€ä¸‹
         {
            t=start;
            start=end;
@@ -1209,7 +1035,7 @@ int lostLeftLine (int end, int start)
             num++;
         }
     }
-    if (num > (start - end) - 5)//5ÎªÔÊĞíµÄ¶¯Ì¬´æÔÚÎó²î£¬·¶Î§¿Éµ÷
+    if (num > (start - end) - 5)//5ä¸ºå…è®¸çš„åŠ¨æ€å­˜åœ¨è¯¯å·®ï¼ŒèŒƒå›´å¯è°ƒ
     {
         return 1;
     }
@@ -1220,66 +1046,66 @@ int lostLeftLine (int end, int start)
 }
 
 boolean banmaxian_biaozhiwei = 0;
-//ÅĞ¶Ï°ßÂíÏßº¯Êı
+//åˆ¤æ–­æ–‘é©¬çº¿å‡½æ•°
 //void banmaxian(int start_point, int end_point)
 //{
-//        //±äÁ¿±êÖ¾Î»
-//        int banmaxian_kuandu;//°ßÂíÏß¿í¶È
-//        int banmaxian_hangshu;//°ßÂíÏßĞĞÊı
-//        int banmaxian_geshu;//°ßÂíÏß¸öÊı£¨¿é£©
+//        //å˜é‡æ ‡å¿—ä½
+//        int banmaxian_kuandu;//æ–‘é©¬çº¿å®½åº¦
+//        int banmaxian_hangshu;//æ–‘é©¬çº¿è¡Œæ•°
+//        int banmaxian_geshu;//æ–‘é©¬çº¿ä¸ªæ•°ï¼ˆå—ï¼‰
 //        tft180_show_int(100,50,banmaxian_kuandu,5);
 //        tft180_show_int(100,80,banmaxian_hangshu,5);
 //        tft180_show_int(100,110,banmaxian_geshu,5);
-//        //´ÓÏÂÍùÉÏÉ¨Ãè
+//        //ä»ä¸‹å¾€ä¸Šæ‰«æ
 //        for (int y = end_point; y >= start_point; y--)
 //        {
 //             banmaxian_kuandu=0;
 //             banmaxian_hangshu=0;
 //             banmaxian_geshu=0;
-//             //´ÓÓÒÍù×óÉ¨Ãè
+//             //ä»å³å¾€å·¦æ‰«æ
 //            for (int x =150; x >=30; x--)
 //            {
 //                int baidian_heng=0;
-//                //É¨Ãèµ½ºÚÉ«£¬¾Í½øÅĞ¶Ï
+//                //æ‰«æåˆ°é»‘è‰²ï¼Œå°±è¿›åˆ¤æ–­
 //                if (bin_image[y][x] == 0)
 //                {
-//                    for(int a=x;x<x+15;x++)//´ÓºÚÉ«µãÏò×ó²àÉ¨Ãè
+//                    for(int a=x;x<x+15;x++)//ä»é»‘è‰²ç‚¹å‘å·¦ä¾§æ‰«æ
 //                    {
-//                        //ÕÒµ½°×É«µã
+//                        //æ‰¾åˆ°ç™½è‰²ç‚¹
 //                        if(bin_image[y][a] == 255)
 //                        {
-//                            //¼ÇÂ¼°×É«µãµÄÎ»ÖÃ£¬Ìø³öÑ­»·
+//                            //è®°å½•ç™½è‰²ç‚¹çš„ä½ç½®ï¼Œè·³å‡ºå¾ªç¯
 //                            baidian_heng=a;
 //                            break;
 //                        }
-//                    }//°ßÂíÏß¿í¶ÈµÈÓÚºÚ°×µãµÄ²î
+//                    }//æ–‘é©¬çº¿å®½åº¦ç­‰äºé»‘ç™½ç‚¹çš„å·®
 //                    banmaxian_kuandu=x-baidian_heng;
 //
 //
 //                }
 //                else
-//                {   //°ßÂíÏßµÄ¿í¶ÈÔÚ4~8Ö®¼äÈÏÎªËü³ÉÁ¢Îª°ßÂíÏßºÚÉ«¿é
+//                {   //æ–‘é©¬çº¿çš„å®½åº¦åœ¨4~8ä¹‹é—´è®¤ä¸ºå®ƒæˆç«‹ä¸ºæ–‘é©¬çº¿é»‘è‰²å—
 //                    if (banmaxian_kuandu >= 4 && banmaxian_kuandu <= 8)
 //                    {
-//                        //°ßÂíÏßºÚÉ«¿é++
+//                        //æ–‘é©¬çº¿é»‘è‰²å—++
 //                        banmaxian_geshu++;
-//                        //°ßÂíÏßÉ«¿é¿í¶ÈÇåÁã£¬½øĞĞÏÂÒ»¸öºÚÉ«¿éµÄÉ¨Ãè¼ÆËã
+//                        //æ–‘é©¬çº¿è‰²å—å®½åº¦æ¸…é›¶ï¼Œè¿›è¡Œä¸‹ä¸€ä¸ªé»‘è‰²å—çš„æ‰«æè®¡ç®—
 //                        banmaxian_kuandu = 0;
 //                    }
 //                    else
 //                    {
-//                        //Èç¹û²»Âú×ã¶ÔºÚÉ«¿éµÄÈÏÎªÒªÇó¾ÍÖ±½ÓÇåÁã£¬È¥¼ÆËãÏÂÒ»¸öºÚÉ«¿é
+//                        //å¦‚æœä¸æ»¡è¶³å¯¹é»‘è‰²å—çš„è®¤ä¸ºè¦æ±‚å°±ç›´æ¥æ¸…é›¶ï¼Œå»è®¡ç®—ä¸‹ä¸€ä¸ªé»‘è‰²å—
 //                        banmaxian_kuandu = 0;
 //                    }
 //                }
 //            }
-//            //Èç¹ûÉ«¿éµÄ¸öÊıÔÚ6~9Ö®¼äÔòÈÏÎªÕâÒ»ĞĞµÄ°ßÂíÏßÂú×ãÒªÇó£¬ÔÚÈ¥É¨ÏÂÒ»ĞĞ
+//            //å¦‚æœè‰²å—çš„ä¸ªæ•°åœ¨6~9ä¹‹é—´åˆ™è®¤ä¸ºè¿™ä¸€è¡Œçš„æ–‘é©¬çº¿æ»¡è¶³è¦æ±‚ï¼Œåœ¨å»æ‰«ä¸‹ä¸€è¡Œ
 //            if (banmaxian_geshu >= 6 && banmaxian_geshu <= 9){banmaxian_hangshu++;}
 //        }
-//        //Èç¹ûÓĞ´óÓÚµÈÓÚ4ĞĞµÄÓĞĞ§°ßÂíÏß
+//        //å¦‚æœæœ‰å¤§äºç­‰äº4è¡Œçš„æœ‰æ•ˆæ–‘é©¬çº¿
 //        if(banmaxian_hangshu>=4)
 //        {
-//            //°ßÂíÏß±ê×¼Î»ÖÃ1
+//            //æ–‘é©¬çº¿æ ‡å‡†ä½ç½®1
 //            banmaxian_biaozhiwei=1;
 //        }
 //        else{banmaxian_biaozhiwei=0;}
@@ -1301,66 +1127,83 @@ boolean banmaxian_biaozhiwei = 0;
 //    }
 //}
 boolean banma = 0;
-int count=0;
-void banmaxian(void){
+int count = 0;
+void banmaxian(void)
+{
     int i;
-    for( i = ImageSide[60][0];i<=ImageSide[60][1];i++){
-        if(bin_image[60][i+1]!=bin_image[60][i])count++;
+    int local_count = 0;
+    int x0_60 = ImageSide[60][0];
+    int x1_60 = (ImageSide[60][1] < image_w - 1) ? ImageSide[60][1] : (image_w - 2);
+    int x0_70 = ImageSide[70][0];
+    int x1_70 = (ImageSide[70][1] < image_w - 1) ? ImageSide[70][1] : (image_w - 2);
+
+    for(i = x0_60; i <= x1_60; i++)
+    {
+        if(bin_image[60][i + 1] != bin_image[60][i]) local_count++;
     }
-    for( i = ImageSide[70][0];i<=ImageSide[70][1];i++){
-        if(bin_image[70][i+1]!=bin_image[70][i])count++;
+    for(i = x0_70; i <= x1_70; i++)
+    {
+        if(bin_image[70][i + 1] != bin_image[70][i]) local_count++;
     }
-    //for( i = ImageSide[80][0];i<=ImageSide[80][1];i++){
-    //    if(bin_image[80][i+1]!=bin_image[80][i])count++;
-    //}
-   // tft180_show_float(80,36,count,4,1);
-    if(count>=40){
-        sum_speed_flag=1;
-        banma=1;
+
+    count = local_count;
+    if(local_count >= 40)
+    {
+        sum_speed_flag = 1;
+        banma = 1;
     }
-    if(sum_right>=100&&banma==1){
-        Target_L=0;
-        Target_R=0;
+    if(sum_right >= 100.0f && banma == 1)
+    {
+        velocity_set_stop();
     }
-    count=0;
+    count = 0;
 }
+
 int BIZHANG_FLAG = 0;
 int BIZHANG_COUNT = 0;
-void Bizhang_Right(void){
-    int right_angle=0;
-    if(CIRCLE_FLAG_L==FLAG_0&&CIRCLE_FLAG_R==FLAG_0&&BIZHANG_FLAG==0&&ispo==0&&BIZHANG_COUNT<=1){
-        right_angle = Find_Right_Up_Point(60,30);
+void Bizhang_Right(void)
+{
+    static int bizhang_detect_cnt = 0;
+    int right_angle = 0;
+    if(CIRCLE_FLAG_L == FLAG_0 && CIRCLE_FLAG_R == FLAG_0 && BIZHANG_FLAG == 0 && ispo == 0 && BIZHANG_COUNT <= 1)
+    {
+        right_angle = Find_Right_Up_Point(60, 30);
 
-        if(right_angle!=0&&lostLeftLine(5,30)==0&&lostRightLine(58,68)==0){
-            time++;
+        if(right_angle != 0 && lostLeftLine(5, 30) == 0 && lostRightLine(58, 68) == 0)
+        {
+            bizhang_detect_cnt++;
         }
-        if(time==1){
-            BIZHANG_FLAG=1;
+        else
+        {
+            bizhang_detect_cnt = 0;
+        }
+        if(bizhang_detect_cnt >= 2)
+        {
+            bizhang_detect_cnt = 0;
+            BIZHANG_FLAG = 1;
             BIZHANG_COUNT++;
-            pix_per_meter=8;
+            odometry_reset();
+            pix_per_meter = 8;
             choose_tracktype(TRACK_LEFT);
         }
     }
-    if(BIZHANG_FLAG==1){
-      //  right_angle = Find_Right_Up_Point(120,5);
-        //ImageAddingLine(ImageSide, 2, ImageSide[right_angle][1], right_angle, ImageSide[right_angle][1], 125);
-
+    if(BIZHANG_FLAG == 1)
+    {
         sum_speed_flag = 1;
-        if(sum_right>=650){
-            BIZHANG_FLAG=0;
-            sum_right=0;
-            sum_speed_flag=0;
+        if(sum_right >= 650.0f)
+        {
+            BIZHANG_FLAG = 0;
+            odometry_reset();
+            sum_speed_flag = 0;
             choose_tracktype(TRACK_MID);
             pix_per_meter = 20;
         }
     }
-
-
 }
 
-int a ;
-int b ;
-int c;
+int a = 0;
+int b = 0;
+int c = 0;
 uint8 podao_count = 0;
 int podao_jishu = 20;
 boolean ispo=0;
@@ -1370,7 +1213,7 @@ void isPo(void){
     int c = (ImageSide[60][1]-ImageSide[60][0]);
     if (ispo == 0)
          {
-            // SetText("µÚ40ĞĞ: " + fiv_width[40] + " µÚ45ĞĞ: " + fiv_width[45] + " µÚ50ĞĞ: " + fiv_width[50] + " µÚ55ĞĞ: " + fiv_width[55]);
+            // SetText("ç¬¬40è¡Œ: " + fiv_width[40] + " ç¬¬45è¡Œ: " + fiv_width[45] + " ç¬¬50è¡Œ: " + fiv_width[50] + " ç¬¬55è¡Œ: " + fiv_width[55]);
              if ((ImageSide[40][1]-ImageSide[40][0]) >= 80 && (ImageSide[45][1]-ImageSide[45][0]) >= 75 && (ImageSide[50][1]-ImageSide[50][0]) >= 70 && (ImageSide[55][1]-ImageSide[55][0]) >= 65  && !(ImageSide[50][0] < 160 && ImageSide[50][1] > 0))
              {
                  podao_count = 1;
@@ -1383,7 +1226,7 @@ void isPo(void){
              {
 
                  ispo = 1;
-               //  SetText("¡ª¡ª¡ªÉÏÆÂ¡ª¡ª¡ª¡ª");
+               //  SetText("â€”â€”â€”ä¸Šå¡â€”â€”â€”â€”");
              }
          }
 
